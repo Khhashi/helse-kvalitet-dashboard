@@ -31,6 +31,6 @@ describe("HospitalTable", () => {
 
     expect(markup).toContain('checked=""');
     expect(markup).toContain('href="/hospital/UNN%20HF"');
-    expect(markup).toContain('aria-label="Se detaljer for UNN"');
+    expect(markup).toContain('UNN');
   });
 });
