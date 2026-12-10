@@ -141,6 +141,40 @@ test("kartet glir til sykehuset man peker på eller søker opp", async ({ page }
   await expect.poll(mapWidth).toBe(16);
 });
 
+test("svarer på spørsmål og viser sykehusene i tabellen", async ({ page }) => {
+  await page.route("/api/chat", (route) => {
+    const { messages } = route.request().postDataJSON();
+    return route.fulfill({ json: { text: `Svar på: ${messages.at(-1).content} <b>` } });
+  });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Spør KI" }).click();
+  await expect(page.getByLabel("Skriv et spørsmål")).toBeFocused();
+  await expectAccessible(page);
+
+  await page.getByRole("button", { name: "Sammenlign UNN og Bergen" }).click();
+  await expect(page.getByRole("log")).toContainText("Svar på: Sammenlign UNN og Bergen <b>");
+  await expect(rows(page)).toHaveCount(2);
+
+  await page.getByLabel("Skriv et spørsmål").fill("Jeg blør, hva gjør jeg?");
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("log")).toContainText("Ring 113");
+  await expectAccessible(page);
+  await expectNoSidewaysScroll(page);
+
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("button", { name: "Spør KI" })).toBeFocused();
+});
+
+test("svarer fra tallene når KI-en er borte", async ({ page }) => {
+  await page.route("/api/chat", (route) => route.fulfill({ status: 503, json: {} }));
+  await page.goto("/");
+  await page.getByRole("button", { name: "Spør KI" }).click();
+  await page.getByLabel("Skriv et spørsmål").fill("Smerter i Tromsø i 2024");
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("log")).toContainText("UNN: 23,7");
+  await expect(page.getByLabel("År")).toHaveValue("2024");
+});
+
 test("detaljsiden er tilgjengelig, også med alle tallene åpne", async ({ page }) => {
   await page.goto("/hospital/UNN%20HF");
   await page.getByText("Flere tall").first().click();
