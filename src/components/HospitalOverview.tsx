@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { ComparisonMark, comparisonLabels } from "@/components/ComparisonMark";
 import { HospitalTable } from "@/components/HospitalTable";
+import { NorwayMap } from "@/components/NorwayMap";
 import { filterByIndicator, filterByName, filterByYear, sortByScore } from "@/lib/filters";
 import { formatScore } from "@/lib/format";
 import { compareAll, weightedAverage, type Comparison } from "@/lib/stats";
@@ -19,9 +20,11 @@ type Props = {
   unitNames: string[];
 };
 
+/** Ett valg øverst styrer både tabellen og kartet. */
 export function HospitalOverview({ allData, indicators, years, unitNames }: Props) {
   const [query, setQuery] = useQueryString();
   const [search, setSearch] = useState("");
+  const [pointedAt, setPointedAt] = useState<string | null>(null);
   const [isBestFirst, setIsBestFirst] = useState(true);
 
   const view = parseViewState(query, { indicators, years, unitNames });
@@ -37,6 +40,19 @@ export function HospitalOverview({ allData, indicators, years, unitNames }: Prop
   const comparisons = compareAll(yearRows, indicator.score_direction);
   const selectedRows = yearRows.filter((row) => view.selected.includes(row.unit_name));
   const visibleRows = view.selected.length > 0 ? selectedRows : filterByName(yearRows, search);
+
+  // Kartet følger raden man peker på, eller det ene treffet i et søk.
+  const onlyMatch = search && visibleRows.length === 1 ? visibleRows[0].unit_name : null;
+  const focused = yearRows.find((row) => row.unit_name === pointedAt)?.unit_name ?? onlyMatch;
+
+  function toggle(unitName: string) {
+    setSearch("");
+    update({
+      selected: view.selected.includes(unitName)
+        ? view.selected.filter((name) => name !== unitName)
+        : [...view.selected, unitName],
+    });
+  }
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-4 sm:px-6 sm:py-6">
@@ -110,15 +126,35 @@ export function HospitalOverview({ allData, indicators, years, unitNames }: Prop
         </label>
       </div>
 
-      <div className="mt-4">
-        <div className="min-w-0 self-start rounded-4xl bg-white p-2.5 sm:p-5">
+      {/* Fast høyde og ingen automatisk rulling, så kartet står stille når tabellen blir kortere. */}
+      <div className="mt-4 grid gap-4 [overflow-anchor:none] lg:min-h-264 lg:grid-cols-2">
+        <div className="self-start rounded-4xl bg-sky/35 p-5 sm:p-6 lg:sticky lg:top-4 lg:order-last">
+          <ul className="flex flex-wrap gap-x-5 gap-y-1 text-[15px]">
+            {legend.map((comparison) => (
+              <li key={comparison} className="flex items-center gap-2">
+                <ComparisonMark comparison={comparison} />
+                {comparisonLabels[comparison]}
+              </li>
+            ))}
+          </ul>
+          <NorwayMap
+            comparisons={comparisons}
+            selected={view.selected}
+            focused={focused}
+            onSelect={toggle}
+          />
+        </div>
+
+        <div className="min-w-0 self-start rounded-4xl bg-white p-2.5 sm:p-5 lg:sticky lg:top-4">
           <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-4 px-2 sm:px-3">
             <p role="status">
-              {view.selected.length > 0
-                ? `Viser ${view.selected.length} sykehus`
-                : visibleRows.length > 0
-                  ? `${visibleRows.length} sykehus`
-                  : "Ingen treff. Prøv et annet navn."}
+              {view.selected.length === 1
+                ? "Trykk på et sykehus til for å sammenligne"
+                : view.selected.length > 1
+                  ? `Sammenligner ${view.selected.length} sykehus`
+                  : visibleRows.length > 0
+                    ? "Trykk på kartet for å sammenligne"
+                    : "Ingen treff. Prøv et annet navn."}
             </p>
             {view.selected.length > 0 && (
               <button
@@ -130,19 +166,12 @@ export function HospitalOverview({ allData, indicators, years, unitNames }: Prop
               </button>
             )}
           </div>
-          <ul className="flex flex-wrap px-3 pb-2 gap-x-5 gap-y-1 text-[15px]">
-            {legend.map((comparison) => (
-              <li key={comparison} className="flex items-center gap-2">
-                <ComparisonMark comparison={comparison} />
-                {comparisonLabels[comparison]}
-              </li>
-            ))}
-          </ul>
           {visibleRows.length > 0 && (
             <HospitalTable
               rows={sortByScore(visibleRows, isDescending)}
               comparisons={comparisons}
               isDescending={isDescending}
+              onFocus={setPointedAt}
               onSort={() => setIsBestFirst(!isBestFirst)}
             />
           )}
