@@ -68,9 +68,9 @@ export function HospitalOverview({ allData, indicators, years, unitNames }: Prop
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-4 sm:px-6 sm:py-6">
-      <div className="flex flex-col justify-between gap-6 px-1 pt-6 pb-2 lg:flex-row lg:items-end lg:pt-12 lg:pb-4">
-        <div>
-          <h1 className="text-[min(2.6rem,11.5vw)] leading-none font-semibold tracking-tighter text-brand sm:text-6xl xl:text-7xl">
+      <div className="grid gap-x-6 gap-y-3 px-1 pt-6 pb-2 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end lg:pt-12 lg:pb-4">
+        <div className="lg:col-span-2">
+          <h1 className="text-[min(2.6rem,11.5vw)] leading-none font-semibold tracking-tighter text-brand sm:text-6xl lg:whitespace-nowrap lg:text-5xl xl:text-6xl">
             Sammenlign sykehusenes resultater
           </h1>
           <p className="mt-3 max-w-xl text-base leading-relaxed text-muted sm:text-lg">
