@@ -70,7 +70,7 @@ test("søker på navn, filtrerer på år og åpner et sykehus", async ({ page })
 
   await page.getByLabel("Søk etter sykehus eller by").fill("universitetssykehuset");
   const detailsLink = rows(page).getByRole("link", { name: "Se detaljer for UNN" });
-  await expect(detailsLink).toContainText("Detaljer");
+  await expect(detailsLink).toContainText("Se detaljer");
   await detailsLink.click();
   await expect(page).toHaveURL(/\/hospital\/UNN/);
   await page.goBack();
