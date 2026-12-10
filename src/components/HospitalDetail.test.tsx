@@ -10,6 +10,7 @@ function render(hospitalName: string) {
       allData={getAllData()}
       indicators={getIndicators()}
       years={getAvailableYears()}
+      returnTo="/"
     />,
   );
 }
