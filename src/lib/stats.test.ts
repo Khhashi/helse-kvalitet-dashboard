@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { HospitalDataPoint } from "@/types/hospital";
-import { compareToAverage, scaleMax, weightedAverage, wilsonInterval } from "./stats";
+import { compareAll, compareToAverage, scaleMax, weightedAverage, wilsonInterval } from "./stats";
 
 function point(score: number, patients: number): HospitalDataPoint {
   return { id: 1, indicator_name: "a", unit_name: "Oslo HF", year: 2025, patients, score };
@@ -57,5 +57,18 @@ describe("scaleMax", () => {
   it("gir aldri 0, så stolpene kan regnes ut", () => {
     expect(scaleMax([])).toBe(0.05);
     expect(scaleMax([point(0, 100)])).toBe(0.05);
+  });
+});
+
+describe("compareAll", () => {
+  it("skiller ut dem som sikkert er bedre eller svakere enn snittet", () => {
+    const rows = [
+      { ...point(0.3, 400), unit_name: "Høy" },
+      { ...point(0.1, 400), unit_name: "Lav" },
+      { ...point(0.2, 20), unit_name: "Liten" },
+    ];
+    const expected = { Høy: "worse", Lav: "better", Liten: "unclear" };
+    expect(compareAll(rows, "lower_is_better")).toEqual(expected);
+    expect(compareAll([], "lower_is_better")).toEqual({});
   });
 });
