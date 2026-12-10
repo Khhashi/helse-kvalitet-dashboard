@@ -20,7 +20,7 @@ const HELSE_NORD = ["Finnmark HF", "UNN HF", "Nordland HF", "Helgeland HF"];
 const extraNames: Record<string, string[]> = {
   "Akershus HF": ["ahus"],
   "OUS HF": ["ous"],
-  "St. Olavs HF": ["st olav", "st olavs", "st. olav"],
+  "St. Olavs HF": ["st olav"],
 };
 
 const indicatorWords: [RegExp, string][] = [
@@ -39,11 +39,20 @@ function joinNames(names: string[]): string {
   return new Intl.ListFormat("nb").format(names.map(getShortName));
 }
 
+/** Bare ord med ett mellomrom rundt hvert, så hele navn kan sammenlignes. */
+function toWords(text: string): string {
+  return ` ${text
+    .toLocaleLowerCase("nb")
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .trim()} `;
+}
+
 /** Finner hele navn, så «Østfold» ikke treffer andre ord. Godtar eieform: «Bergens». */
 function findHospitals(question: string, unitNames: string[]): string[] {
   if (/helse nord|nord-norge|i nord\b/.test(question) && !/universitetssykehuset/.test(question)) {
     return HELSE_NORD;
   }
+  const text = toWords(question);
   return unitNames.filter((name) =>
     [
       name.replace(/ HF$/, ""),
@@ -52,8 +61,8 @@ function findHospitals(question: string, unitNames: string[]): string[] {
       places[name].town,
       ...(extraNames[name] ?? []),
     ].some((alias) => {
-      const pattern = alias.toLocaleLowerCase("nb").replace(/[.]/g, "\\.");
-      return new RegExp(`(?<!\\p{L})${pattern}s?(?!\\p{L})`, "u").test(question);
+      const words = toWords(alias).trimEnd();
+      return text.includes(`${words} `) || text.includes(`${words}s `);
     }),
   );
 }
