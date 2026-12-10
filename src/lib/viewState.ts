@@ -2,34 +2,29 @@ import type { IndicatorMeta } from "@/types/hospital";
 
 export type ViewState = {
   indicatorId: string;
-  year: number | undefined;
-  /** Viser bare Helse Nord når den er false. */
-  showAll: boolean;
+  year: number;
+  /** Helseforetakene som sammenlignes. Tom liste betyr at alle vises. */
+  selected: string[];
 };
 
-type Options = { indicators: IndicatorMeta[]; years: number[] };
+type Options = { indicators: IndicatorMeta[]; years: number[]; unitNames: string[] };
 
-/** Leser visningen fra URL-en. Ukjente verdier gir standardvalg i stedet for feil. */
-export function parseViewState(query: string, { indicators, years }: Options): ViewState {
+/** Leser valgene fra URL-en. Ukjente verdier gir standardvisningen. */
+export function parseViewState(
+  query: string,
+  { indicators, years, unitNames }: Options,
+): ViewState {
   const params = new URLSearchParams(query);
-  const year = Number(params.get("aar"));
-
+  const ids = indicators.map((indicator) => indicator.indicator_id);
   return {
-    indicatorId:
-      indicators.find((item) => item.indicator_id === params.get("indikator"))?.indicator_id ??
-      indicators[0].indicator_id,
-    year: years.includes(year) ? year : years.length > 0 ? Math.max(...years) : undefined,
-    showAll: params.get("vis") === "alle",
+    indicatorId: ids.find((id) => id === params.get("resultat")) ?? ids[0],
+    year: years.find((year) => String(year) === params.get("aar")) ?? Math.max(...years),
+    selected: unitNames.filter((name) => params.getAll("sykehus").includes(name)),
   };
 }
 
-/** Skriver bare det som avviker fra standardvisningen, så lenkene holder seg korte. */
-export function serializeViewState(state: ViewState, { indicators, years }: Options): string {
-  const params = new URLSearchParams();
-  if (state.indicatorId !== indicators[0].indicator_id) params.set("indikator", state.indicatorId);
-  if (state.year !== undefined && state.year !== Math.max(...years)) {
-    params.set("aar", String(state.year));
-  }
-  if (state.showAll) params.set("vis", "alle");
+export function serializeViewState({ indicatorId, year, selected }: ViewState): string {
+  const params = new URLSearchParams({ resultat: indicatorId, aar: String(year) });
+  for (const name of selected) params.append("sykehus", name);
   return params.toString();
 }
