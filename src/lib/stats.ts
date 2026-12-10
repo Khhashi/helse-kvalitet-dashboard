@@ -40,3 +40,14 @@ export function scaleMax(rows: HospitalDataPoint[]): number {
   const highest = Math.max(0, ...rows.map((row) => row.score));
   return Math.max(5, Math.ceil(highest * 20 - 1e-9) * 5) / 100;
 }
+
+/** Hvordan hvert helseforetak ligger mot snittet av alle radene. */
+export function compareAll(
+  rows: HospitalDataPoint[],
+  direction: IndicatorMeta["score_direction"],
+): Record<string, Comparison> {
+  const average = weightedAverage(rows) ?? 0;
+  return Object.fromEntries(
+    rows.map((row) => [row.unit_name, compareToAverage(row, average, direction)]),
+  );
+}
