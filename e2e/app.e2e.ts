@@ -70,7 +70,7 @@ test("søker på navn, filtrerer på år og åpner et sykehus", async ({ page })
 
   await page.getByLabel("Søk etter sykehus eller by").fill("universitetssykehuset");
   const detailsLink = rows(page).getByRole("link", { name: "Se detaljer for UNN" });
-  await expect(detailsLink).toContainText("Se detaljer");
+  await expect(detailsLink).toContainText("UNN");
   await detailsLink.click();
   await expect(page).toHaveURL(/\/hospital\/UNN/);
   await page.goBack();
@@ -109,21 +109,21 @@ test("sammenligner sykehus ved å trykke på kartet", async ({ page }) => {
   await expect(rows(page)).toHaveCount(18);
 });
 
-test("velger helseforetak ved å trykke på navnet i tabellen", async ({ page, isMobile }) => {
+test("sammenligner helseforetak med avkrysningsbokser i tabellen", async ({ page, isMobile }) => {
   await page.goto("/");
   const comparison = page.getByRole("region", { name: "Sammenligning av valgte helseforetak" });
-  const unn = page.getByRole("button", { name: /^UNN/ });
-  await unn.click();
+  const unn = rows(page).getByRole("checkbox", { name: "Sammenlign UNN" });
+  await unn.check();
   await expect(comparison).toContainText("UNN");
-  await expect(unn).toHaveAttribute("aria-pressed", "true");
-  await rows(page).getByRole("button", { name: "Bergen", exact: true }).click();
+  await expect(unn).toBeChecked();
+  await rows(page).getByRole("checkbox", { name: "Sammenlign Bergen" }).check();
   await expect(comparison).toContainText("Bergen");
   await expect(comparison.getByRole("columnheader", { name: "Resultat" })).toBeVisible();
   await expect(page).toHaveURL(/sykehus=/);
   await expectAccessible(page);
   if (isMobile) await expectNoSidewaysScroll(page);
 
-  await unn.click();
+  await unn.uncheck();
   await expect(comparison).not.toContainText("UNN");
   await page.getByRole("button", { name: "Vis alle" }).click();
   await expect(comparison).toHaveCount(0);
@@ -131,10 +131,10 @@ test("velger helseforetak ved å trykke på navnet i tabellen", async ({ page, i
 
 test("valg av helseforetak fungerer med tastatur", async ({ page }) => {
   await page.goto("/");
-  const select = page.getByRole("button", { name: /^UNN/ });
+  const select = rows(page).getByRole("checkbox", { name: "Sammenlign UNN" });
   await select.focus();
-  await select.press("Enter");
-  await expect(select).toHaveAttribute("aria-pressed", "true");
+  await select.press("Space");
+  await expect(select).toBeChecked();
   await select.press("Space");
   await expect(page.getByRole("region", { name: "Sammenligning av valgte helseforetak" })).toHaveCount(0);
 });
