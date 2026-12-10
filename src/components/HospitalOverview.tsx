@@ -178,7 +178,7 @@ export function HospitalOverview({ allData, indicators, years, unitNames }: Prop
               {view.selected.length > 0
                 ? `${view.selected.length} valgt. Velg flere eller se sammenligningen under.`
                 : visibleRows.length > 0
-                  ? "Velg helseforetak i lista eller på kartet. Resultatene vises samlet."
+                  ? "Trykk på et sykehusnavn eller en kartmarkør for å sammenligne."
                   : "Ingen treff. Prøv et annet navn."}
             </p>
             {view.selected.length > 0 && (

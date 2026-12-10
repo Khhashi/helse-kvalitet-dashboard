@@ -70,7 +70,7 @@ test("søker på navn, filtrerer på år og åpner et sykehus", async ({ page })
   await expectAccessible(page);
 
   await page.getByLabel("Søk etter sykehus eller by").fill("universitetssykehuset");
-  await rows(page).getByRole("link", { name: "UNN" }).click();
+  await rows(page).getByRole("link", { name: "Se detaljer for UNN" }).click();
   await expect(page).toHaveURL(/\/hospital\/UNN/);
   await page.goBack();
   await expect(page.getByLabel("År")).toHaveValue("2023");
@@ -106,6 +106,38 @@ test("sammenligner sykehus ved å trykke på kartet", async ({ page }) => {
   await expect(rows(page)).toHaveCount(2);
   await page.getByRole("button", { name: "Vis alle" }).click();
   await expect(rows(page)).toHaveCount(18);
+});
+
+test("velger helseforetak ved å trykke på navnet i tabellen", async ({ page, isMobile }) => {
+  await page.goto("/");
+  const comparison = page.getByRole("region", { name: "Sammenligning av valgte helseforetak" });
+  await page.getByRole("button", { name: "Legg til UNN i sammenligningen" }).click();
+  await expect(comparison).toContainText("UNN");
+  await expect(page.getByRole("button", { name: "Fjern UNN fra sammenligningen" })).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "Legg til Bergen i sammenligningen" }).click();
+  await expect(comparison).toContainText("Bergen");
+  await expect(comparison.getByRole("columnheader", { name: "Resultat" })).toBeVisible();
+  await expect(page).toHaveURL(/sykehus=/);
+  await expectAccessible(page);
+  if (isMobile) await expectNoSidewaysScroll(page);
+
+  await page.getByRole("button", { name: "Fjern UNN fra sammenligningen" }).click();
+  await expect(comparison).not.toContainText("UNN");
+  await page.getByRole("button", { name: "Vis alle" }).click();
+  await expect(comparison).toHaveCount(0);
+});
+
+test("valg av helseforetak fungerer med tastatur", async ({ page }) => {
+  await page.goto("/");
+  const select = page.getByRole("button", { name: "Legg til UNN i sammenligningen" });
+  await select.focus();
+  await select.press("Enter");
+  await expect(page.getByRole("button", { name: "Fjern UNN fra sammenligningen" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await page.getByRole("button", { name: "Fjern UNN fra sammenligningen" }).press("Space");
+  await expect(page.getByRole("region", { name: "Sammenligning av valgte helseforetak" })).toHaveCount(0);
 });
 
 test("kartet og tallene står stille i bildet når man sammenligner", async ({ page, isMobile }) => {

@@ -23,7 +23,7 @@ describe("HospitalDetail", () => {
 
   it("bruker siste år med tall og forklarer årene som mangler", () => {
     const markup = render("OUS HF");
-    expect(markup).toContain("Oslo universitetssykehus HF");
+    expect(markup).toContain("Oslo universitetssykehus</h1>");
     expect(markup).toContain("– betyr ingen tall");
     expect(markup).toContain("2025: ingen tall");
   });
