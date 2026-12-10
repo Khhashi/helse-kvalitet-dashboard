@@ -1,7 +1,8 @@
+import { CompareChart } from "@/components/CompareChart";
 import { SeriesMark } from "@/components/SeriesMark";
 import { filterByYear } from "@/lib/filters";
 import { formatDevelopment } from "@/lib/format";
-import { weightedAverage } from "@/lib/stats";
+import { niceDomain, weightedAverage } from "@/lib/stats";
 import type { ComparedSlots } from "@/lib/viewState";
 import type { HospitalDataPoint, IndicatorMeta } from "@/types/hospital";
 
@@ -13,7 +14,7 @@ type Props = {
   onRemove: (name: string) => void;
 };
 
-type YearPoint = { year: number; average: number | null; scores: (number | null)[] };
+export type YearPoint = { year: number; average: number | null; scores: (number | null)[] };
 
 export function ComparePanel({ rows, indicator, years, compared, onRemove }: Props) {
   const points: YearPoint[] = years.map((year) => {
@@ -91,6 +92,12 @@ export function ComparePanel({ rows, indicator, years, compared, onRemove }: Pro
           Huk av helseforetak i listen for å se dem her.
         </p>
       )}
+      <CompareChart
+        title={indicator.plain_title}
+        points={points}
+        domain={niceDomain(rows.map((row) => row.score))}
+        compared={compared}
+      />
     </section>
   );
 }
