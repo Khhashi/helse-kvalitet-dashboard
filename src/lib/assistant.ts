@@ -1,0 +1,170 @@
+import { filterByIndicator, filterByYear } from "@/lib/filters";
+import { formatScore } from "@/lib/format";
+import { getFullName, getShortName } from "@/lib/hospitals";
+import { places } from "@/lib/places";
+import { compareAll, weightedAverage, type Comparison } from "@/lib/stats";
+import type { ViewState } from "@/lib/viewState";
+import type { HospitalDataPoint, IndicatorMeta } from "@/types/hospital";
+
+export type Answer = {
+  text: string;
+  /** Visningen som hører til svaret, så tabell og kart viser det samme. */
+  view?: ViewState;
+  /** Svaret er viktig for sikkerheten og skal vises som det er, uten språkmodell. */
+  isFixed?: boolean;
+};
+
+type Context = { allData: HospitalDataPoint[]; indicators: IndicatorMeta[]; view: ViewState };
+
+const HELSE_NORD = ["Finnmark HF", "UNN HF", "Nordland HF", "Helgeland HF"];
+const extraNames: Record<string, string[]> = {
+  "Akershus HF": ["ahus"],
+  "OUS HF": ["ous"],
+  "St. Olavs HF": ["st olav"],
+};
+
+const indicatorWords: [RegExp, string][] = [
+  [/blø|reinnlegg|lagt inn/, "tonsille_reinnleggelse"],
+  [/smerte|vondt/, "tonsille_smerter"],
+  [/kvitt|symptom|plage|frisk/, "tonsille_symptomfri"],
+];
+
+const verdicts: Record<Comparison, string> = {
+  better: "bedre enn snittet",
+  worse: "svakere enn snittet",
+  unclear: "ingen sikker forskjell fra snittet",
+};
+
+function joinNames(names: string[]): string {
+  return new Intl.ListFormat("nb").format(names.map(getShortName));
+}
+
+/** Bare ord med ett mellomrom rundt hvert, så hele navn kan sammenlignes. */
+function toWords(text: string): string {
+  return ` ${text
+    .toLocaleLowerCase("nb")
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .trim()} `;
+}
+
+/** Finner hele navn, så «Østfold» ikke treffer andre ord. Godtar eieform: «Bergens». */
+function findHospitals(question: string, unitNames: string[]): string[] {
+  if (/helse nord|nord-norge|i nord\b/.test(question) && !/universitetssykehuset/.test(question)) {
+    return HELSE_NORD;
+  }
+  const text = toWords(question);
+  return unitNames.filter((name) =>
+    [
+      name.replace(/ HF$/, ""),
+      getShortName(name),
+      getFullName(name).replace(/ HF$/, ""),
+      places[name].town,
+      ...(extraNames[name] ?? []),
+    ].some((alias) => {
+      const words = toWords(alias).trimEnd();
+      return text.includes(`${words} `) || text.includes(`${words}s `);
+    }),
+  );
+}
+
+/**
+ * Svarer med faste regler på tallene i datasettet. Bestemmer hva kartet viser, og er reserven når
+ * språkmodellen ikke svarer.
+ */
+export function answerQuestion(input: string, { allData, indicators, view }: Context): Answer {
+  const question = input.trim().toLocaleLowerCase("nb");
+
+  // Heller ett råd for mye enn at noen som blør, må vente på et annet svar.
+  const isPersonal = /(?<!\p{L})(jeg|meg|min|mitt|barnet|sønn|datter)/u.test(question);
+  const isBleedingNow =
+    /(?<!\p{L})blør(?!\p{L})/u.test(question) && !/hvor mange|andel/.test(question);
+  if (isBleedingNow || (isPersonal && /blø|blod|vondt|smerte|feber/.test(question))) {
+    return {
+      text: "Jeg kan ikke gi medisinske råd. Blør du etter operasjonen, ring sykehuset med en gang. Ring 113 hvis det blør mye, eller hvis du ikke får svar raskt.",
+      isFixed: true,
+    };
+  }
+  if (/hva betyr|usikker|sikker forskjell|tilfeldig/.test(question)) {
+    return {
+      text: "«Bedre» og «svakere» brukes bare når forskjellen fra snittet trolig ikke er tilfeldig. Har et sykehus få pasienter, kan tallet svinge mye fra år til år.",
+    };
+  }
+
+  const years = [...new Set(allData.map((row) => row.year))].sort();
+  const askedYear = Number(question.match(/\b20\d\d\b/)?.[0]) || null;
+  if (askedYear && !years.includes(askedYear)) {
+    return { text: `Jeg har bare tall fra ${years[0]} til ${years.at(-1)}.` };
+  }
+
+  const askedIndicator = indicatorWords.find(([pattern]) => pattern.test(question))?.[1];
+  const indicatorId = askedIndicator ?? view.indicatorId;
+  const year = askedYear ?? view.year;
+  const indicator = indicators.find((item) => item.indicator_id === indicatorId)!;
+  const indicatorRows = filterByIndicator(allData, indicatorId);
+  const rows = filterByYear(indicatorRows, year);
+  const average = formatScore(weightedAverage(rows) ?? 0);
+  const comparisons = compareAll(rows, indicator.score_direction);
+  const topic = `${indicator.plain_title} i ${year}`;
+  const unitNames = Object.keys(places);
+  const hospitals = findHospitals(question, unitNames);
+  const show = (selected: string[]): ViewState => ({ indicatorId, year, selected });
+
+  if (hospitals.length === 1) {
+    const [name] = hospitals;
+    const row = rows.find((item) => item.unit_name === name);
+    const history = indicatorRows
+      .filter((item) => item.unit_name === name)
+      .sort((a, b) => a.year - b.year);
+    if (/utvikl|over tid|år for år|tidligere|før\b|trend/.test(question)) {
+      const list = history.map((item) => `${item.year}: ${formatScore(item.score)}`).join(", ");
+      return {
+        text: `${getShortName(name)}, andelen som ${indicator.plain_result}. ${list}.`,
+        view: show([name]),
+      };
+    }
+    if (!row) return { text: `${getShortName(name)} har ikke tall for ${year}.` };
+    return {
+      text: `${getShortName(name)}: ${formatScore(row.score)} ${indicator.plain_result} i ${year}. Snittet er ${average}. Det er ${verdicts[comparisons[name]]}. Tallet bygger på ${row.patients} pasienter.${/hvorfor/.test(question) ? " Tallene sier ikke hvorfor." : ""}`,
+      view: show([name]),
+    };
+  }
+
+  if (hospitals.length > 1) {
+    const found = rows
+      .filter((row) => hospitals.includes(row.unit_name))
+      .map((row) => `${getShortName(row.unit_name)} ${formatScore(row.score)}`);
+    const missing = hospitals.filter((name) => !comparisons[name]);
+    return {
+      text: `${topic}: ${found.join(", ")}. Snittet er ${average}.${
+        missing.length > 0 ? ` ${joinNames(missing)} har ikke tall for ${year}.` : ""
+      }`,
+      view: show(hospitals),
+    };
+  }
+
+  const wanted = /svak|dårlig|verst|høyest risiko/.test(question)
+    ? "worse"
+    : /best|bedre|flink/.test(question)
+      ? "better"
+      : null;
+  if (wanted) {
+    const names = Object.keys(comparisons).filter((name) => comparisons[name] === wanted);
+    return {
+      text:
+        names.length > 0
+          ? `${topic}: ${joinNames(names)} er ${verdicts[wanted]}, som er ${average}. Tallene sier ikke hvorfor.`
+          : `${topic}: Ingen er sikkert ${verdicts[wanted]}, som er ${average}.`,
+      view: show(names),
+    };
+  }
+
+  if (askedIndicator || /snitt|landet|norge/.test(question)) {
+    return {
+      text: `I snitt var det ${average} som ${indicator.plain_result} i ${year}.`,
+      view: show([]),
+    };
+  }
+  return {
+    text: "Det fant jeg ikke ut av. Jeg kan svare om blødning, smerter og hvor mange som ble kvitt plagene.",
+  };
+}
