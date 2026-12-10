@@ -54,7 +54,7 @@ export function HospitalTable({ rows, comparisons, selected, isDescending, onSor
             className={`group focus-within:bg-brand-soft hover:bg-brand-soft ${selected.includes(row.unit_name) ? "bg-brand-soft" : ""}`}
           >
             <th scope="row" className="rounded-l-2xl pl-1 text-left font-medium sm:pl-3">
-              <div className="flex min-w-0 items-center gap-1">
+              <div className="flex min-w-0 flex-col items-start">
                 <button
                   type="button"
                   aria-pressed={selected.includes(row.unit_name)}
@@ -75,9 +75,12 @@ export function HospitalTable({ rows, comparisons, selected, isDescending, onSor
                 <Link
                   href={`/hospital/${encodeURIComponent(row.unit_name)}`}
                   aria-label={`Se detaljer for ${getShortName(row.unit_name)}`}
-                  className="inline-flex min-h-9 shrink-0 items-center gap-1 rounded-full bg-brand-soft px-2 text-xs font-semibold text-brand hover:bg-brand hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                  className="ml-7 inline-flex min-h-9 items-center gap-1 rounded-lg px-1 text-xs font-medium text-brand underline decoration-brand/40 underline-offset-2 hover:decoration-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:ml-9"
                 >
-                  Detaljer <span aria-hidden="true">↗</span>
+                  Se detaljer
+                  <svg viewBox="0 0 20 20" aria-hidden="true" className="size-3.5 fill-none stroke-current stroke-2">
+                    <path d="M4 10h11m-4-4 4 4-4 4" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
                 </Link>
               </div>
               <span className="sr-only">. {comparisonLabels[comparisons[row.unit_name]]}</span>
