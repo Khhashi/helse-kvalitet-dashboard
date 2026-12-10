@@ -1,5 +1,6 @@
 import { getAllData, getIndicators, getAvailableYears } from "@/lib/data";
 import { HospitalOverview } from "@/components/HospitalOverview";
+import { PageHeader } from "@/components/PageHeader";
 
 export default function Home() {
   const allData = getAllData();
@@ -7,24 +8,17 @@ export default function Home() {
   const years = getAvailableYears();
 
   return (
-    <main className="mx-auto w-full min-w-0 max-w-4xl px-6 py-12">
-      <header className="mb-8">
-        <p className="mb-1 text-sm font-semibold uppercase tracking-wide text-[#81A9E1]">
-          Tonsilleregisteret
-        </p>
-        <h1 className="mb-2 text-4xl font-bold text-[#003283]">
+    <main>
+      <PageHeader>
+        <h1 className="mt-4 text-4xl font-semibold tracking-tight sm:text-5xl">
           Kvalitetsdata for helseforetak
         </h1>
-        <p className="text-gray-600">
-          Klikk på et helseforetak for detaljer.
-        </p>
-      </header>
+        <p className="mt-3 text-lg">Klikk på et helseforetak for detaljer.</p>
+      </PageHeader>
 
-      <HospitalOverview
-        allData={allData}
-        indicators={indicators}
-        years={years}
-      />
+      <div className="mx-auto max-w-3xl px-4 py-10 sm:px-8">
+        <HospitalOverview allData={allData} indicators={indicators} years={years} />
+      </div>
     </main>
   );
 }
