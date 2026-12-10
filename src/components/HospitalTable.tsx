@@ -75,25 +75,9 @@ export function HospitalTable({ rows, comparisons, selected, isDescending, onSor
                 <Link
                   href={`/hospital/${encodeURIComponent(row.unit_name)}`}
                   aria-label={`Se detaljer for ${getShortName(row.unit_name)}`}
-                  title="Se detaljer"
-                  className="grid size-9 shrink-0 place-items-center rounded-full text-muted hover:bg-white hover:text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                  className="inline-flex min-h-9 shrink-0 items-center gap-1 rounded-full bg-brand-soft px-2 text-xs font-semibold text-brand hover:bg-brand hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                 >
-                  <svg
-                    viewBox="0 0 20 20"
-                    aria-hidden="true"
-                    className="size-4 fill-none stroke-current stroke-1.5"
-                  >
-                    <path
-                      d="M6 3.75h10.25V14M16 4 8 12"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                    <path
-                      d="M13 11.5v4.75H3.75V7h4.75"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
+                  Detaljer <span aria-hidden="true">↗</span>
                 </Link>
               </div>
               <span className="sr-only">. {comparisonLabels[comparisons[row.unit_name]]}</span>

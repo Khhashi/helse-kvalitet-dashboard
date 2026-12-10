@@ -69,7 +69,9 @@ test("søker på navn, filtrerer på år og åpner et sykehus", async ({ page })
   await expectAccessible(page);
 
   await page.getByLabel("Søk etter sykehus eller by").fill("universitetssykehuset");
-  await rows(page).getByRole("link", { name: "Se detaljer for UNN" }).click();
+  const detailsLink = rows(page).getByRole("link", { name: "Se detaljer for UNN" });
+  await expect(detailsLink).toContainText("Detaljer");
+  await detailsLink.click();
   await expect(page).toHaveURL(/\/hospital\/UNN/);
   await page.goBack();
   await expect(page.getByRole("combobox", { name: "År" })).toHaveValue("2023");
