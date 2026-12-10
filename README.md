@@ -1,21 +1,101 @@
-YªçŠx-®éÜj×¢ëiºÚ+Š§j[h‘éÜ¢éí×®¼N‹Z–‹­¦ëeŠw¬Ôñ¥µœÍÉŒô‰‘½Ì½µ•‘¥„½±½¼¹ÍÙœˆİ¥‘Ñ ôˆÜÈˆ…±Ğô‰1½½•¸Ñ¥°!•±Í•­Ù…±¥Ñ•ĞèÑÉ”ÍÑ½±Á•È¤Õ±¥­”‰³•™…É•Èˆ€¼ø((Œ!•±Í•­Ù…±¥Ñ•Ğ()l…m%t¡¡ÑÑÁÌè¼½¥Ñ¡Õˆ¹½´½-¡¡…Í¡¤½¡•±Í”µ­Ù…±¥Ñ•Ğµ‘…Í¡‰½…É½…Ñ¥½¹Ì½İ½É­™±½İÌ½¤¹åµ°½‰…‘”¹ÍÙœı‰É…¹ õµ…¥¸¥t¡¡ÑÑÁÌè¼½¥Ñ¡Õˆ¹½´½-¡¡…Í¡¤½¡•±Í”µ­Ù…±¥Ñ•Ğµ‘…Í¡‰½…É½…Ñ¥½¹Ì½İ½É­™±½İÌ½¤¹åµ°¤)l…m½‘•E1t¡¡ÑÑÁÌè¼½¥Ñ¡Õˆ¹½´½-¡¡…Í¡¤½¡•±Í”µ­Ù…±¥Ñ•Ğµ‘…Í¡‰½…É½…Ñ¥½¹Ì½İ½É­™±½İÌ½½‘•Å°¹åµ°½‰…‘”¹ÍÙœı‰É…¹ õµ…¥¸¥t¡¡ÑÑÁÌè¼½¥Ñ¡Õˆ¹½´½-¡¡…Í¡¤½¡•±Í”µ­Ù…±¥Ñ•Ğµ‘…Í¡‰½…É½…Ñ¥½¹Ì½İ½É­™±½İÌ½½‘•Å°¹åµ°¤)l…m1¥Í•¹Ìè5%Qt¡¡ÑÑÁÌè¼½¥µœ¹Í¡¥•±‘Ì¹¥¼½‰…‘”½1¥Í•¹Ìµ5%P´ÀÀÌÀàÜ¥t¡1%9M¤(…m9•áĞ¹©Ít¡¡ÑÑÁÌè¼½¥µœ¹Í¡¥•±‘Ì¹¥¼½‰…‘”½9•áĞ¹©Ì´ÀÀÀÀÀÀı±½¼õ¹•áÑ‘½Ñ©Ì™±½½½±½Èõİ¡¥Ñ”¤(…mI•…Ñt¡¡ÑÑÁÌè¼½¥µœ¹Í¡¥•±‘Ì¹¥¼½‰…‘”½I•…Ğ´ÈÀÈÌÉı±½¼õÉ•…Ğ™±½½½±½ÈôØÅ¤(…mQåÁ•MÉ¥ÁÑt¡¡ÑÑÁÌè¼½¥µœ¹Í¡¥•±‘Ì¹¥¼½‰…‘”½QåÁ•MÉ¥ÁĞ´ÌÄÜáØı±½¼õÑåÁ•ÍÉ¥ÁĞ™±½½½±½Èõİ¡¥Ñ”¤(…mQ…¥±İ¥¹MMt¡¡ÑÑÁÌè¼½¥µœ¹Í¡¥•±‘Ì¹¥¼½‰…‘”½Q…¥±İ¥¹‘}ML´ÀÙÙĞı±½¼õÑ…¥±İ¥¹‘ÍÌ™±½½½±½Èõİ¡¥Ñ”¤(…mA±…åİÉ¥¡Ñt¡¡ÑÑÁÌè¼½¥µœ¹Í¡¥•±‘Ì¹¥¼½‰…‘”½A±…åİÉ¥¡Ğ´ÉÌÌ¤()Ğ‘…Í¡‰½…É™½È­Ù…±¥Ñ•ÑÍ‘…Ñ„™É„Q½¹Í¥±±•É•¥ÍÑ•É•Ğ¸M…µµ•¹±¥¸¡•±Í•™½É•Ñ…¬¤¡•±”±…¹‘•Ğ¤•¸Ïá­‰…ÈÑ…‰•±°½œÃ”•Ğ¥¹Ñ•É…­Ñ¥ÙĞ­…ÉĞ°½œƒ•Á¹”•¸••¸Í¥‘”™½ÈÕÑÙ¥­±¥¹•¸Ù•¡Ù•ÉĞ¡•±Í•™½É•Ñ…¬¸	å•Ğµ•9•áĞ¹©Ì°I•…Ğ½œQåÁ•MÉ¥ÁĞ¸((¨©m1¥Ù”‘•µ¼ƒŠ]t¡¡ÑÑÁÌè¼½¡•±Í”µ­Ù…±¥Ñ•Ğµ‘…Í¡‰½…É¹Ù•É•°¹…ÁÀ¤¨¨ğ€¨©mÉ­¥Ñ•­ÑÕÉt¡‘½Ì½I!%QQUI¹µ¤¨¨ğ€¨©mM¥­­•É¡•Ñt¡MUI%Qd¹µ¤¨¨ğ€¨©m	¥‘É…t¡=9QI%	UQ%9¹µ¤¨¨((ŒŒÉ•¹Í•Í¹¥ÑĞ()%±±ÕÍÑÉ•ÉÑ”™½É£•¹‘ÍÙ¥Í¹¥¹•È…Ø‘…Í¡‰½…É‘•ĞÍ±¥¬‘•ĞÍ•ÈÕĞƒ®¼¶‰ËkºwµçQÚ]XˆXİ[ÛœÈÚ°î™\ˆÚ™ZÚÙ[™H0éH[™\]Y\İËˆ™\˜Ù[YÙ\ˆ[ˆ›Üš0é[™İš\Ûš[™È›Üˆ™\ˆ[™\]Y\İÙÈX›\Ù\™\ˆXZ[˜]]ÛX]\ÚË‚‚ˆÈÈÚZÚÙ\š]ÙÈ\šÚ]Zİ\‚‚‹H
-Š’[™Ù[ˆ\œÛÛ™]HH]\Ù]]
-Šˆ8 $È\Ú›Ø\™]š\Ù\ˆØ[[YH[\ˆ[ÙY›Ü™]ZÂ‹H
-Š”ÚZÜ™]ÒK\]JŠˆ8 $ÈÒKZØ[ğé\ˆšXHÙ\™\™[ˆÙÈ™\˜Ù[RHØ]]Ø^KZÚÙHœ˜H™]\Ù\™[‚‹H
-ŠÛÛ[TÙXİ\š]KTÛXŞJŠˆ8 $È™]\Ù\™[ˆ\İ\ˆ˜\™H[›šÛœ˜HYÙ]ÛY[™B‹H
-Š•˜[Y\š[™ÊŠˆ8 $È]HÚ™ZÚÙ\È°é\ˆÚY[ˆYÙÙ\ËÙÈ˜[Èœ˜H[šÙ[ˆpéH°éœ™HÚ™[H™\™Y\‚‹H
-Š]]ÛX]\ÚÙHÚ™ZÚÙ\ŠŠˆ8 $ÈÛÙTS]\ˆ]\ˆğé\˜˜\š]\‹ÙÈ[›Ü›YÙHğé\˜˜\™H›ÙZÜÚ›ÛœÜZÚÙ\ˆİÜ\ˆÒB‹H
-Š“0é\İHXİ[ÛœÊŠˆ8 $ÈÚ]XˆXİ[ÛœÈ\ˆ0é\İ[ZÜØZİHÛÛ[Z]Â‚“\ÈY\ˆHÜÚZÚÙ\š]ÜÛXŞY[—JÑPÕT’UK›Y
-K‚‚”ÙHØ\šÚ]Zİ\™Úİ[Y[]JØÜËĞTÒUPÕT‘K›Y
-H›Üˆ]Y›]™\™YÛš[™Ù\ˆÙÈ\ÚYÛ˜™\Û]š[™Ù\‹‚‚ˆÈÈ™\Üİ\œÙ\‚‚‹H
-Š–Ğ\šÚ]Zİ\—JØÜËĞTÒUPÕT‘K›Y
-JŠˆ8 $ÈÜYÛš[™Ë]Y›]ÙÈ˜[Â‹H
-Š–ĞšY˜YÜÙİZYWJÓÓ•’P•US‘Ë›Y
-JŠˆ8 $È›Ü™[ˆšY˜H[›ÜÚ™Zİ]‹H
-Š–ÔÚZÚÙ\š]ÜÛXŞWJÑPÕT’UK›Y
-JŠˆ8 $È˜\Ü\ˆğé\˜˜\š]\‚‹H
-Š–Ñ[™š[™ÜÛÙÙ×JÒS‘ÑSÑË›Y
-JŠˆ8 $È˜HÛÛH\ˆ]‹H
-Š–Ô™YÛ\ˆ›ÜˆÜ°îœÙ[JÓÑWÓÑ—ĞÓÓ‘PÕ›Y
-JŠˆ8 $È›Ü™[ˆšH™Z[™\ˆ™\˜[™™B‹H
-Š–Ó\Ù[œ×JPÑS”ÑJJŠˆ8 $ÈRU›ÜˆÛÙ[‹ˆ]Y[™H[0î™\ˆÚ[[‚‚‘]NˆÛœÚ[\™YÚ\İ\™]X›\Ù\]ˆÔÒÑWJÎ‹ËİİİËœÚÙK››ËÊKˆ]H\ˆ]X]š[™ÚYÈ›ÜÚ™ZİZÚÙHYÙ]]ˆ[\ˆ›ÜˆÒÑH[\ˆ[ÙH›Ü™ˆ[[™HÚØ[ZÚÙHœZÙ\È[™\Û]š[™Ù\ˆÛH[šÙ[\ÚY[\‹‚
+<img src="docs/media/logo.svg" width="72" alt="Logoen til Helsekvalitet: tre stolper i ulike blÃ¥farger" />
+
+# Helsekvalitet
+
+[![CI](https://github.com/Khhashi/helse-kvalitet-dashboard/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Khhashi/helse-kvalitet-dashboard/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/Khhashi/helse-kvalitet-dashboard/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/Khhashi/helse-kvalitet-dashboard/actions/workflows/codeql.yml)
+[![Lisens: MIT](https://img.shields.io/badge/Lisens-MIT-003087)](LICENSE)
+![Next.js](https://img.shields.io/badge/Next.js-000000?logo=nextdotjs&logoColor=white)
+![React](https://img.shields.io/badge/React-20232A?logo=react&logoColor=61DAFB)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-06B6D4?logo=tailwindcss&logoColor=white)
+![Playwright](https://img.shields.io/badge/Playwright-2EAD33)
+
+Et dashboard for kvalitetsdata fra Tonsilleregisteret. Sammenlign helseforetak i hele landet i en sÃ¸kbar tabell og pÃ¥ et interaktivt kart, og Ã¥pne en egen side for utviklingen ved hvert helseforetak. Bygget med Next.js, React og TypeScript.
+
+**[Live demo â†—](https://helse-kvalitet-dashboard.vercel.app)** | **[Arkitektur](docs/ARCHITECTURE.md)** | **[Sikkerhet](SECURITY.md)** | **[Bidrag](CONTRIBUTING.md)**
+
+## Grensesnitt
+
+Illustrerte forhÃ¥ndsvisninger av dashboardet slik det ser ut nÃ¥. [Ã…pne live-demoen](https://helse-kvalitet-dashboard.vercel.app) for Ã¥ bruke den faktiske siden.
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/media/oversikt-desktop.svg" alt="Illustrert desktopvisning med resultattabell og Norge-kart" /><br />Oversikt pÃ¥ stor skjerm</td>
+    <td width="50%"><img src="docs/media/oversikt-mobil.svg" alt="Illustrert mobilvisning med kart, tabell og SpÃ¸r KI-knapp" /><br />Oversikt pÃ¥ mobil</td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/media/detaljside-illustrasjon.svg" alt="Illustrert detaljside med utvikling for hvert resultatmÃ¥l" /><br />Detaljer per helseforetak</td>
+    <td width="50%"><img src="docs/media/sporki.svg" alt="Illustrert SpÃ¸r KI-panel med forslag til spÃ¸rsmÃ¥l" /><br />SpÃ¸r KI om tallene</td>
+  </tr>
+</table>
+
+## Funksjoner
+
+**Sammenlign helseforetak**
+- Se resultater for blÃ¸dning, smerter og symptomfrihet
+- SÃ¸k etter helseforetak eller sted, velg Ã¥r og sorter resultatene
+- Sammenlign helseforetak direkte pÃ¥ kartet eller i tabellen
+- Del en valgt visning med en lenke
+- Se snittet for alle helseforetak som sammenligningsgrunnlag
+
+**Detaljer**
+- Se utviklingen Ã¥r for Ã¥r for hvert helseforetak
+- Se usikkerhet og antall pasienter bak resultatene
+- Forskjeller fra snittet markeres bare nÃ¥r resultatet gir grunnlag for det
+
+**SpÃ¸r KI**
+- Still spÃ¸rsmÃ¥l om tallene direkte fra dashboardet
+- KI-kall gÃ¥r gjennom en sikret serverrute og Vercel AI Gateway
+- Faste svar fra datasettet brukes som reserve for spÃ¸rsmÃ¥lene de dekker
+
+## Teknologi
+
+Next.js 16, React 19, TypeScript Â· Tailwind CSS Â· Vitest, Playwright, axe Â· GitHub Actions, CodeQL, Dependabot Â· Vercel Â· Anthropic SDK
+
+## KjÃ¸r lokalt
+
+Krever Node.js 22.
+
+```bash
+npm ci
+npm run dev
+```
+
+Ã…pne `http://localhost:3000`.
+
+### Tester
+
+```bash
+npm test                              # enhets- og komponenttester
+npm run lint
+
+npx playwright install chromium       # bare fÃ¸rste gang
+npm run build && npm run e2e          # nettlesertester
+```
+
+GitHub Actions kjÃ¸rer sjekkene pÃ¥ pull requests. Vercel lager en forhÃ¥ndsvisning for hver pull request og publiserer `main` automatisk.
+
+## Sikkerhet og arkitektur
+
+- **Ingen persondata i datasettet** â€“ Dashboardet viser samlede tall per helseforetak
+- **Sikret KI-rute** â€“ KI-kall gÃ¥r via serveren og Vercel AI Gateway, ikke fra nettleseren
+- **Content-Security-Policy** â€“ Nettleseren laster bare innhold fra eget domene
+- **Validering** â€“ Data sjekkes nÃ¥r siden bygges, og valg fra lenken mÃ¥ vÃ¦re kjente verdier
+- **Automatiske sjekker** â€“ CodeQL leter etter sÃ¥rbarheter, og alvorlige sÃ¥rbare produksjonspakker stopper CI
+- **LÃ¥ste actions** â€“ GitHub Actions er lÃ¥st til eksakte commits
+
+Les mer i [sikkerhetspolicyen](SECURITY.md).
+
+Se [arkitekturdokumentet](docs/ARCHITECTURE.md) for dataflyt, beregninger og designbeslutninger.
+
+## Ressurser
+
+- **[Arkitektur](docs/ARCHITECTURE.md)** â€“ Oppbygning, dataflyt og valg
+- **[Bidragsguide](CONTRIBUTING.md)** â€“ Hvordan bidra til prosjektet
+- **[Sikkerhetspolicy](SECURITY.md)** â€“ Rapporter sÃ¥rbarheter
+- **[Endringslogg](CHANGELOG.md)** â€“ Hva som er nytt
+- **[Regler for oppfÃ¸rsel](CODE_OF_CONDUCT.md)** â€“ Hvordan vi behandler hverandre
+- **[Lisens](LICENSE)** â€“ MIT for koden. Dataene tilhÃ¸rer kilden
+
+Data: Tonsilleregisteret, publisert av [SKDE](https://www.skde.no/). Dette er et uavhengig prosjekt, ikke laget av eller for SKDE eller Helse Nord. Tallene skal ikke brukes til beslutninger om enkeltpasienter.
