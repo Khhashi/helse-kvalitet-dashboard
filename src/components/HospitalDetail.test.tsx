@@ -21,6 +21,13 @@ describe("HospitalDetail", () => {
     expect(markup).not.toContain("– betyr ingen tall");
   });
 
+  it("gjør det tydelig hvilke tall som kan åpnes under grafen", () => {
+    const markup = render("Bergen HF");
+    expect(markup).toContain("Se alle år og tall");
+    expect(markup).toContain("Resultat, usikkerhet og antall pasienter");
+    expect(markup).toContain("Skjul år og tall");
+  });
+
   it("bruker siste år med tall og forklarer årene som mangler", () => {
     const markup = render("OUS HF");
     expect(markup).toContain("Oslo universitetssykehus</h1>");
