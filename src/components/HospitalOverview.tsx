@@ -258,6 +258,7 @@ export function HospitalOverview({ allData, indicators, years, unitNames }: Prop
               rows={sortByScore(visibleRows, isDescending)}
               comparisons={comparisons}
               selected={view.selected}
+              returnTo={`/?${serializeViewState(view)}`}
               isDescending={isDescending}
               onFocus={setPointedAt}
               onSort={() => setIsBestFirst(!isBestFirst)}

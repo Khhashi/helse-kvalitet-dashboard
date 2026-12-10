@@ -12,13 +12,14 @@ type Props = {
   allData: HospitalDataPoint[];
   indicators: IndicatorMeta[];
   years: number[];
+  returnTo: string;
 };
 
-export function HospitalDetail({ hospitalName, allData, indicators, years }: Props) {
+export function HospitalDetail({ hospitalName, allData, indicators, years, returnTo }: Props) {
   return (
     <main className="mx-auto w-full max-w-7xl px-4 py-4 sm:px-6 sm:py-6">
       <Link
-        href="/"
+        href={returnTo}
         className="inline-flex min-h-12 items-center rounded-full bg-white px-6 font-medium text-brand hover:bg-brand hover:text-white"
       >
         Til oversikten

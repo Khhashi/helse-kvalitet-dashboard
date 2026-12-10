@@ -6,6 +6,7 @@ import { getFullName } from "@/lib/hospitals";
 
 type Props = {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ returnTo?: string | string[] }>;
 };
 
 export const dynamicParams = false;
@@ -22,9 +23,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default async function HospitalDetailPage({ params }: Props) {
-  const hospitalName = decodeURIComponent((await params).id);
+export default async function HospitalDetailPage({ params, searchParams }: Props) {
+  const [{ id }, search] = await Promise.all([params, searchParams]);
+  const hospitalName = decodeURIComponent(id);
   if (!getHospitalNames().includes(hospitalName)) notFound();
+
+  // Only accept a same-site overview URL; normalize unsupported query values.
+  const requestedReturnTo = search.returnTo;
+  const returnTo =
+    typeof requestedReturnTo === "string" && requestedReturnTo.startsWith("/?")
+      ? requestedReturnTo
+      : "/";
 
   return (
     <HospitalDetail
@@ -32,6 +41,7 @@ export default async function HospitalDetailPage({ params }: Props) {
       allData={getAllData()}
       indicators={getIndicators()}
       years={getAvailableYears()}
+      returnTo={returnTo}
     />
   );
 }
