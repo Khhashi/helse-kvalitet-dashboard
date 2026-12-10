@@ -3,7 +3,7 @@ import { YearBars } from "@/components/YearBars";
 import { ComparisonMark, comparisonLabels } from "@/components/ComparisonMark";
 import { filterByIndicator, filterByYear } from "@/lib/filters";
 import { formatInterval, formatScore } from "@/lib/format";
-import { getFullName, getShortName } from "@/lib/hospitals";
+import { getShortName } from "@/lib/hospitals";
 import { compareToAverage, weightedAverage, wilsonInterval } from "@/lib/stats";
 import type { HospitalDataPoint, IndicatorMeta } from "@/types/hospital";
 
@@ -23,9 +23,12 @@ export function HospitalDetail({ hospitalName, allData, indicators, years }: Pro
       >
         Til oversikten
       </Link>
-      <h1 className="mt-8 mb-10 text-[min(2.6rem,9vw)] leading-none font-semibold tracking-tighter text-brand sm:text-6xl">
-        {getFullName(hospitalName)}
+      <h1 className="mt-8 text-[min(2.6rem,9vw)] leading-none font-semibold tracking-tighter text-brand sm:text-6xl">
+        {getShortName(hospitalName)}
       </h1>
+      <p className="mt-3 mb-10 text-base leading-relaxed text-muted sm:text-lg">
+        Resultater etter mandeloperasjon
+      </p>
 
       <div className="grid items-start gap-4 lg:grid-cols-3">
         {indicators.map((indicator) => {
