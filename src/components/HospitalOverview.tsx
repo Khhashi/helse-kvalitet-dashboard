@@ -1,117 +1,158 @@
 "use client";
 
-import { PageHeader } from "@/components/PageHeader";
-import { ResultList } from "@/components/ResultList";
-import {
-  filterByIndicator,
-  filterByYear,
-  getDefaultSortDescending,
-  sortByScore,
-} from "@/lib/filters";
+import { useState } from "react";
+import { ComparisonMark, comparisonLabels } from "@/components/ComparisonMark";
+import { HospitalTable } from "@/components/HospitalTable";
+import { filterByIndicator, filterByName, filterByYear, sortByScore } from "@/lib/filters";
 import { formatScore } from "@/lib/format";
-import { isHelseNord } from "@/lib/hospitals";
-import { scaleMax, weightedAverage } from "@/lib/stats";
+import { compareAll, weightedAverage, type Comparison } from "@/lib/stats";
 import { useQueryString } from "@/lib/useQueryString";
 import { parseViewState, serializeViewState, type ViewState } from "@/lib/viewState";
 import type { HospitalDataPoint, IndicatorMeta } from "@/types/hospital";
+
+const legend: Comparison[] = ["worse", "better", "unclear"];
 
 type Props = {
   allData: HospitalDataPoint[];
   indicators: IndicatorMeta[];
   years: number[];
+  unitNames: string[];
 };
 
-export function HospitalOverview({ allData, indicators, years }: Props) {
+export function HospitalOverview({ allData, indicators, years, unitNames }: Props) {
   const [query, setQuery] = useQueryString();
-  const options = { indicators, years };
-  const view = parseViewState(query, options);
+  const [search, setSearch] = useState("");
+  const [isBestFirst, setIsBestFirst] = useState(true);
+
+  const view = parseViewState(query, { indicators, years, unitNames });
   const update = (change: Partial<ViewState>) =>
-    setQuery(serializeViewState({ ...view, ...change }, options));
+    setQuery(serializeViewState({ ...view, ...change }));
 
   const indicator = indicators.find((item) => item.indicator_id === view.indicatorId)!;
-  const indicatorRows = filterByIndicator(allData, view.indicatorId);
-  const yearRows = filterByYear(indicatorRows, view.year);
-  const northRows = yearRows.filter((row) => isHelseNord(row.unit_name));
+  const isDescending = isBestFirst === (indicator.score_direction === "higher_is_better");
+
+  // Snittet regnes av alle, også når tabellen bare viser noen få.
+  const yearRows = filterByYear(filterByIndicator(allData, view.indicatorId), view.year);
   const average = weightedAverage(yearRows);
-  const northAverage = weightedAverage(northRows);
-  const rows = sortByScore(
-    view.showAll ? yearRows : northRows,
-    getDefaultSortDescending(indicator),
-  );
+  const comparisons = compareAll(yearRows, indicator.score_direction);
+  const selectedRows = yearRows.filter((row) => view.selected.includes(row.unit_name));
+  const visibleRows = view.selected.length > 0 ? selectedRows : filterByName(yearRows, search);
 
   return (
-    <>
-      <PageHeader>
-        <h1 className="mt-4 text-4xl leading-tight font-semibold tracking-tight sm:mt-8 sm:text-6xl">
-          Etter mandeloperasjon
+    <div className="mx-auto max-w-7xl px-4 py-4 sm:px-6 sm:py-6">
+      <div className="flex flex-col justify-between gap-6 px-1 pt-6 pb-2 lg:flex-row lg:items-end lg:pt-12 lg:pb-4">
+        <h1 className="text-[min(2.6rem,11.5vw)] leading-none font-semibold tracking-tighter text-brand sm:text-6xl xl:text-7xl">
+          Resultater etter mandeloperasjon
         </h1>
-        <div role="group" aria-label="Velg tema" className="mt-8 flex flex-wrap gap-2">
-          {indicators.map((item) => (
+        {average !== null && (
+          <p className="flex flex-wrap items-center gap-x-5 gap-y-1 lg:flex-nowrap">
+            <strong className="text-5xl font-semibold tracking-tighter whitespace-nowrap text-accent sm:text-6xl">
+              {formatScore(average)}
+            </strong>
+            <span className="max-w-72 text-lg leading-snug">
+              <span className="block font-semibold">Snittet i {view.year}</span>
+              Andelen som {indicator.plain_result}
+            </span>
+          </p>
+        )}
+      </div>
+
+      <div className="mt-6 flex flex-wrap gap-3 lg:mt-8">
+        <div
+          role="group"
+          aria-label="Velg resultat"
+          className="flex w-full rounded-full bg-white p-1 sm:w-auto"
+        >
+          {indicators.map((option) => (
             <button
-              key={item.indicator_id}
+              key={option.indicator_id}
               type="button"
-              aria-pressed={item.indicator_id === view.indicatorId}
-              onClick={() => update({ indicatorId: item.indicator_id })}
-              className="min-h-12 cursor-pointer rounded-full bg-white px-5 text-lg font-medium hover:bg-ground aria-pressed:bg-brand aria-pressed:text-white sm:px-7"
+              aria-pressed={option === indicator}
+              onClick={() => update({ indicatorId: option.indicator_id })}
+              className={`min-h-12 flex-auto cursor-pointer rounded-full px-2 font-medium sm:px-6 ${
+                option === indicator ? "bg-brand text-white" : "text-brand hover:bg-brand-soft"
+              }`}
             >
-              {item.plain_title}
+              {option.plain_title}
             </button>
           ))}
         </div>
-      </PageHeader>
-
-      <div className="mx-auto max-w-3xl px-4 py-10 sm:px-8 sm:py-14">
-        {average === null || northAverage === null ? (
-          <p className="text-xl">Ingen tall for dette valget</p>
-        ) : (
-          <>
-            <p aria-live="polite">
-              <strong className="block text-7xl font-semibold tracking-tight text-brand sm:text-8xl">
-                {formatScore(northAverage)}
-              </strong>
-              <span className="mt-4 block text-xl leading-relaxed sm:text-2xl">
-                av pasientene i Helse Nord {indicator.plain_result}. Snittet for alle helseforetak
-                er {formatScore(average)}.
-              </span>
-            </p>
-
-            <div className="mt-12 mb-8 flex items-end justify-between gap-4">
-              <h2 className="text-2xl font-semibold tracking-tight">
-                {indicator.score_direction === "lower_is_better" ? "Lavest" : "Høyest"} er best
-              </h2>
-              <label>
-                <span className="sr-only">År</span>
-                <select
-                  value={view.year}
-                  onChange={(event) => update({ year: Number(event.target.value) })}
-                  className="min-h-12 cursor-pointer rounded-full border-r-12 border-transparent bg-brand-soft pl-5 text-lg font-medium text-brand"
-                >
-                  {years.map((year) => (
-                    <option key={year} value={year}>
-                      {year}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            </div>
-
-            <ResultList
-              rows={rows}
-              average={average}
-              max={scaleMax(indicatorRows)}
-              direction={indicator.score_direction}
-            />
-
-            <button
-              type="button"
-              onClick={() => update({ showAll: !view.showAll })}
-              className="mt-10 min-h-12 w-full cursor-pointer rounded-full bg-brand-soft px-6 text-lg font-medium text-brand hover:bg-brand hover:text-white"
-            >
-              {view.showAll ? "Vis bare Helse Nord" : "Vis hele landet"}
-            </button>
-          </>
-        )}
+        <select
+          aria-label="År"
+          value={view.year}
+          onChange={(event) => update({ year: Number(event.target.value) })}
+          className="h-14 cursor-pointer rounded-full border-r-[16px] border-transparent bg-white pl-5 font-medium text-brand"
+        >
+          {years.toReversed().map((year) => (
+            <option key={year}>{year}</option>
+          ))}
+        </select>
+        <label className="relative min-w-0 flex-1">
+          <svg
+            viewBox="0 0 20 20"
+            aria-hidden="true"
+            className="pointer-events-none absolute top-1/2 left-5 size-5 -translate-y-1/2 fill-none stroke-brand stroke-2"
+          >
+            <circle cx="8.5" cy="8.5" r="5.5" />
+            <path d="m13 13 4.5 4.5" strokeLinecap="round" />
+          </svg>
+          <input
+            type="search"
+            aria-label="Søk etter sykehus eller by"
+            placeholder="Sykehus eller by"
+            value={search}
+            onChange={(event) => {
+              setSearch(event.target.value);
+              if (view.selected.length > 0) update({ selected: [] });
+            }}
+            className="h-14 w-full rounded-full bg-white pr-5 pl-13 placeholder:text-muted"
+          />
+        </label>
       </div>
-    </>
+
+      <div className="mt-4">
+        <div className="min-w-0 self-start rounded-4xl bg-white p-2.5 sm:p-5">
+          <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-4 px-2 sm:px-3">
+            <p role="status">
+              {view.selected.length > 0
+                ? `Viser ${view.selected.length} sykehus`
+                : visibleRows.length > 0
+                  ? `${visibleRows.length} sykehus`
+                  : "Ingen treff. Prøv et annet navn."}
+            </p>
+            {view.selected.length > 0 && (
+              <button
+                type="button"
+                onClick={() => update({ selected: [] })}
+                className="min-h-11 cursor-pointer rounded-full bg-brand-soft px-5 font-medium text-brand hover:bg-brand hover:text-white"
+              >
+                Vis alle
+              </button>
+            )}
+          </div>
+          <ul className="flex flex-wrap px-3 pb-2 gap-x-5 gap-y-1 text-[15px]">
+            {legend.map((comparison) => (
+              <li key={comparison} className="flex items-center gap-2">
+                <ComparisonMark comparison={comparison} />
+                {comparisonLabels[comparison]}
+              </li>
+            ))}
+          </ul>
+          {visibleRows.length > 0 && (
+            <HospitalTable
+              rows={sortByScore(visibleRows, isDescending)}
+              comparisons={comparisons}
+              isDescending={isDescending}
+              onSort={() => setIsBestFirst(!isBestFirst)}
+            />
+          )}
+          {selectedRows.length < view.selected.length && (
+            <p className="mt-3 px-3 text-muted">
+              Noen av sykehusene har ikke tall for {view.year}.
+            </p>
+          )}
+        </div>
+      </div>
+    </div>
   );
 }

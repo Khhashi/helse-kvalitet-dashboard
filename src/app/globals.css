@@ -15,10 +15,11 @@
   --color-muted: #545e6b;
   --color-worse: #cb333b;
   --color-average: #bfced6;
+  --drop-shadow-map: 0 6px 14px rgb(0 48 135 / 0.12);
 }
 
 body {
-  background: #ffffff;
+  background: var(--color-ground);
   color: var(--color-ink);
   font-family: var(--font-sans);
 }

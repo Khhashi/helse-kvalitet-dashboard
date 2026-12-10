@@ -1,5 +1,5 @@
-import { getAllData, getIndicators, getAvailableYears } from "@/lib/data";
 import { HospitalOverview } from "@/components/HospitalOverview";
+import { getAllData, getAvailableYears, getHospitalNames, getIndicators } from "@/lib/data";
 
 export default function Home() {
   return (
@@ -8,6 +8,7 @@ export default function Home() {
         allData={getAllData()}
         indicators={getIndicators()}
         years={getAvailableYears()}
+        unitNames={getHospitalNames()}
       />
     </main>
   );
