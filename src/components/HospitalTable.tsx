@@ -66,7 +66,6 @@ export function HospitalTable({ rows, comparisons, selected, isDescending, onSor
                 </label>
                 <Link
                   href={`/hospital/${encodeURIComponent(row.unit_name)}`}
-                  aria-label={`Se detaljer for ${getShortName(row.unit_name)}`}
                   className="flex min-w-0 items-center gap-2 rounded-xl py-1.5 text-brand hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:gap-3"
                 >
                   <ComparisonMark comparison={comparisons[row.unit_name]} />
