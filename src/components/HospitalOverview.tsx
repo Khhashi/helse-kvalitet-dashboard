@@ -1,9 +1,11 @@
 "use client";
 
 import { useState } from "react";
+import { Assistant } from "@/components/Assistant";
 import { ComparisonMark, comparisonLabels } from "@/components/ComparisonMark";
 import { HospitalTable } from "@/components/HospitalTable";
 import { NorwayMap } from "@/components/NorwayMap";
+import { answerQuestion } from "@/lib/assistant";
 import { filterByIndicator, filterByName, filterByYear, sortByScore } from "@/lib/filters";
 import { formatScore } from "@/lib/format";
 import { compareAll, weightedAverage, type Comparison } from "@/lib/stats";
@@ -52,6 +54,15 @@ export function HospitalOverview({ allData, indicators, years, unitNames }: Prop
         ? view.selected.filter((name) => name !== unitName)
         : [...view.selected, unitName],
     });
+  }
+
+  function ask(question: string) {
+    const answer = answerQuestion(question, { allData, indicators, view });
+    if (answer.view) {
+      setSearch("");
+      update(answer.view);
+    }
+    return answer;
   }
 
   return (
@@ -182,6 +193,7 @@ export function HospitalOverview({ allData, indicators, years, unitNames }: Prop
           )}
         </div>
       </div>
+      <Assistant onAsk={ask} />
     </div>
   );
 }
