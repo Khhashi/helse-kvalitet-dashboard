@@ -15,24 +15,9 @@ Et dashboard for kvalitetsdata fra Tonsilleregisteret. Sammenlign helseforetak i
 
 **[Live demo ↗](https://helse-kvalitet-dashboard.vercel.app)** | **[Arkitektur](docs/ARCHITECTURE.md)** | **[Sikkerhet](SECURITY.md)** | **[Bidrag](CONTRIBUTING.md)**
 
-## Grensesnitt
+## Se dashboardet
 
-<table>
-  <tr>
-    <td width="50%"><img src="docs/media/forside.png" alt="Forsiden med valg av tema og nøkkeltall" /><br />Forside</td>
-    <td width="50%"><img src="docs/media/hele-landet.png" alt="Oversikt over helseforetak i hele landet" /><br />Oversikt</td>
-  </tr>
-  <tr>
-    <td width="50%"><img src="docs/media/detaljside.png" alt="Detaljside for et helseforetak med resultater per år" /><br />Detaljer</td>
-    <td width="50%"><img src="docs/media/flere-tall.png" alt="Tabell med resultat, usikkerhet og antall pasienter per år" /><br />Flere tall</td>
-  </tr>
-</table>
-
-### På mobil
-
-<p align="center">
-  <img src="docs/media/mobil-omvisning.gif" width="280" alt="Helsekvalitet på mobil: blar i oversikten, velger tema og åpner et helseforetak" />
-</p>
+Dashboardet tilpasser seg både stor og liten skjerm. [Åpne live-demoen](https://helse-kvalitet-dashboard.vercel.app) for å se den oppdaterte oversikten, kartet og mobilvisningen.
 
 ## Funksjoner
 
@@ -48,9 +33,10 @@ Et dashboard for kvalitetsdata fra Tonsilleregisteret. Sammenlign helseforetak i
 - Se usikkerhet og antall pasienter bak resultatene
 - Forskjeller fra snittet markeres bare når resultatet gir grunnlag for det
 
-**KI-grunnarbeid**
-- Prosjektet har en sikret serverrute via Vercel AI Gateway og faste svar basert på datasettet
-- KI-ruten og de faste svarene er foreløpig ikke koblet til brukergrensesnittet
+**Spør KI**
+- Still spørsmål om tallene direkte fra dashboardet
+- KI-kall går gjennom en sikret serverrute og Vercel AI Gateway
+- Faste svar fra datasettet brukes som reserve for spørsmålene de dekker
 
 ## Teknologi
 
