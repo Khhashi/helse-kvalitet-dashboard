@@ -3,18 +3,24 @@
     "indicator_id": "tonsille_reinnleggelse",
     "score_direction": "lower_is_better",
     "title": "Reinnleggelse pga blødning",
-    "description": "Kvalitetsindikatoren er definert som andel reinnleggelse pga blødning etter tonsilleoperasjon"
+    "description": "Kvalitetsindikatoren er definert som andel reinnleggelse pga blødning etter tonsilleoperasjon",
+    "plain_title": "Lagt inn igjen på grunn av blødning",
+    "plain_description": "Andelen som måtte legges inn på sykehus igjen fordi de blødde etter operasjonen."
   },
   {
     "indicator_id": "tonsille_smerter",
     "score_direction": "lower_is_better",
     "title": "Kontakt med helsevesenet pga smerter",
-    "description": "Kvalitetsindikatoren er definert som andel pasienter som har tatt kontakt med helsevesenet pga smerter etter tonsilleoperasjon"
+    "description": "Kvalitetsindikatoren er definert som andel pasienter som har tatt kontakt med helsevesenet pga smerter etter tonsilleoperasjon",
+    "plain_title": "Tok kontakt på grunn av smerter",
+    "plain_description": "Andelen som tok kontakt med helsevesenet fordi de hadde smerter etter operasjonen."
   },
   {
     "indicator_id": "tonsille_symptomfri",
     "score_direction": "higher_is_better",
     "title": "Symptomfri etter 6 mnd",
-    "description": "Kvalitetsindikatoren er definert som andel pasienter som svarer at de er symptomfri for plagene 6 mnd. etter operasjonen"
+    "description": "Kvalitetsindikatoren er definert som andel pasienter som svarer at de er symptomfri for plagene 6 mnd. etter operasjonen",
+    "plain_title": "Kvitt plagene etter 6 måneder",
+    "plain_description": "Andelen som svarte at de var kvitt plagene seks måneder etter operasjonen."
   }
 ]

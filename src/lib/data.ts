@@ -31,26 +31,27 @@ function isIndicatorMeta(value: unknown): value is IndicatorMeta {
   return (
     isRecord(value) &&
     typeof value.indicator_id === "string" &&
-    (value.score_direction === "lower_is_better" ||
-      value.score_direction === "higher_is_better") &&
+    (value.score_direction === "lower_is_better" || value.score_direction === "higher_is_better") &&
     typeof value.title === "string" &&
-    typeof value.description === "string"
+    typeof value.description === "string" &&
+    typeof value.plain_title === "string" &&
+    typeof value.plain_description === "string"
   );
 }
 
 export function validateData(
   inputData: unknown,
-  inputMetadata: unknown
+  inputMetadata: unknown,
 ): { data: HospitalDataPoint[]; metadata: IndicatorMeta[] } {
   if (!Array.isArray(inputData) || !inputData.every(isHospitalDataPoint)) {
     throw new Error(
-      "Ugyldig data.json: hvert datapunkt må ha heltalls-ID og år, tekst for indikator og helseforetak, ikke-negativt heltall for pasienter og score mellom 0 og 1."
+      "Ugyldig data.json: hvert datapunkt må ha heltalls-ID og år, tekst for indikator og helseforetak, ikke-negativt heltall for pasienter og score mellom 0 og 1.",
     );
   }
 
   if (!Array.isArray(inputMetadata) || !inputMetadata.every(isIndicatorMeta)) {
     throw new Error(
-      "Ugyldig metadata.json: hver indikator må ha tekstfeltene indicator_id, title og description, og score_direction må være lower_is_better eller higher_is_better."
+      "Ugyldig metadata.json: hver indikator må ha tekstfeltene indicator_id, title, description, plain_title og plain_description, og score_direction må være lower_is_better eller higher_is_better.",
     );
   }
 
@@ -59,14 +60,12 @@ export function validateData(
     ...new Set(
       inputData
         .map((point) => point.indicator_name)
-        .filter((indicatorId) => !indicatorIds.has(indicatorId))
+        .filter((indicatorId) => !indicatorIds.has(indicatorId)),
     ),
   ];
 
   if (unknownIndicators.length > 0) {
-    throw new Error(
-      `Ugyldig data.json: ukjente indikatorer ${unknownIndicators.join(", ")}.`
-    );
+    throw new Error(`Ugyldig data.json: ukjente indikatorer ${unknownIndicators.join(", ")}.`);
   }
 
   return { data: inputData, metadata: inputMetadata };
