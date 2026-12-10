@@ -1,0 +1,20 @@
+# Dependabot åpner pull requests når en avhengighet har en oppdatering. CI kjører på hver av dem.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    ignore:
+      # Skal følge Node-versjonen i CI (22).
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+    groups:
+      # Små oppdateringer samles i én pull request.
+      minor-and-patch:
+        update-types: [minor, patch]
