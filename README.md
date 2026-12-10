@@ -43,7 +43,8 @@ GIF-en viser den illustrerte mobilvisningen fra toppen av siden ned til resultat
 **Sammenlign helseforetak**
 - Se resultater for blødning, smerter og symptomfrihet
 - Søk etter helseforetak eller sted, velg år og sorter resultatene
-- Trykk på sykehusnavnet eller kartmarkøren for å legge til et helseforetak i sammenligningen
+- Bruk avkrysningsboksen i tabellen eller kartmarkøren for å sammenligne et helseforetak
+- Trykk på sykehusnavnet for å åpne detaljsiden med årsgrafer
 - Del en valgt visning med en lenke
 - Se snittet for alle helseforetak som sammenligningsgrunnlag
 
