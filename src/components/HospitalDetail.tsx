@@ -1,0 +1,121 @@
+import Link from "next/link";
+import { PageHeader } from "@/components/PageHeader";
+import { YearBars } from "@/components/YearBars";
+import { ComparisonMark, comparisonLabels } from "@/components/ComparisonMark";
+import { filterByIndicator, filterByYear } from "@/lib/filters";
+import { formatInterval, formatScore } from "@/lib/format";
+import { getFullName, getShortName } from "@/lib/hospitals";
+import { compareToAverage, weightedAverage, wilsonInterval } from "@/lib/stats";
+import type { HospitalDataPoint, IndicatorMeta } from "@/types/hospital";
+
+type Props = {
+  hospitalName: string;
+  allData: HospitalDataPoint[];
+  indicators: IndicatorMeta[];
+  years: number[];
+};
+
+export function HospitalDetail({ hospitalName, allData, indicators, years }: Props) {
+  return (
+    <main>
+      <PageHeader>
+        <Link
+          href="/"
+          className="mt-4 inline-flex min-h-11 items-center underline underline-offset-4 hover:no-underline"
+        >
+          Til oversikten
+        </Link>
+        <h1 className="mt-2 max-w-3xl text-[8vw] leading-[1.05] font-semibold tracking-tight sm:text-5xl">
+          {getFullName(hospitalName)}
+        </h1>
+      </PageHeader>
+
+      <div className="mx-auto grid max-w-3xl gap-14 px-4 py-10 sm:px-8 sm:py-14">
+        {indicators.map((indicator) => {
+          const indicatorRows = filterByIndicator(allData, indicator.indicator_id);
+          const rows = indicatorRows
+            .filter((row) => row.unit_name === hospitalName)
+            .sort((a, b) => b.year - a.year);
+          const averages = years.map((year) => ({
+            year,
+            average: weightedAverage(filterByYear(indicatorRows, year)),
+          }));
+          const latest = rows[0];
+          const latestAverage = averages.find((item) => item.year === latest?.year)?.average ?? 0;
+          const comparison =
+            latest && compareToAverage(latest, latestAverage, indicator.score_direction);
+
+          return (
+            <section key={indicator.indicator_id} className="min-w-0">
+              {!latest || !comparison ? (
+                <h2 className="text-xl font-semibold">Ingen tall: {indicator.plain_title}</h2>
+              ) : (
+                <>
+                  <h2 className="text-3xl font-semibold tracking-tight">{indicator.plain_title}</h2>
+                  <p className="mt-2 mb-6 text-lg">
+                    <strong className="font-semibold">{formatScore(latest.score)}</strong> av
+                    pasientene {indicator.plain_result} ({latest.year}).
+                  </p>
+                  <YearBars
+                    title={indicator.plain_title}
+                    hospitalName={getShortName(hospitalName)}
+                    results={averages.map(({ year, average }) => ({
+                      year,
+                      average,
+                      score: rows.find((row) => row.year === year)?.score ?? null,
+                    }))}
+                  />
+                  <details className="mt-4">
+                    <summary className="min-h-11 cursor-pointer py-2 font-medium text-brand">
+                      Flere tall
+                    </summary>
+                    <p className="mt-2 flex items-center gap-2 font-medium">
+                      <ComparisonMark comparison={comparison} />
+                      {comparisonLabels[comparison]} i {latest.year}
+                    </p>
+                    <p className="mt-2 text-sm leading-relaxed text-muted">
+                      {indicator.plain_description}
+                    </p>
+                    <table className="mt-4 w-full text-right text-sm">
+                      <thead>
+                        <tr className="border-b border-ink">
+                          <th scope="col" className="pb-2 text-left font-semibold">
+                            År
+                          </th>
+                          <th scope="col" className="pb-2 font-semibold">
+                            Resultat
+                          </th>
+                          <th scope="col" className="pb-2 font-semibold">
+                            Usikkerhet
+                          </th>
+                          <th scope="col" className="pb-2 font-semibold">
+                            Pasienter
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {rows.map((row) => {
+                          const { low, high } = wilsonInterval(row.score, row.patients);
+                          return (
+                            <tr key={row.id} className="border-b border-line">
+                              <th scope="row" className="py-2 text-left font-medium">
+                                {row.year}
+                              </th>
+                              <td className="py-2 font-semibold">{formatScore(row.score)}</td>
+                              <td className="py-2 text-muted">{formatInterval(low, high)}</td>
+                              <td className="py-2 text-muted">{row.patients}</td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </details>
+                </>
+              )}
+            </section>
+          );
+        })}
+      </div>
+    </main>
+  );
+}
