@@ -54,16 +54,23 @@ export function HospitalTable({ rows, comparisons, selected, isDescending, onSor
             className={`group focus-within:bg-brand-soft hover:bg-brand-soft ${selected.includes(row.unit_name) ? "bg-brand-soft" : ""}`}
           >
             <th scope="row" className="rounded-l-2xl pl-1 text-left font-medium sm:pl-3">
-              <div className="flex min-w-0 flex-col items-start">
-                <button
-                  type="button"
-                  aria-pressed={selected.includes(row.unit_name)}
-                  onClick={() => onToggle(row.unit_name)}
-                  className="flex min-h-12 min-w-0 cursor-pointer items-center gap-2 rounded-xl py-1.5 text-left text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent group-hover:underline sm:gap-3"
+              <div className="flex min-w-0 items-center gap-1">
+                <label className="grid size-9 shrink-0 cursor-pointer place-items-center rounded-full hover:bg-brand-soft focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent">
+                  <input
+                    type="checkbox"
+                    aria-label={`Sammenlign ${getShortName(row.unit_name)}`}
+                    checked={selected.includes(row.unit_name)}
+                    onChange={() => onToggle(row.unit_name)}
+                    className="size-4 cursor-pointer accent-brand"
+                  />
+                </label>
+                <Link
+                  href={`/hospital/${encodeURIComponent(row.unit_name)}`}
+                  className="flex min-w-0 items-center gap-2 rounded-xl py-1.5 text-brand hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:gap-3"
                 >
                   <ComparisonMark comparison={comparisons[row.unit_name]} />
                   <span className="leading-tight">
-                    {/* Myk bindestrek, så lange navn deles riktig på mobil. */}
+                    {/* Sykehusnavnet åpner detaljer; boksen velger sammenligning. */}
                     {getShortName(row.unit_name).replace("sykehus", "\u00ADsykehus")}
                     {places[row.unit_name].town !== getShortName(row.unit_name) && (
                       <span className="block text-[0.85em] font-normal text-muted">
@@ -71,16 +78,6 @@ export function HospitalTable({ rows, comparisons, selected, isDescending, onSor
                       </span>
                     )}
                   </span>
-                </button>
-                <Link
-                  href={`/hospital/${encodeURIComponent(row.unit_name)}`}
-                  aria-label={`Se detaljer for ${getShortName(row.unit_name)}`}
-                  className="ml-7 inline-flex min-h-9 items-center gap-1 rounded-lg px-1 text-xs font-medium text-brand underline decoration-brand/40 underline-offset-2 hover:decoration-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:ml-9"
-                >
-                  Se detaljer
-                  <svg viewBox="0 0 20 20" aria-hidden="true" className="size-3.5 fill-none stroke-current stroke-2">
-                    <path d="M4 10h11m-4-4 4 4-4 4" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
                 </Link>
               </div>
               <span className="sr-only">. {comparisonLabels[comparisons[row.unit_name]]}</span>
