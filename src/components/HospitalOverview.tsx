@@ -71,10 +71,10 @@ export function HospitalOverview({ allData, indicators, years, unitNames }: Prop
       <div className="flex flex-col justify-between gap-6 px-1 pt-6 pb-2 lg:flex-row lg:items-end lg:pt-12 lg:pb-4">
         <div>
           <h1 className="text-[min(2.6rem,11.5vw)] leading-none font-semibold tracking-tighter text-brand sm:text-6xl xl:text-7xl">
-            Sammenlign helseforetak
+            Sammenlign sykehusenes resultater
           </h1>
           <p className="mt-3 max-w-xl text-base leading-relaxed text-muted sm:text-lg">
-            Se resultater etter mandeloperasjon for blødning, smerter og symptomfrihet.
+            Se tall for blødning, smerter og symptomfrihet etter mandeloperasjon.
           </p>
         </div>
         {average !== null && (
