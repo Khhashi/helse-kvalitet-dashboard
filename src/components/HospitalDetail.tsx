@@ -70,9 +70,26 @@ export function HospitalDetail({ hospitalName, allData, indicators, years }: Pro
                       score: rows.find((row) => row.year === year)?.score ?? null,
                     }))}
                   />
-                  <details className="mt-4">
-                    <summary className="min-h-11 cursor-pointer py-2 font-medium text-brand">
-                      Flere tall
+                  <details className="group mt-4 border-t border-line pt-3">
+                    <summary className="flex min-h-14 list-none cursor-pointer items-center justify-between gap-3 rounded-2xl bg-brand-soft px-4 py-2 text-brand transition-colors hover:bg-sky focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent [&::-webkit-details-marker]:hidden">
+                      <span>
+                        <span className="block font-semibold group-open:hidden">Se alle år og tall</span>
+                        <span className="hidden font-semibold group-open:block">Skjul år og tall</span>
+                        <span className="mt-0.5 block text-xs leading-relaxed text-ink">
+                          Resultat, usikkerhet og antall pasienter
+                        </span>
+                      </span>
+                      <span aria-hidden="true" className="flex shrink-0 items-center gap-2">
+                        <span className="rounded-full bg-white px-2.5 py-1 text-xs font-medium text-brand">
+                          {rows.length} år
+                        </span>
+                        <svg
+                          viewBox="0 0 20 20"
+                          className="size-4 fill-none stroke-current stroke-2 transition-transform group-open:rotate-180"
+                        >
+                          <path d="m5 7.5 5 5 5-5" strokeLinecap="round" strokeLinejoin="round" />
+                        </svg>
+                      </span>
                     </summary>
                     <p className="mt-2 flex items-center gap-2 font-medium">
                       <ComparisonMark comparison={comparison} />
