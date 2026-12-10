@@ -1,82 +1,47 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { getAllData, getAvailableYears, getIndicators } from "@/lib/data";
 import { HospitalOverview } from "./HospitalOverview";
-import { getAllData, getIndicators } from "@/lib/data";
 
-describe("HospitalOverview empty state", () => {
-  it("shows a message when no rows match", () => {
-    const markup = renderToStaticMarkup(
-      <HospitalOverview allData={[]} indicators={getIndicators()} years={[]} />
-    );
-
-    expect(markup).toContain(
-      "Ingen helseforetak samsvarer med valgte søk og filtre."
-    );
-  });
-
-  it("shows data without the empty-state message when rows match", () => {
-    const [firstRow] = getAllData();
+describe("HospitalOverview", () => {
+  it("starts with the four hospital trusts in Helse Nord, best result first", () => {
     const markup = renderToStaticMarkup(
       <HospitalOverview
-        allData={[firstRow]}
+        allData={getAllData()}
         indicators={getIndicators()}
-        years={[firstRow.year]}
-      />
+        years={getAvailableYears()}
+      />,
     );
+    const positions = [
+      "Helgelandssykehuset",
+      "Nordlandssykehuset",
+      "UNN",
+      "Finnmarkssykehuset",
+    ].map((name) => markup.indexOf(name));
 
-    expect(markup).toContain(firstRow.unit_name);
-    expect(markup).not.toContain(
-      "Ingen helseforetak samsvarer med valgte søk og filtre."
-    );
+    expect(positions.every((position) => position > -1)).toBe(true);
+    expect(positions).toEqual([...positions].sort((a, b) => a - b));
+    expect(markup).not.toContain("Bergen");
   });
-});
 
-describe("HospitalOverview result count", () => {
-  it("shows the number of results in a polite live region", () => {
-    const data = getAllData();
-    const selectedIndicator = getIndicators()[0];
-    const visibleRows = data.filter(
-      (row) => row.indicator_name === selectedIndicator.indicator_id
-    );
+  it("only labels differences that are unlikely to be random", () => {
     const markup = renderToStaticMarkup(
       <HospitalOverview
-        allData={data}
+        allData={getAllData()}
         indicators={getIndicators()}
-        years={[...new Set(data.map((row) => row.year))]}
-      />
+        years={getAvailableYears()}
+      />,
     );
 
-    expect(markup).toContain(`Viser ${visibleRows.length} treff`);
-    expect(markup).toContain('role="status"');
-    expect(markup).toContain('aria-live="polite"');
+    expect(markup.match(/Svakere enn snittet/g)).toHaveLength(1);
+    expect(markup).not.toContain("Bedre enn snittet");
   });
 
-  it("shows zero when there are no results", () => {
+  it("shows a message when there is no data", () => {
     const markup = renderToStaticMarkup(
-      <HospitalOverview allData={[]} indicators={getIndicators()} years={[]} />
+      <HospitalOverview allData={[]} indicators={getIndicators()} years={[]} />,
     );
 
-    expect(markup).toContain("Viser 0 treff");
-  });
-});
-
-describe("HospitalOverview sorting accessibility", () => {
-  it("announces the current sort direction on the score column", () => {
-    const indicators = getIndicators();
-    const allData = getAllData();
-    const years = [...new Set(allData.map((row) => row.year))];
-    const ascendingMarkup = renderToStaticMarkup(
-      <HospitalOverview allData={allData} indicators={indicators} years={years} />
-    );
-    const descendingMarkup = renderToStaticMarkup(
-      <HospitalOverview
-        allData={allData}
-        indicators={[indicators[2], indicators[0], indicators[1]]}
-        years={years}
-      />
-    );
-
-    expect(ascendingMarkup).toMatch(/<th[^>]*aria-sort="ascending"/);
-    expect(descendingMarkup).toMatch(/<th[^>]*aria-sort="descending"/);
+    expect(markup).toContain("Ingen tall for dette valget");
   });
 });
