@@ -1,7 +1,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getAllData, getHospitalNames, getIndicators } from "@/lib/data";
-import IndicatorTrendChart from "@/components/IndicatorTrendChart";
+import { YearBars } from "@/components/YearBars";
+import { getAllData, getAvailableYears, getHospitalNames, getIndicators } from "@/lib/data";
+import { filterByIndicator, filterByYear } from "@/lib/filters";
+import { formatScore } from "@/lib/format";
+import { weightedAverage } from "@/lib/stats";
 
 type Props = {
   params: Promise<{ id: string }>;
@@ -11,10 +14,6 @@ export const dynamicParams = false;
 
 export function generateStaticParams() {
   return getHospitalNames().map((name) => ({ id: name }));
-}
-
-function formatScore(score: number): string {
-  return (score * 100).toFixed(1) + " %";
 }
 
 export default async function HospitalDetailPage({ params }: Props) {
@@ -47,6 +46,8 @@ export default async function HospitalDetailPage({ params }: Props) {
             (d) => d.indicator_name === indicator.indicator_id
           );
 
+          const allRows = filterByIndicator(allData, indicator.indicator_id);
+
           return (
             <section
               key={indicator.indicator_id}
@@ -62,8 +63,16 @@ export default async function HospitalDetailPage({ params }: Props) {
                   </p>
                 ) : (
                   <>
-                    <IndicatorTrendChart rows={rowsForIndicator} />
-                    <table className="w-full text-sm">
+                    <YearBars
+                      title={indicator.title}
+                      hospitalName={hospitalName}
+                      results={getAvailableYears().map((year) => ({
+                        year,
+                        score: rowsForIndicator.find((row) => row.year === year)?.score ?? null,
+                        average: weightedAverage(filterByYear(allRows, String(year))),
+                      }))}
+                    />
+                    <table className="mt-6 w-full text-sm">
                       <thead>
                         <tr className="border-b border-gray-200 text-left">
                           <th className="pb-2 font-medium text-gray-500">År</th>
