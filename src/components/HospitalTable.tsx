@@ -55,7 +55,6 @@ export function HospitalTable({ rows, comparisons, selected, isDescending, onSor
                 <button
                   type="button"
                   aria-pressed={selected.includes(row.unit_name)}
-                  aria-label={`${selected.includes(row.unit_name) ? "Fjern" : "Legg til"} ${getShortName(row.unit_name)} ${selected.includes(row.unit_name) ? "fra" : "i"} sammenligningen`}
                   onClick={() => onToggle(row.unit_name)}
                   className="flex min-h-12 min-w-0 cursor-pointer items-center gap-2 rounded-xl py-1.5 text-left text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent group-hover:underline sm:gap-3"
                 >

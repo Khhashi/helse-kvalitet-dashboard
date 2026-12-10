@@ -17,7 +17,7 @@ Et dashboard for kvalitetsdata fra Tonsilleregisteret. Sammenlign helseforetak i
 
 ## Grensesnitt
 
-Forhåndsvisningene viser skrivebords- og mobilvisningen. Den animerte mobilvisningen viser hvordan du velger indikator, sammenligner sykehus og åpner detaljene. [Åpne live-demoen](https://helse-kvalitet-dashboard.vercel.app) for å prøve dashboardet.
+Forhåndsvisningene viser oversikten, detaljsiden og KI-assistenten på stor skjerm og mobil. [Åpne live-demoen](https://helse-kvalitet-dashboard.vercel.app) for å prøve dashboardet.
 
 <table>
   <tr>
@@ -30,10 +30,12 @@ Forhåndsvisningene viser skrivebords- og mobilvisningen. Den animerte mobilvisn
   </tr>
 </table>
 
-### På mobil
+### Mobilvisning
+
+GIF-en viser mobilgrensesnittet mens siden rulles. Bruk live-demoen for å prøve sammenligning og detaljsider.
 
 <p align="center">
-  <img src="docs/media/mobil-omvisning.gif" width="280" alt="Animert mobilvisning som viser valg av indikator, sammenligning av sykehus og rulling gjennom resultatene" />
+  <img src="docs/media/mobil-omvisning.gif" width="280" alt="Animert mobilvisning med rulling gjennom dashboardet" />
 </p>
 
 ## Funksjoner
