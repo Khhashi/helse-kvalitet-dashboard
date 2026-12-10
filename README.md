@@ -11,7 +11,7 @@
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-06B6D4?logo=tailwindcss&logoColor=white)
 ![Playwright](https://img.shields.io/badge/Playwright-2EAD33)
 
-Viser hvordan det går med pasienter etter mandeloperasjon, med tall fra Tonsilleregisteret. Siden starter med Helse Nord og kan utvides til hele landet. Bygget med Next.js, React og TypeScript.
+Et dashboard for kvalitetsdata fra Tonsilleregisteret. Sammenlign helseforetak i hele landet i en søkbar tabell og på et interaktivt kart, og åpne en egen side for utviklingen ved hvert helseforetak. Bygget med Next.js, React og TypeScript.
 
 **[Live demo ↗](https://helse-kvalitet-dashboard.vercel.app)** | **[Arkitektur](docs/ARCHITECTURE.md)** | **[Sikkerhet](SECURITY.md)** | **[Bidrag](CONTRIBUTING.md)**
 
@@ -19,11 +19,11 @@ Viser hvordan det går med pasienter etter mandeloperasjon, med tall fra Tonsill
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/media/forside.png" alt="Forsiden med valg av tema og ett stort tall for Helse Nord" /><br />Forside</td>
-    <td width="50%"><img src="docs/media/hele-landet.png" alt="Liste med stolper for helseforetak i hele landet" /><br />Hele landet</td>
+    <td width="50%"><img src="docs/media/forside.png" alt="Forsiden med valg av tema og nøkkeltall" /><br />Forside</td>
+    <td width="50%"><img src="docs/media/hele-landet.png" alt="Oversikt over helseforetak i hele landet" /><br />Oversikt</td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/media/detaljside.png" alt="Detaljside for UNN med stolper for hvert år" /><br />Detaljer</td>
+    <td width="50%"><img src="docs/media/detaljside.png" alt="Detaljside for et helseforetak med resultater per år" /><br />Detaljer</td>
     <td width="50%"><img src="docs/media/flere-tall.png" alt="Tabell med resultat, usikkerhet og antall pasienter per år" /><br />Flere tall</td>
   </tr>
 </table>
@@ -31,26 +31,30 @@ Viser hvordan det går med pasienter etter mandeloperasjon, med tall fra Tonsill
 ### På mobil
 
 <p align="center">
-  <img src="docs/media/mobil-omvisning.gif" width="280" alt="Helsekvalitet på mobil: blar i listen, velger smerter og åpner et sykehus" />
+  <img src="docs/media/mobil-omvisning.gif" width="280" alt="Helsekvalitet på mobil: blar i oversikten, velger tema og åpner et helseforetak" />
 </p>
 
 ## Funksjoner
 
-**Oversikt**
-- Velge blødning, smerter eller kvitt plagene
-- Se ett tall for Helse Nord og snittet for alle helseforetak
-- Se sykehusforetakene i Helse Nord, eller hele landet
-- Velge år og dele visningen med en lenke
+**Sammenlign helseforetak**
+- Se resultater for blødning, smerter og symptomfrihet
+- Søk etter helseforetak eller sted, velg år og sorter resultatene
+- Sammenlign helseforetak direkte på kartet eller i tabellen
+- Del en valgt visning med en lenke
+- Se snittet for alle helseforetak som sammenligningsgrunnlag
 
-**Per helseforetak**
-- Se utviklingen år for år mot snittet
-- Se usikkerhet og antall pasienter
+**Detaljer**
+- Se utviklingen år for år for hvert helseforetak
+- Se usikkerhet og antall pasienter bak resultatene
+- Forskjeller fra snittet markeres bare når resultatet gir grunnlag for det
 
-Rødt og mørkeblått brukes bare når forskjellen fra snittet trolig ikke er tilfeldig.
+**KI-grunnarbeid**
+- Prosjektet har en sikret serverrute via Vercel AI Gateway og faste svar basert på datasettet
+- KI-ruten og de faste svarene er foreløpig ikke koblet til brukergrensesnittet
 
 ## Teknologi
 
-Next.js 16, React 19, TypeScript · Tailwind CSS · Vitest, Playwright, axe · GitHub Actions, CodeQL, Dependabot · Vercel
+Next.js 16, React 19, TypeScript · Tailwind CSS · Vitest, Playwright, axe · GitHub Actions, CodeQL, Dependabot · Vercel · Anthropic SDK
 
 ## Kjør lokalt
 
@@ -73,19 +77,20 @@ npx playwright install chromium       # bare første gang
 npm run build && npm run e2e          # nettlesertester
 ```
 
-GitHub Actions kjører alt på hver pull request. Vercel lager en forhåndsvisning av hver pull request og publiserer `main` automatisk.
+GitHub Actions kjører sjekkene på pull requests. Vercel lager en forhåndsvisning for hver pull request og publiserer `main` automatisk.
 
 ## Sikkerhet og arkitektur
 
-- **Ingen persondata** – Siden har ingen innlogging, database eller informasjonskapsler, og viser bare samlede tall
+- **Ingen persondata i datasettet** – Dashboardet viser samlede tall per helseforetak
+- **Sikret KI-rute** – KI-kall går via serveren og Vercel AI Gateway, ikke fra nettleseren
 - **Content-Security-Policy** – Nettleseren laster bare innhold fra eget domene
 - **Validering** – Data sjekkes når siden bygges, og valg fra lenken må være kjente verdier
-- **Automatiske sjekker** – CodeQL leter etter sårbarheter i koden, og sårbare pakker stopper i CI
+- **Automatiske sjekker** – CodeQL leter etter sårbarheter, og alvorlige sårbare produksjonspakker stopper CI
 - **Låste actions** – GitHub Actions er låst til eksakte commits
 
 Les mer i [sikkerhetspolicyen](SECURITY.md).
 
-Se [arkitekturdokumentet](docs/ARCHITECTURE.md) for diagrammer, beregninger og designbeslutninger.
+Se [arkitekturdokumentet](docs/ARCHITECTURE.md) for dataflyt, beregninger og designbeslutninger.
 
 ## Ressurser
 
