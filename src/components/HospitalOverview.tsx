@@ -47,9 +47,7 @@ export function HospitalOverview({ allData, indicators, years }: Props) {
   );
 
   return (
-    <div className="overflow-hidden rounded-xl border border-gray-200 shadow-sm">
-      <div className="h-1.5 bg-[#003283]" />
-
+    <div className="overflow-hidden rounded-3xl bg-white">
       <div className="p-6">
         <div className="mb-4 flex flex-col gap-3 sm:flex-row">
           <label className="flex flex-1 flex-col gap-1 text-sm font-medium text-gray-700">

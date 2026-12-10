@@ -50,9 +50,8 @@ export default async function HospitalDetailPage({ params }: Props) {
           return (
             <section
               key={indicator.indicator_id}
-              className="overflow-hidden rounded-xl border border-gray-200 shadow-sm"
+              className="overflow-hidden rounded-3xl bg-white"
             >
-              <div className="h-1 bg-[#81A9E1]" />
               <div className="p-5">
                 <h2 className="font-semibold text-[#003283]">{indicator.title}</h2>
                 <p className="mb-4 text-sm text-gray-600">{indicator.description}</p>

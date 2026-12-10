@@ -3,10 +3,27 @@
 
 @theme {
   --font-sans: "Schibsted Grotesk Variable", system-ui, sans-serif;
+  /* Hvitt og blått, bygget rundt blåfargen SKDE bruker (#003087). */
+  --color-brand: #2354ae;
+  --color-brand-deep: #003087;
+  --color-brand-soft: #d3e7fb;
+  --color-ground: #eaf5ff;
+  --color-mist: #f1f5fa;
+  --color-line: #dbe4ef;
+  --color-ink: #0b1f44;
+  --color-muted: #4c5c78;
+  --color-worse: #c23b22;
+  --color-average: #b5c3d6;
+  --color-unclear: #75839a;
 }
 
 body {
-  background: #ffffff;
-  color: #171717;
+  background: var(--color-ground);
+  color: var(--color-ink);
   font-family: var(--font-sans);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-ink);
+  outline-offset: 2px;
 }
