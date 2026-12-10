@@ -18,17 +18,18 @@ describe("HospitalTable", () => {
       />,
     );
 
-  it("gjør sykehusnavnet til et valg for sammenligning", () => {
+  it("viser sykehusnavnet som detaljlenke og en egen avkrysningsboks", () => {
     const markup = render([]);
 
-    expect(markup).toContain('aria-pressed="false"');
+    expect(markup).toContain('type="checkbox" aria-label="Sammenlign UNN"');
+    expect(markup).toContain('href="/hospital/UNN%20HF"');
     expect(markup).toContain("UNN");
   });
 
   it("viser valgt tilstand og en egen lenke til detaljene", () => {
     const markup = render([row.unit_name]);
 
-    expect(markup).toContain('aria-pressed="true"');
+    expect(markup).toContain('checked=""');
     expect(markup).toContain('href="/hospital/UNN%20HF"');
     expect(markup).toContain('aria-label="Se detaljer for UNN"');
   });
