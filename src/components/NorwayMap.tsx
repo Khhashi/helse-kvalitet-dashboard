@@ -72,7 +72,7 @@ export function NorwayMap({ comparisons, selected, focused, onSelect }: Props) {
               <span
                 // Treffflaten beholder størrelsen når kartet zoomer.
                 style={{ ...toPosition(x, y), scale: 1 / scale }}
-                className={`absolute grid size-11 -translate-1/2 place-items-center ${motion} ${isFocused ? "z-30" : isSelected ? "z-20" : ""}`}
+                className={`absolute z-30 grid size-11 -translate-1/2 place-items-center ${motion} ${isFocused ? "z-40" : ""}`}
               >
                 <button
                   type="button"
