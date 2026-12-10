@@ -51,7 +51,8 @@ export function HospitalTable({ rows, comparisons, selected, isDescending, onSor
             className={`group focus-within:bg-brand-soft hover:bg-brand-soft ${selected.includes(row.unit_name) ? "bg-brand-soft" : ""}`}
           >
             <th scope="row" className="rounded-l-2xl pl-1 text-left font-medium sm:pl-3">
-              <label className="flex min-h-11 min-w-11 shrink-0 cursor-pointer items-center justify-center rounded-full hover:bg-brand-soft">
+              <div className="flex min-w-0 items-center gap-1">
+                <label className="flex min-h-11 min-w-11 shrink-0 cursor-pointer items-center justify-center rounded-full hover:bg-brand-soft">
                 <input
                   type="checkbox"
                   checked={selected.includes(row.unit_name)}
@@ -74,7 +75,8 @@ export function HospitalTable({ rows, comparisons, selected, isDescending, onSor
                     </span>
                   )}
                 </span>
-              </Link>
+                </Link>
+              </div>
               <span className="sr-only">. {comparisonLabels[comparisons[row.unit_name]]}</span>
             </th>
             <td className="pr-2 pl-1 text-[1.1em] font-semibold whitespace-nowrap sm:pr-3">
