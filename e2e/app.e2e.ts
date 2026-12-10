@@ -46,8 +46,13 @@ async function readScores(page: Page) {
   return texts.map((text) => parseFloat(text.replace(",", ".")));
 }
 
-test("viser alle sykehus, også på den smaleste mobilen", async ({ page }) => {
+test("viser alle sykehus, også på den smaleste mobilen", async ({ page, isMobile }) => {
   await page.goto("/");
+  if (!isMobile) {
+    const heading = page.getByRole("heading", { name: "Sammenlign sykehusenes resultater" });
+    await expect(heading).toHaveCSS("white-space", "nowrap");
+    expect(await heading.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
+  }
   await expect(rows(page)).toHaveCount(18);
   await expectAccessible(page);
   await page.setViewportSize({ width: 320, height: 700 });
