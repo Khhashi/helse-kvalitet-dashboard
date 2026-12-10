@@ -15,9 +15,10 @@ type Props = {
   /** Raden brukeren peker på eller har fokus i, eller null. */
   onFocus: (unitName: string | null) => void;
   onToggle: (unitName: string) => void;
+  returnTo: string;
 };
 
-export function HospitalTable({ rows, comparisons, selected, isDescending, onSort, onFocus, onToggle }: Props) {
+export function HospitalTable({ rows, comparisons, selected, isDescending, onSort, onFocus, onToggle, returnTo }: Props) {
   return (
     <table
       aria-label="Resultater for helseforetak"
@@ -65,7 +66,7 @@ export function HospitalTable({ rows, comparisons, selected, isDescending, onSor
                   />
                 </label>
                 <Link
-                  href={`/hospital/${encodeURIComponent(row.unit_name)}`}
+                  href={`/hospital/${encodeURIComponent(row.unit_name)}?returnTo=${encodeURIComponent(returnTo)}`}
                   className="flex min-w-0 items-center gap-2 rounded-xl py-1.5 text-brand hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:gap-3"
                 >
                   <ComparisonMark comparison={comparisons[row.unit_name]} />
