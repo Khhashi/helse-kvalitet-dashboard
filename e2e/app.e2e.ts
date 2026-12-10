@@ -28,35 +28,55 @@ test.afterEach(() => {
   expect(errors).toEqual([]);
 });
 
-test("forsiden viser Helse Nord og kan vise hele landet", async ({ page }) => {
-  await page.goto("/");
-  await expect(page.getByRole("listitem")).toHaveCount(4);
-  await expectAccessible(page);
-  await expectNoSidewaysScroll(page);
+const rows = (page: Page) => page.locator("tbody tr");
 
-  await page.getByRole("button", { name: "Vis hele landet" }).click();
-  await expect(page.getByRole("link", { name: "Bergen" })).toBeVisible();
+async function readScores(page: Page) {
+  const texts = await rows(page).locator("td:nth-child(2)").allTextContents();
+  return texts.map((text) => parseFloat(text.replace(",", ".")));
+}
+
+test("viser alle sykehus, også på den smaleste mobilen", async ({ page }) => {
+  await page.goto("/");
+  await expect(rows(page)).toHaveCount(18);
   await expectAccessible(page);
+  await page.setViewportSize({ width: 320, height: 700 });
+  // Det lengste navnet har bare tall til og med 2023.
+  await page.getByLabel("År").selectOption("2023");
+  await expect(rows(page)).toHaveCount(19);
   await expectNoSidewaysScroll(page);
 });
 
-test("valgene ligger i lenken og overlever omlasting og tilbakeknappen", async ({ page }) => {
+test("søker på navn, filtrerer på år og åpner et sykehus", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Smerter" }).click();
   await page.getByLabel("År").selectOption("2023");
-  await expect(page).toHaveURL(/indikator=tonsille_smerter&aar=2023/);
+  await page.getByLabel("Søk etter sykehus eller by").fill("oslo");
+  await expect(rows(page)).toHaveCount(1);
+  await expect(rows(page).locator("td:last-child")).toHaveText("2023");
 
-  await page.reload();
-  await expect(page.getByRole("button", { name: "Smerter" })).toHaveAttribute(
-    "aria-pressed",
-    "true",
-  );
-  await page.getByRole("link", { name: "UNN" }).click();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "Universitetssykehuset Nord-Norge HF",
-  );
+  await page.getByLabel("Søk etter sykehus eller by").fill("xyz");
+  await expect(page.getByText("Ingen treff")).toBeVisible();
+  await expectAccessible(page);
+
+  await page.getByLabel("Søk etter sykehus eller by").fill("universitetssykehuset");
+  await rows(page).getByRole("link", { name: "UNN" }).click();
+  await expect(page).toHaveURL(/\/hospital\/UNN/);
   await page.goBack();
   await expect(page.getByLabel("År")).toHaveValue("2023");
+});
+
+test("sorterer på resultat, med det beste først", async ({ page }) => {
+  await page.goto("/");
+  let scores = await readScores(page);
+  expect(scores).toEqual(scores.toSorted((a, b) => a - b));
+  await page.getByRole("button", { name: "Resultat" }).click();
+  scores = await readScores(page);
+  expect(scores).toEqual(scores.toSorted((a, b) => b - a));
+
+  // Her er høy andel bra, så rekkefølgen snus.
+  await page.goto("/");
+  await page.getByRole("button", { name: "Kvitt plagene" }).click();
+  scores = await readScores(page);
+  expect(scores).toEqual(scores.toSorted((a, b) => b - a));
 });
 
 test("detaljsiden er tilgjengelig, også med alle tallene åpne", async ({ page }) => {
@@ -70,11 +90,8 @@ test("detaljsiden er tilgjengelig, også med alle tallene åpne", async ({ page 
 test("ukjente adresser gir 404, og ukjente valg gir standardvisningen", async ({ page }) => {
   expect((await page.goto("/hospital/finnes-ikke"))?.status()).toBe(404);
 
-  await page.goto("/?indikator=%3Cscript%3E&aar=abc&vis=x");
-  await expect(page.getByRole("button", { name: "Blødning" })).toHaveAttribute(
-    "aria-pressed",
-    "true",
-  );
+  await page.goto("/?sykehus=%3Cscript%3E");
+  await expect(rows(page)).toHaveCount(18);
 });
 
 test("sikkerhetsheaderne er på plass", async ({ request }) => {

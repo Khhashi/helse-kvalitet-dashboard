@@ -1,23 +1,31 @@
 import { describe, expect, it } from "vitest";
-import { getAvailableYears, getIndicators } from "./data";
+import { getAvailableYears, getHospitalNames, getIndicators } from "./data";
 import { parseViewState, serializeViewState } from "./viewState";
 
-const options = { indicators: getIndicators(), years: getAvailableYears() };
+const options = {
+  indicators: getIndicators(),
+  years: getAvailableYears(),
+  unitNames: getHospitalNames(),
+};
 
-describe("visning i URL", () => {
-  it("starter med siste år, første indikator og Helse Nord, med tom URL", () => {
-    const view = parseViewState("", options);
-    expect(view).toEqual({ indicatorId: "tonsille_reinnleggelse", year: 2025, showAll: false });
-    expect(serializeViewState(view, options)).toBe("");
+describe("valg i URL", () => {
+  it("starter med siste år og alle sykehus", () => {
+    const { year, selected } = parseViewState("", options);
+    expect(year).toBe(Math.max(...options.years));
+    expect(selected).toEqual([]);
   });
 
-  it("bevarer alle valg gjennom URL-en", () => {
-    const view = { indicatorId: "tonsille_symptomfri", year: 2023, showAll: true };
-    expect(parseViewState(serializeViewState(view, options), options)).toEqual(view);
+  it("bevarer valgene gjennom URL-en", () => {
+    const view = {
+      indicatorId: "tonsille_smerter",
+      year: 2023,
+      selected: ["Møre og Romsdal HF", "St. Olavs HF"],
+    };
+    expect(parseViewState(serializeViewState(view), options)).toEqual(view);
   });
 
   it("ignorerer ukjente verdier", () => {
-    expect(parseViewState("?indikator=x&aar=1999&vis=x", options)).toEqual(
+    expect(parseViewState("?sykehus=%3Cscript%3E&aar=1&resultat=x", options)).toEqual(
       parseViewState("", options),
     );
   });
