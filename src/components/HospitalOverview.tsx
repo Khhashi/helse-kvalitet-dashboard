@@ -1,5 +1,6 @@
 "use client";
 
+import { ComparePanel } from "@/components/ComparePanel";
 import { HospitalTable } from "@/components/HospitalTable";
 import { IndicatorCards } from "@/components/IndicatorCards";
 import { PageHeader } from "@/components/PageHeader";
@@ -7,7 +8,12 @@ import { ViewControls } from "@/components/ViewControls";
 import { filterByIndicator, filterByYear } from "@/lib/filters";
 import { compareToAverage, weightedAverage, type Comparison } from "@/lib/stats";
 import { useQueryString } from "@/lib/useQueryString";
-import { parseViewState, serializeViewState, type ViewState } from "@/lib/viewState";
+import {
+  parseViewState,
+  serializeViewState,
+  toggleCompared,
+  type ViewState,
+} from "@/lib/viewState";
 import type { HospitalDataPoint, IndicatorMeta } from "@/types/hospital";
 
 type Props = {
@@ -40,6 +46,7 @@ export function HospitalOverview({ allData, indicators, years }: Props) {
     yearRows.filter(
       (row) => compareToAverage(row, average, indicator.score_direction) === comparison,
     ).length;
+  const comparedCount = view.compared.filter(Boolean).length;
 
   return (
     <>
@@ -87,13 +94,42 @@ export function HospitalOverview({ allData, indicators, years }: Props) {
           onSearchChange={(search) => update({ search })}
         />
 
-        <HospitalTable
-          indicator={indicator}
-          indicatorRows={indicatorRows}
-          view={view}
-          onChange={update}
-        />
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
+          <div
+            className={`lg:sticky lg:top-6 lg:order-2 ${comparedCount === 0 ? "hidden lg:block" : ""}`}
+          >
+            <ComparePanel
+              rows={indicatorRows}
+              indicator={indicator}
+              years={years}
+              compared={view.compared}
+              onRemove={(name) => update({ compared: toggleCompared(view.compared, name) })}
+            />
+          </div>
+
+          <HospitalTable
+            indicator={indicator}
+            indicatorRows={indicatorRows}
+            view={view}
+            onChange={update}
+          />
+        </div>
       </div>
+
+      {comparedCount > 0 && (
+        <div className="sticky bottom-3 z-20 flex justify-center px-4 pb-3 lg:hidden">
+          <a
+            href="#sammenligning"
+            onClick={(event) => {
+              event.preventDefault();
+              document.getElementById("sammenligning")?.scrollIntoView();
+            }}
+            className="flex min-h-12 items-center rounded-full bg-brand-deep px-6 font-medium text-white shadow-lg"
+          >
+            Se sammenligningen ({comparedCount})
+          </a>
+        </div>
+      )}
     </>
   );
 }

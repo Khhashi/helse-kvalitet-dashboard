@@ -14,7 +14,7 @@ import {
 import { formatScore } from "@/lib/format";
 import { getFullName } from "@/lib/hospitals";
 import { compareToAverage, scaleMax, weightedAverage, type Comparison } from "@/lib/stats";
-import type { SortKey, ViewState } from "@/lib/viewState";
+import { MAX_COMPARED, toggleCompared, type SortKey, type ViewState } from "@/lib/viewState";
 import type { HospitalDataPoint, IndicatorMeta } from "@/types/hospital";
 
 type Props = {
@@ -88,7 +88,7 @@ export function HospitalTable({ indicator, indicatorRows, view, onChange }: Prop
           Jo lengre stolpe, jo større andel av pasientene. Den loddrette streken er snittet.
         </p>
         <p role="status" aria-live="polite" aria-atomic="true">
-          Viser {rows.length} treff
+          Viser {rows.length} treff. Huk av opptil {MAX_COMPARED} for å se utviklingen år for år.
         </p>
       </div>
 
@@ -98,6 +98,9 @@ export function HospitalTable({ indicator, indicatorRows, view, onChange }: Prop
         </caption>
         <thead>
           <tr className="border-b border-ink text-sm">
+            <th scope="col" className="w-9 sm:w-11">
+              <span className="sr-only">Sammenlign</span>
+            </th>
             {sortHeader("name", "Helseforetak", "w-26 sm:w-48")}
             <th scope="col" className="px-1 align-bottom sm:px-5">
               <span className="sr-only">Sammenlignet med snittet</span>
@@ -112,7 +115,7 @@ export function HospitalTable({ indicator, indicatorRows, view, onChange }: Prop
         {rows.length === 0 ? (
           <tbody>
             <tr>
-              <td colSpan={3} className="py-10 text-center text-muted">
+              <td colSpan={4} className="py-10 text-center text-muted">
                 <p>Ingen helseforetak samsvarer med valgte søk og filtre.</p>
                 {view.search && (
                   <button
@@ -132,7 +135,7 @@ export function HospitalTable({ indicator, indicatorRows, view, onChange }: Prop
               <tr>
                 <th
                   scope="rowgroup"
-                  colSpan={3}
+                  colSpan={4}
                   className="border-b border-line pt-8 pb-3 font-normal"
                 >
                   <span className="flex items-center gap-2 text-lg font-semibold">
@@ -150,6 +153,11 @@ export function HospitalTable({ indicator, indicatorRows, view, onChange }: Prop
                   average={average}
                   max={max}
                   comparison={group.comparison}
+                  slot={view.compared.indexOf(row.unit_name)}
+                  isCompareFull={!view.compared.includes(null)}
+                  onToggleCompare={(name) =>
+                    onChange({ compared: toggleCompared(view.compared, name) })
+                  }
                 />
               ))}
             </tbody>
