@@ -104,16 +104,27 @@ export function HospitalOverview({ allData, indicators, years, unitNames }: Prop
             </button>
           ))}
         </div>
-        <select
-          aria-label="År"
-          value={view.year}
-          onChange={(event) => update({ year: Number(event.target.value) })}
-          className="h-14 cursor-pointer rounded-full border-r-[16px] border-transparent bg-white pl-5 font-medium text-brand"
-        >
-          {years.toReversed().map((year) => (
-            <option key={year}>{year}</option>
-          ))}
-        </select>
+        <div className="relative">
+          <select
+            aria-label="År"
+            value={view.year}
+            onChange={(event) => update({ year: Number(event.target.value) })}
+            className="h-14 min-w-28 cursor-pointer appearance-none rounded-full border border-line bg-white px-5 pr-11 font-semibold text-brand shadow-sm [color-scheme:light] transition-colors hover:bg-brand-soft focus-visible:outline-brand"
+          >
+            {years.toReversed().map((year) => (
+              <option key={year} value={year} className="bg-white text-ink">
+                {year}
+              </option>
+            ))}
+          </select>
+          <svg
+            viewBox="0 0 20 20"
+            aria-hidden="true"
+            className="pointer-events-none absolute top-1/2 right-4 size-4 -translate-y-1/2 fill-none stroke-brand stroke-2"
+          >
+            <path d="m5 7 5 5 5-5" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </div>
         <label className="relative min-w-0 flex-1">
           <svg
             viewBox="0 0 20 20"
