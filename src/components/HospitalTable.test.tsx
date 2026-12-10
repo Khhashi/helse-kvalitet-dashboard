@@ -11,6 +11,7 @@ describe("HospitalTable", () => {
         rows={[row]}
         comparisons={{ [row.unit_name]: "unclear" }}
         selected={selected}
+        returnTo="/?resultat=blodning&aar=2025&sykehus=UNN+HF"
         isDescending={false}
         onSort={() => {}}
         onFocus={() => {}}
@@ -22,7 +23,7 @@ describe("HospitalTable", () => {
     const markup = render([]);
 
     expect(markup).toContain('type="checkbox" aria-label="Sammenlign UNN"');
-    expect(markup).toContain('href="/hospital/UNN%20HF"');
+    expect(markup).toContain('href="/hospital/UNN%20HF?returnTo=%2F%3Fresultat%3Dblodning');
     expect(markup).toContain("UNN");
   });
 
@@ -30,7 +31,7 @@ describe("HospitalTable", () => {
     const markup = render([row.unit_name]);
 
     expect(markup).toContain('checked=""');
-    expect(markup).toContain('href="/hospital/UNN%20HF"');
+    expect(markup).toContain('href="/hospital/UNN%20HF?returnTo=%2F%3Fresultat%3Dblodning');
     expect(markup).toContain('UNN');
   });
 });
