@@ -123,6 +123,12 @@ test("sammenligner helseforetak med avkrysningsbokser i tabellen", async ({ page
   await expectAccessible(page);
   if (isMobile) await expectNoSidewaysScroll(page);
 
+  await rows(page).getByRole("link", { name: /UNN/ }).click();
+  await expect(page).toHaveURL(/returnTo=/);
+  await page.getByRole("link", { name: "Til oversikten" }).click();
+  await expect(comparisonRows(page)).toHaveCount(2);
+  await expect(rows(page).getByRole("checkbox", { name: "Sammenlign UNN" })).toBeChecked();
+
   await unn.uncheck();
   await expect(comparison).not.toContainText("UNN");
   await page.getByRole("button", { name: "Vis alle" }).click();
