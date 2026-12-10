@@ -1,85 +1,56 @@
-# Helse-kvalitet-dashboard
+<img src="docs/media/logo.svg" width="72" alt="Logoen til Helsekvalitet: tre stolper i ulike blåfarger" />
 
-[![CI](https://github.com/Khhashi/helse-kvalitet-dashboard/actions/workflows/ci.yml/badge.svg)](https://github.com/Khhashi/helse-kvalitet-dashboard/actions/workflows/ci.yml)
-[![CodeQL](https://github.com/Khhashi/helse-kvalitet-dashboard/actions/workflows/codeql.yml/badge.svg)](https://github.com/Khhashi/helse-kvalitet-dashboard/actions/workflows/codeql.yml)
-![Next.js](https://img.shields.io/badge/Next.js_16-000000?logo=nextdotjs&logoColor=white)
-![React](https://img.shields.io/badge/React_19-20232A?logo=react&logoColor=61DAFB)
+# Helsekvalitet
+
+[![CI](https://github.com/Khhashi/helse-kvalitet-dashboard/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Khhashi/helse-kvalitet-dashboard/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/Khhashi/helse-kvalitet-dashboard/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/Khhashi/helse-kvalitet-dashboard/actions/workflows/codeql.yml)
+[![Lisens: MIT](https://img.shields.io/badge/Lisens-MIT-003087)](LICENSE)
+![Next.js](https://img.shields.io/badge/Next.js-000000?logo=nextdotjs&logoColor=white)
+![React](https://img.shields.io/badge/React-20232A?logo=react&logoColor=61DAFB)
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-06B6D4?logo=tailwindcss&logoColor=white)
-![Vercel](https://img.shields.io/badge/Vercel-000000?logo=vercel&logoColor=white)
+![Playwright](https://img.shields.io/badge/Playwright-2EAD33)
 
-Dashboard for å utforske kvalitetsdata fra Tonsilleregisteret, et norsk medisinsk kvalitetsregister innen øre-, nese- og halsbehandling. Siden starter med Helse Nord og kan utvides til hele landet.
+Viser hvordan det går med pasienter etter mandeloperasjon, med tall fra Tonsilleregisteret. Siden starter med Helse Nord og kan utvides til hele landet. Bygget med Next.js, React og TypeScript.
 
-**[Live demo ↗](https://helse-kvalitet-dashboard.vercel.app)**
-
-## Hvorfor jeg bygde det
-
-Jeg bygde dashboardet for å lære å gjøre offentlige helsedata lette å forstå. Kvalitetsregistre inneholder mye nyttig informasjon, men tallene er vanskelige å sammenligne uten gode verktøy. Jeg ville vise utviklingen per helseforetak over tid, og samtidig vise antall pasienter, så ingen trekker konklusjoner fra et for lite grunnlag. Jeg valgte Next.js og TypeScript for å lære et typet frontend-rammeverk, og for å få sider som lastes raskt fordi de bygges på forhånd.
+**[Live demo ↗](https://helse-kvalitet-dashboard.vercel.app)** | **[Arkitektur](docs/ARCHITECTURE.md)** | **[Sikkerhet](SECURITY.md)** | **[Bidrag](CONTRIBUTING.md)**
 
 ## Grensesnitt
 
 <table>
   <tr>
-    <td width="72%"><img src="docs/images/forside.png" alt="Forsiden med ett stort tall for Helse Nord og stolper for de fire sykehusforetakene" /></td>
-    <td width="28%"><img src="docs/images/mobil.png" alt="Forsiden på mobil" /></td>
+    <td width="50%"><img src="docs/media/forside.png" alt="Forsiden med valg av tema og ett stort tall for Helse Nord" /><br />Forside</td>
+    <td width="50%"><img src="docs/media/hele-landet.png" alt="Liste med stolper for helseforetak i hele landet" /><br />Hele landet</td>
   </tr>
   <tr>
-    <td colspan="2"><img src="docs/images/detaljside.png" alt="Detaljside med stolper for helseforetaket og snittet per år" /></td>
+    <td width="50%"><img src="docs/media/detaljside.png" alt="Detaljside for UNN med stolper for hvert år" /><br />Detaljer</td>
+    <td width="50%"><img src="docs/media/flere-tall.png" alt="Tabell med resultat, usikkerhet og antall pasienter per år" /><br />Flere tall</td>
   </tr>
 </table>
 
+### På mobil
+
+<p align="center">
+  <img src="docs/media/mobil-omvisning.gif" width="280" alt="Helsekvalitet på mobil: blar i listen, velger smerter og åpner et sykehus" />
+</p>
+
 ## Funksjoner
 
-- Ett tema om gangen: blødning, smerter eller kvitt plagene
-- Ett stort tall for Helse Nord, sammenlignet med snittet for alle helseforetak
-- Liste med de fire sykehusforetakene i Helse Nord, som kan utvides til hele landet
-- Rødt og mørkeblått brukes bare når forskjellen fra snittet trolig ikke er tilfeldig
-- Detaljside per helseforetak med utvikling, usikkerhet og antall pasienter
-- Valgene ligger i URL-en, så en visning kan deles
+**Oversikt**
+- Velge blødning, smerter eller kvitt plagene
+- Se ett tall for Helse Nord og snittet for alle helseforetak
+- Se sykehusforetakene i Helse Nord, eller hele landet
+- Velge år og dele visningen med en lenke
 
-Dashboardet viser tre indikatorer: reinnleggelse på grunn av blødning, kontakt med helsevesenet på grunn av smerter, og andel pasienter som er symptomfrie seks måneder etter operasjon.
+**Per helseforetak**
+- Se utviklingen år for år mot snittet
+- Se usikkerhet og antall pasienter
 
-## Om dataene
-
-Dataene kommer fra Tonsilleregisteret, publisert av SKDE (Senter for klinisk dokumentasjon og evaluering). Dette er et uavhengig sideprosjekt og er ikke laget av eller for SKDE eller Helse Nord. Fargene er hentet fra det nasjonale profilprogrammet for helseforetakene, SKDEs åpne kode og Designsystemet. Helse Nords logo er ikke brukt. Visualiseringen skal ikke brukes til beslutninger om enkeltpasienter.
+Rødt og mørkeblått brukes bare når forskjellen fra snittet trolig ikke er tilfeldig.
 
 ## Teknologi
 
-**Next.js 16 (App Router), React 19, TypeScript · Tailwind CSS · Vitest, Playwright · GitHub Actions, Vercel**
-
-## Tekniske valg
-
-- **Filtrering som rene funksjoner:** Filtrering og sortering ligger i egne funksjoner i `lib/filters.ts`, adskilt fra komponentene. De endrer aldri de opprinnelige dataene, og kan derfor testes isolert.
-- **Usikkerhet før rangering:** Et helseforetak kalles bare «bedre» eller «svakere» når hele 95 %-intervallet (Wilson) ligger på én side av snittet. Snittet er vektet etter antall pasienter og gjelder helseforetakene i datasettet. Tallene er ikke justert for ulike pasientgrupper.
-- **URL som tilstand:** Tema, år og område leses fra URL-en. Ukjente verdier gir standardvisningen.
-- **Lokale data med TypeScript-typer:** Dataene leses fra JSON-filer i prosjektet, med egne typer for datapunkter og metadata. Appen er dermed ikke avhengig av et eksternt API, og feil i datastrukturen fanges ved bygging.
-- **Streng CI:** Hver pull request og hver endring på `main` kjører lint, typekontroll, tester, produksjonsbygg, nettlesertester og sjekk av sårbarheter, så feil oppdages før de når `main`.
-
-Se [arkitekturdokumentet](docs/ARCHITECTURE.md) for diagrammer, dataflyt og designbeslutninger.
-
-## Tester og CI
-
-Vitest dekker filtrering, sortering, validering av data, beregning av snitt og usikkerhet, norsk tallformat og lagring av visningen i URL-en. Komponenttester sjekker rekkefølgen, merkingen, tomtilstand og detaljsider der noen år mangler tall.
-
-Playwright åpner den ferdige appen på mobil og stor skjerm. Testene dekker navigasjon, deling av lenker, tilgjengelighet (axe), 404 og sikkerhetsheadere.
-
-GitHub Actions kjører lint, typekontroll, alle testene og build på hver pull request og på `main`.
-
-## Sikkerhet
-
-- **CodeQL** skanner koden og workflowene på hver pull request, på `main` og hver mandag.
-- **Dependabot** foreslår oppdateringer av npm-pakker og GitHub Actions hver uke. Actions er låst til eksakte commits.
-- **`npm audit`** stopper CI ved alvorlige sårbarheter i pakker som brukes i produksjon.
-- **Sikkerhetsheadere** settes i `next.config.ts`, blant annet en Content Security Policy som bare tillater ressurser fra eget domene.
-- Skrifttypen ligger i prosjektet, så siden henter ingenting fra Google.
-
-## Arbeidsflyt
-
-Hver oppgave starter som et issue med en tydelig «Definition of done» og utvikles på en egen feature-branch. Endringen går gjennom en pull request og merges til `main` når CI er grønn.
-
-## Deploy
-
-Vercel-prosjektet er koblet til GitHub-repoet, og `main` er production branch. Hver merge til `main` deployer automatisk til [helse-kvalitet-dashboard.vercel.app](https://helse-kvalitet-dashboard.vercel.app). Kontroller status under prosjektets **Deployments** i Vercel-dashboardet. Pull requests får en egen preview-deploy; preview-status og URL vises på pull requesten og under **Deployments**. Du trenger ikke kjøre `vercel --prod` manuelt.
+Next.js 16, React 19, TypeScript · Tailwind CSS · Vitest, Playwright, axe · GitHub Actions, CodeQL, Dependabot · Vercel
 
 ## Kjør lokalt
 
@@ -90,4 +61,39 @@ npm ci
 npm run dev
 ```
 
-Åpne <http://localhost:3000>. Kjør testene med `npm test`. Nettlesertestene kjøres med `npx playwright install chromium`, `npm run build` og `npm run e2e`.
+Åpne `http://localhost:3000`.
+
+### Tester
+
+```bash
+npm test                              # enhets- og komponenttester
+npm run lint
+
+npx playwright install chromium       # bare første gang
+npm run build && npm run e2e          # nettlesertester
+```
+
+GitHub Actions kjører alt på hver pull request. Vercel lager en forhåndsvisning av hver pull request og publiserer `main` automatisk.
+
+## Sikkerhet og arkitektur
+
+- **Ingen persondata** – Siden har ingen innlogging, database eller informasjonskapsler, og viser bare samlede tall
+- **Content-Security-Policy** – Nettleseren laster bare innhold fra eget domene
+- **Validering** – Data sjekkes når siden bygges, og valg fra lenken må være kjente verdier
+- **Automatiske sjekker** – CodeQL leter etter sårbarheter i koden, og sårbare pakker stopper i CI
+- **Låste actions** – GitHub Actions er låst til eksakte commits
+
+Les mer i [sikkerhetspolicyen](SECURITY.md).
+
+Se [arkitekturdokumentet](docs/ARCHITECTURE.md) for diagrammer, beregninger og designbeslutninger.
+
+## Ressurser
+
+- **[Arkitektur](docs/ARCHITECTURE.md)** – Oppbygning, dataflyt og valg
+- **[Bidragsguide](CONTRIBUTING.md)** – Hvordan bidra til prosjektet
+- **[Sikkerhetspolicy](SECURITY.md)** – Rapporter sårbarheter
+- **[Endringslogg](CHANGELOG.md)** – Hva som er nytt
+- **[Regler for oppførsel](CODE_OF_CONDUCT.md)** – Hvordan vi behandler hverandre
+- **[Lisens](LICENSE)** – MIT for koden. Dataene tilhører kilden
+
+Data: Tonsilleregisteret, publisert av [SKDE](https://www.skde.no/). Dette er et uavhengig prosjekt, ikke laget av eller for SKDE eller Helse Nord. Tallene skal ikke brukes til beslutninger om enkeltpasienter.
