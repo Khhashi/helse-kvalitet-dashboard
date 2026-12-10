@@ -41,7 +41,7 @@ export function HospitalOverview({ allData, indicators, years, unitNames }: Prop
   const average = weightedAverage(yearRows);
   const comparisons = compareAll(yearRows, indicator.score_direction);
   const selectedRows = yearRows.filter((row) => view.selected.includes(row.unit_name));
-  const visibleRows = view.selected.length > 0 ? selectedRows : filterByName(yearRows, search);
+  const visibleRows = filterByName(yearRows, search);
 
   // Kartet følger raden man peker på, eller det ene treffet i et søk.
   const onlyMatch = search && visibleRows.length === 1 ? visibleRows[0].unit_name : null;
@@ -130,7 +130,6 @@ export function HospitalOverview({ allData, indicators, years, unitNames }: Prop
             value={search}
             onChange={(event) => {
               setSearch(event.target.value);
-              if (view.selected.length > 0) update({ selected: [] });
             }}
             className="h-14 w-full rounded-full bg-white pr-5 pl-13 placeholder:text-muted"
           />
@@ -159,13 +158,11 @@ export function HospitalOverview({ allData, indicators, years, unitNames }: Prop
         <div className="min-w-0 self-start rounded-4xl bg-white p-2.5 sm:p-5 lg:sticky lg:top-4">
           <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-4 px-2 sm:px-3">
             <p role="status">
-              {view.selected.length === 1
-                ? "Trykk på et sykehus til for å sammenligne"
-                : view.selected.length > 1
-                  ? `Sammenligner ${view.selected.length} sykehus`
-                  : visibleRows.length > 0
-                    ? "Trykk på kartet for å sammenligne"
-                    : "Ingen treff. Prøv et annet navn."}
+              {view.selected.length > 0
+                ? `Sammenligner ${view.selected.length} helseforetak. Velg flere i lista eller på kartet.`
+                : visibleRows.length > 0
+                  ? "Velg helseforetak i lista eller på kartet for å sammenligne"
+                  : "Ingen treff. Prøv et annet navn."}
             </p>
             {view.selected.length > 0 && (
               <button
@@ -181,9 +178,11 @@ export function HospitalOverview({ allData, indicators, years, unitNames }: Prop
             <HospitalTable
               rows={sortByScore(visibleRows, isDescending)}
               comparisons={comparisons}
+              selected={view.selected}
               isDescending={isDescending}
               onFocus={setPointedAt}
               onSort={() => setIsBestFirst(!isBestFirst)}
+              onToggle={toggle}
             />
           )}
           {selectedRows.length < view.selected.length && (

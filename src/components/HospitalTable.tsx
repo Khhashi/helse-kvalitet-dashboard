@@ -9,13 +9,15 @@ import type { HospitalDataPoint } from "@/types/hospital";
 type Props = {
   rows: HospitalDataPoint[];
   comparisons: Record<string, Comparison>;
+  selected: string[];
   isDescending: boolean;
   onSort: () => void;
   /** Raden brukeren peker på eller har fokus i, eller null. */
   onFocus: (unitName: string | null) => void;
+  onToggle: (unitName: string) => void;
 };
 
-export function HospitalTable({ rows, comparisons, isDescending, onSort, onFocus }: Props) {
+export function HospitalTable({ rows, comparisons, selected, isDescending, onSort, onFocus, onToggle }: Props) {
   return (
     <table className="w-full border-separate border-spacing-0 text-right text-sm max-[22.5rem]:text-xs sm:text-base">
       <thead className="text-muted sm:text-sm">
@@ -46,12 +48,22 @@ export function HospitalTable({ rows, comparisons, isDescending, onSort, onFocus
             key={row.id}
             onMouseEnter={() => onFocus(row.unit_name)}
             onFocus={() => onFocus(row.unit_name)}
-            className="group focus-within:bg-brand-soft hover:bg-brand-soft"
+            className={`group focus-within:bg-brand-soft hover:bg-brand-soft ${selected.includes(row.unit_name) ? "bg-brand-soft" : ""}`}
           >
             <th scope="row" className="rounded-l-2xl pl-1 text-left font-medium sm:pl-3">
+              <div className="flex min-w-0 items-center gap-1">
+                <label className="flex min-h-11 min-w-11 shrink-0 cursor-pointer items-center justify-center rounded-full hover:bg-brand-soft">
+                <input
+                  type="checkbox"
+                  checked={selected.includes(row.unit_name)}
+                  onChange={() => onToggle(row.unit_name)}
+                  aria-label={`Sammenlign ${getShortName(row.unit_name)}`}
+                  className="size-5 cursor-pointer accent-brand"
+                />
+              </label>
               <Link
                 href={`/hospital/${encodeURIComponent(row.unit_name)}`}
-                className="flex min-h-12 items-center py-1.5 gap-2 text-brand group-hover:underline sm:gap-3"
+                className="flex min-h-12 min-w-0 items-center gap-2 py-1.5 text-brand group-hover:underline sm:gap-3"
               >
                 <ComparisonMark comparison={comparisons[row.unit_name]} />
                 <span className="leading-tight">
@@ -63,7 +75,8 @@ export function HospitalTable({ rows, comparisons, isDescending, onSort, onFocus
                     </span>
                   )}
                 </span>
-              </Link>
+                </Link>
+              </div>
               <span className="sr-only">. {comparisonLabels[comparisons[row.unit_name]]}</span>
             </th>
             <td className="pr-2 pl-1 text-[1.1em] font-semibold whitespace-nowrap sm:pr-3">
