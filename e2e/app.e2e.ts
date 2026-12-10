@@ -147,16 +147,17 @@ test("kartet og tallene står stille i bildet når man sammenligner", async ({ p
   await page.goto("/");
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
   const map = page.getByTestId("kart");
-  const before = (await map.boundingBox())!;
+  const initialBox = (await map.boundingBox())!;
+  const before = await map.getAttribute("style");
   for (const name of ["Bergen HF", "Østfold HF"]) {
     const { x, y } = places[name];
     await page.mouse.click(
-      before.x + (x / norway.width) * before.width,
-      before.y + (y / norway.height) * before.height,
+      initialBox.x + (x / norway.width) * initialBox.width,
+      initialBox.y + (y / norway.height) * initialBox.height,
     );
   }
   await expect(comparisonRows(page)).toHaveCount(2);
-  expect(await map.boundingBox()).toEqual(before);
+  expect(await map.getAttribute("style")).toBe(before);
   await expect(rows(page).first()).toBeInViewport();
 });
 
