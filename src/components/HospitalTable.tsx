@@ -19,13 +19,16 @@ type Props = {
 
 export function HospitalTable({ rows, comparisons, selected, isDescending, onSort, onFocus, onToggle }: Props) {
   return (
-    <table className="w-full border-separate border-spacing-0 text-right text-sm max-[22.5rem]:text-xs sm:text-base">
+    <table
+      aria-label="Resultater for helseforetak"
+      className="w-full table-fixed border-separate border-spacing-0 text-right text-sm max-[22.5rem]:text-xs sm:text-base"
+    >
       <thead className="text-muted sm:text-sm">
         <tr>
-          <th scope="col" className="pl-1 text-left font-medium sm:pl-3">
+          <th scope="col" className="w-[44%] pl-1 text-left font-medium sm:pl-3">
             Sykehus
           </th>
-          <th scope="col" aria-sort={isDescending ? "descending" : "ascending"}>
+          <th scope="col" aria-sort={isDescending ? "descending" : "ascending"} className="w-[22%]">
             <button
               type="button"
               onClick={onSort}
@@ -34,10 +37,10 @@ export function HospitalTable({ rows, comparisons, selected, isDescending, onSor
               Resultat <span aria-hidden="true">{isDescending ? "↓" : "↑"}</span>
             </button>
           </th>
-          <th scope="col" className="pl-1 font-medium sm:pl-2">
+          <th scope="col" className="w-[20%] pl-1 font-medium sm:pl-2">
             Pasienter
           </th>
-          <th scope="col" className="pr-1 pl-2 font-medium sm:pr-3">
+          <th scope="col" className="w-[14%] pr-1 pl-2 font-medium sm:pr-3">
             År
           </th>
         </tr>
@@ -52,29 +55,45 @@ export function HospitalTable({ rows, comparisons, selected, isDescending, onSor
           >
             <th scope="row" className="rounded-l-2xl pl-1 text-left font-medium sm:pl-3">
               <div className="flex min-w-0 items-center gap-1">
-                <label className="flex min-h-11 min-w-11 shrink-0 cursor-pointer items-center justify-center rounded-full hover:bg-brand-soft">
-                <input
-                  type="checkbox"
-                  checked={selected.includes(row.unit_name)}
-                  onChange={() => onToggle(row.unit_name)}
-                  aria-label={`Sammenlign ${getShortName(row.unit_name)}`}
-                  className="size-5 cursor-pointer accent-brand"
-                />
-              </label>
-              <Link
-                href={`/hospital/${encodeURIComponent(row.unit_name)}`}
-                className="flex min-h-12 min-w-0 items-center gap-2 py-1.5 text-brand group-hover:underline sm:gap-3"
-              >
-                <ComparisonMark comparison={comparisons[row.unit_name]} />
-                <span className="leading-tight">
-                  {/* Myk bindestrek, så lange navn deles riktig på mobil. */}
-                  {getShortName(row.unit_name).replace("sykehus", "\u00ADsykehus")}
-                  {places[row.unit_name].town !== getShortName(row.unit_name) && (
-                    <span className="block text-[0.85em] font-normal text-muted">
-                      {places[row.unit_name].town}
-                    </span>
-                  )}
-                </span>
+                <button
+                  type="button"
+                  aria-pressed={selected.includes(row.unit_name)}
+                  onClick={() => onToggle(row.unit_name)}
+                  className="flex min-h-12 min-w-0 cursor-pointer items-center gap-2 rounded-xl py-1.5 text-left text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent group-hover:underline sm:gap-3"
+                >
+                  <ComparisonMark comparison={comparisons[row.unit_name]} />
+                  <span className="leading-tight">
+                    {/* Myk bindestrek, så lange navn deles riktig på mobil. */}
+                    {getShortName(row.unit_name).replace("sykehus", "\u00ADsykehus")}
+                    {places[row.unit_name].town !== getShortName(row.unit_name) && (
+                      <span className="block text-[0.85em] font-normal text-muted">
+                        {places[row.unit_name].town}
+                      </span>
+                    )}
+                  </span>
+                </button>
+                <Link
+                  href={`/hospital/${encodeURIComponent(row.unit_name)}`}
+                  aria-label={`Se detaljer for ${getShortName(row.unit_name)}`}
+                  title="Se detaljer"
+                  className="grid size-9 shrink-0 place-items-center rounded-full text-muted hover:bg-white hover:text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                >
+                  <svg
+                    viewBox="0 0 20 20"
+                    aria-hidden="true"
+                    className="size-4 fill-none stroke-current stroke-1.5"
+                  >
+                    <path
+                      d="M6 3.75h10.25V14M16 4 8 12"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                    <path
+                      d="M13 11.5v4.75H3.75V7h4.75"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
                 </Link>
               </div>
               <span className="sr-only">. {comparisonLabels[comparisons[row.unit_name]]}</span>
