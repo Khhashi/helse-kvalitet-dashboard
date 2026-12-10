@@ -1,15 +1,19 @@
 "use client";
 
-import { useState } from "react";
-import Link from "next/link";
-import type { HospitalDataPoint, IndicatorMeta } from "@/types/hospital";
+import { PageHeader } from "@/components/PageHeader";
+import { ResultList } from "@/components/ResultList";
 import {
   filterByIndicator,
-  filterBySearch,
   filterByYear,
   getDefaultSortDescending,
   sortByScore,
 } from "@/lib/filters";
+import { formatScore } from "@/lib/format";
+import { isHelseNord } from "@/lib/hospitals";
+import { scaleMax, weightedAverage } from "@/lib/stats";
+import { useQueryString } from "@/lib/useQueryString";
+import { parseViewState, serializeViewState, type ViewState } from "@/lib/viewState";
+import type { HospitalDataPoint, IndicatorMeta } from "@/types/hospital";
 
 type Props = {
   allData: HospitalDataPoint[];
@@ -17,159 +21,97 @@ type Props = {
   years: number[];
 };
 
-function formatScore(score: number): string {
-  return (score * 100).toFixed(1) + " %";
-}
-
 export function HospitalOverview({ allData, indicators, years }: Props) {
-  const [searchText, setSearchText] = useState("");
-  const [selectedYear, setSelectedYear] = useState("all");
-  const [sortDescending, setSortDescending] = useState(
-    getDefaultSortDescending(indicators[0])
-  );
-  const [selectedIndicatorId, setSelectedIndicatorId] = useState(
-    indicators[0].indicator_id
-  );
+  const [query, setQuery] = useQueryString();
+  const options = { indicators, years };
+  const view = parseViewState(query, options);
+  const update = (change: Partial<ViewState>) =>
+    setQuery(serializeViewState({ ...view, ...change }, options));
 
-  const currentIndicator = indicators.find(
-    (i) => i.indicator_id === selectedIndicatorId
-  )!;
-
+  const indicator = indicators.find((item) => item.indicator_id === view.indicatorId)!;
+  const indicatorRows = filterByIndicator(allData, view.indicatorId);
+  const yearRows = filterByYear(indicatorRows, view.year);
+  const northRows = yearRows.filter((row) => isHelseNord(row.unit_name));
+  const average = weightedAverage(yearRows);
+  const northAverage = weightedAverage(northRows);
   const rows = sortByScore(
-    filterByYear(
-      filterBySearch(
-        filterByIndicator(allData, selectedIndicatorId),
-        searchText
-      ),
-      selectedYear
-    ),
-    sortDescending
+    view.showAll ? yearRows : northRows,
+    getDefaultSortDescending(indicator),
   );
 
   return (
-    <div className="overflow-hidden rounded-xl border border-gray-200 shadow-sm">
-      <div className="h-1.5 bg-[#003283]" />
-
-      <div className="p-6">
-        <div className="mb-4 flex flex-col gap-3 sm:flex-row">
-          <label className="flex flex-1 flex-col gap-1 text-sm font-medium text-gray-700">
-            <span className="sr-only">Søk på sykehusnavn</span>
-            <input
-              type="text"
-              placeholder="Søk på sykehusnavn..."
-              value={searchText}
-              onChange={(e) => setSearchText(e.target.value)}
-              className="h-10 rounded-lg border border-gray-300 px-3 text-sm font-normal focus:border-[#003283] focus:outline-none focus:ring-1 focus:ring-[#003283]"
-            />
-          </label>
-
-          <label className="flex flex-col gap-1 text-sm font-medium text-gray-700">
-            <span className="sr-only">Filtrer på år</span>
-            <select
-              value={selectedYear}
-              onChange={(e) => setSelectedYear(e.target.value)}
-              className="h-10 rounded-lg border border-gray-300 px-2 text-sm focus:border-[#003283] focus:outline-none focus:ring-1 focus:ring-[#003283]"
+    <>
+      <PageHeader>
+        <h1 className="mt-4 text-4xl leading-tight font-semibold tracking-tight sm:mt-8 sm:text-6xl">
+          Etter mandeloperasjon
+        </h1>
+        <div role="group" aria-label="Velg tema" className="mt-8 flex flex-wrap gap-2">
+          {indicators.map((item) => (
+            <button
+              key={item.indicator_id}
+              type="button"
+              aria-pressed={item.indicator_id === view.indicatorId}
+              onClick={() => update({ indicatorId: item.indicator_id })}
+              className="min-h-12 cursor-pointer rounded-full bg-white px-5 text-lg font-medium hover:bg-ground aria-pressed:bg-brand aria-pressed:text-white sm:px-7"
             >
-              <option value="all">Alle år</option>
-              {years.map((year) => (
-                <option key={year} value={year}>
-                  {year}
-                </option>
-              ))}
-            </select>
-          </label>
-
-          <label className="flex flex-col gap-1 text-sm font-medium text-gray-700">
-            <span className="sr-only">Velg kvalitetsindikator</span>
-            <select
-              value={selectedIndicatorId}
-              onChange={(e) => {
-                const indicatorId = e.target.value;
-                setSelectedIndicatorId(indicatorId);
-                const indicator = indicators.find(
-                  (item) => item.indicator_id === indicatorId
-                );
-                if (indicator) {
-                  setSortDescending(getDefaultSortDescending(indicator));
-                }
-              }}
-              className="h-10 w-60 rounded-lg border border-gray-300 px-2 text-sm focus:border-[#003283] focus:outline-none focus:ring-1 focus:ring-[#003283]"
-            >
-              {indicators.map((indicator) => (
-                <option key={indicator.indicator_id} value={indicator.indicator_id}>
-                  {indicator.title}
-                </option>
-              ))}
-            </select>
-          </label>
+              {item.plain_title}
+            </button>
+          ))}
         </div>
+      </PageHeader>
 
-        <p
-          className="mb-3 text-sm text-gray-600"
-          role="status"
-          aria-live="polite"
-          aria-atomic="true"
-        >
-          Viser {rows.length} treff
-        </p>
+      <div className="mx-auto max-w-3xl px-4 py-10 sm:px-8 sm:py-14">
+        {average === null || northAverage === null ? (
+          <p className="text-xl">Ingen tall for dette valget</p>
+        ) : (
+          <>
+            <p aria-live="polite">
+              <strong className="block text-7xl font-semibold tracking-tight text-brand sm:text-8xl">
+                {formatScore(northAverage)}
+              </strong>
+              <span className="mt-4 block text-xl leading-relaxed sm:text-2xl">
+                av pasientene i Helse Nord {indicator.plain_result}. Snittet for alle helseforetak
+                er {formatScore(average)}.
+              </span>
+            </p>
 
-        <p className="mb-4 rounded-lg bg-[#F0F3FA] px-3 py-2 text-sm text-gray-700">
-          {currentIndicator.description}
-        </p>
-
-        <div className="overflow-x-auto rounded-lg border border-gray-100">
-          <table className="w-full border-collapse text-sm">
-            <thead>
-              <tr className="border-b-2 border-[#81A9E1] bg-[#F7F9FD] text-left">
-                <th className="p-3 font-semibold text-[#003283]">Helseforetak</th>
-                <th
-                  aria-sort={sortDescending ? "descending" : "ascending"}
-                  className="p-3 font-semibold text-[#003283]"
+            <div className="mt-12 mb-8 flex items-end justify-between gap-4">
+              <h2 className="text-2xl font-semibold tracking-tight">
+                {indicator.score_direction === "lower_is_better" ? "Lavest" : "Høyest"} er best
+              </h2>
+              <label>
+                <span className="sr-only">År</span>
+                <select
+                  value={view.year}
+                  onChange={(event) => update({ year: Number(event.target.value) })}
+                  className="min-h-12 cursor-pointer rounded-full border-r-12 border-transparent bg-brand-soft pl-5 text-lg font-medium text-brand"
                 >
-                  <button
-                    onClick={() => setSortDescending(!sortDescending)}
-                    className="flex items-center gap-1"
-                  >
-                    Kvalitetsscore {sortDescending ? "↓" : "↑"}
-                  </button>
-                </th>
-                <th className="p-3 font-semibold text-[#003283]">Pasienter</th>
-                <th className="p-3 font-semibold text-[#003283]">År</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.length === 0 ? (
-                <tr>
-                  <td colSpan={4} className="p-6 text-center text-gray-600">
-                    Ingen helseforetak samsvarer med valgte søk og filtre.
-                  </td>
-                </tr>
-              ) : (
-                rows.map((row) => (
-                  <tr
-                    key={row.id}
-                    className="border-b border-gray-100 last:border-0 hover:bg-[#F0F3FA]"
-                  >
-                    <td className="p-3">
-                      <Link
-                        href={`/hospital/${encodeURIComponent(row.unit_name)}`}
-                        className="font-medium text-[#003283] hover:underline"
-                      >
-                        {row.unit_name}
-                      </Link>
-                    </td>
-                    <td className="p-3 font-semibold text-[#003283]">
-                      {formatScore(row.score)}
-                    </td>
-                    <td className="p-3 text-gray-700">{row.patients}</td>
-                    <td className="p-3 text-gray-700">{row.year}</td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
+                  {years.map((year) => (
+                    <option key={year} value={year}>
+                      {year}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+
+            <ResultList
+              rows={rows}
+              average={average}
+              max={scaleMax(indicatorRows)}
+              direction={indicator.score_direction}
+            />
+
+            <button
+              type="button"
+              onClick={() => update({ showAll: !view.showAll })}
+              className="mt-10 min-h-12 w-full cursor-pointer rounded-full bg-brand-soft px-6 text-lg font-medium text-brand hover:bg-brand hover:text-white"
+            >
+              {view.showAll ? "Vis bare Helse Nord" : "Vis hele landet"}
+            </button>
+          </>
+        )}
       </div>
-    </div>
+    </>
   );
 }

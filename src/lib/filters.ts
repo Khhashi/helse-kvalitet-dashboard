@@ -11,21 +11,11 @@ export function filterByIndicator(
   return data.filter((d) => d.indicator_name === indicatorId);
 }
 
-export function filterBySearch(
-  data: HospitalDataPoint[],
-  searchText: string
-): HospitalDataPoint[] {
-  if (searchText.trim() === "") return data;
-  const lowerSearch = searchText.toLowerCase();
-  return data.filter((d) => d.unit_name.toLowerCase().includes(lowerSearch));
-}
-
 export function filterByYear(
   data: HospitalDataPoint[],
-  year: string
+  year: number | undefined
 ): HospitalDataPoint[] {
-  if (year === "all") return data;
-  return data.filter((d) => d.year === Number(year));
+  return data.filter((d) => d.year === year);
 }
 
 export function sortByScore(
