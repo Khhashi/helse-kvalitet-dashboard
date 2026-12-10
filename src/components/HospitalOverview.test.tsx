@@ -32,11 +32,11 @@ describe("HospitalOverview empty state", () => {
 });
 
 describe("HospitalOverview result count", () => {
-  it("shows the number of results in a polite live region", () => {
+  it("shows the number of results for the latest year in a polite live region", () => {
     const data = getAllData();
     const selectedIndicator = getIndicators()[0];
     const visibleRows = data.filter(
-      (row) => row.indicator_name === selectedIndicator.indicator_id
+      (row) => row.indicator_name === selectedIndicator.indicator_id && row.year === 2025
     );
     const markup = renderToStaticMarkup(
       <HospitalOverview
