@@ -142,6 +142,20 @@ test("valg av helseforetak fungerer med tastatur", async ({ page }) => {
   await expect(page.getByRole("region", { name: "Sammenligning av valgte helseforetak" })).toHaveCount(0);
 });
 
+test("kartmarkører kan velges med tastatur, mens tomt kart ikke velger et sykehus", async ({ page }) => {
+  await page.goto("/");
+  const mapGroup = page.getByRole("group", { name: "Sammenlign helseforetak på kartet" });
+  const marker = mapGroup.getByRole("button", { name: /UNN, Tromsø/ }).first();
+  await marker.focus();
+  await marker.press("Enter");
+  await expect(marker).toHaveAttribute("aria-pressed", "true");
+  await expect(comparisonRows(page)).toHaveCount(1);
+
+  await page.getByTestId("kart").click({ position: { x: 1, y: 1 } });
+  await expect(comparisonRows(page)).toHaveCount(1);
+  await expectAccessible(page);
+});
+
 test("kartet og tallene står stille i bildet når man sammenligner", async ({ page, isMobile }) => {
   test.skip(isMobile || page.viewportSize()!.width < 1000, "Tabellen står under kartet på mobil");
   await page.goto("/");

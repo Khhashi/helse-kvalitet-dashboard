@@ -1,5 +1,5 @@
-import { Fragment, type MouseEvent } from "react";
-import { ComparisonMark } from "@/components/ComparisonMark";
+import { Fragment } from "react";
+import { ComparisonMark, comparisonLabels } from "@/components/ComparisonMark";
 import norway from "@/data/norway.json";
 import { getShortName } from "@/lib/hospitals";
 import { getMapView, places } from "@/lib/places";
@@ -15,17 +15,6 @@ type Props = {
   focused: string | null;
   onSelect: (unitName: string) => void;
 };
-
-/** Punktene ligger tett på små skjermer, så et trykk velger det nærmeste. */
-function findNearest(event: MouseEvent<HTMLElement>, unitNames: string[]): string {
-  const box = event.currentTarget.getBoundingClientRect();
-  const x = ((event.clientX - box.left) / box.width) * norway.width;
-  const y = ((event.clientY - box.top) / box.height) * norway.height;
-  const distance = (unitName: string) => Math.hypot(places[unitName].x - x, places[unitName].y - y);
-  return unitNames.reduce((best, unitName) =>
-    distance(unitName) < distance(best) ? unitName : best,
-  );
-}
 
 const toPosition = (x: number, y: number) => ({
   left: `${(x / norway.width) * 100}%`,
@@ -49,26 +38,26 @@ function Pin({ comparison }: { comparison: Comparison }) {
   );
 }
 
-/** Snarvei for mus og berøring. Tabellen har de samme tallene for tastatur og skjermleser. */
+/** Kartmarkørene kan velges med mus, berøring eller tastatur. */
 export function NorwayMap({ comparisons, selected, focused, onSelect }: Props) {
   const unitNames = Object.keys(comparisons);
   const { x: left, y: top, scale } = getMapView(selected.length > 0 ? null : focused);
 
   return (
     <div
-      aria-hidden="true"
+      role="group"
+      aria-label="Sammenlign helseforetak på kartet"
       className="-mx-5 -mb-5 overflow-hidden rounded-b-4xl px-5 pt-4 pb-5 sm:-mx-6 sm:-mb-6 sm:px-6 sm:pb-6"
     >
       <div
         data-testid="kart"
-        onClick={(event) => onSelect(findNearest(event, unitNames))}
-        className={`relative w-full origin-top-left cursor-pointer ${motion}`}
+        className={`relative w-full origin-top-left ${motion}`}
         style={{
           aspectRatio: `${norway.width} / ${norway.height}`,
           transform: `translate(${left}%, ${top}%) scale(${scale})`,
         }}
       >
-        <svg viewBox={`0 0 ${norway.width} ${norway.height}`} className="size-full drop-shadow-map">
+        <svg aria-hidden="true" viewBox={`0 0 ${norway.width} ${norway.height}`} className="size-full drop-shadow-map">
           <path d={norway.outline} fill="#ffffff" />
         </svg>
         {unitNames.map((unitName) => {
@@ -81,47 +70,56 @@ export function NorwayMap({ comparisons, selected, focused, onSelect }: Props) {
           return (
             <Fragment key={unitName}>
               <span
-                // Punkt og navn beholder størrelsen når kartet zoomer.
+                // Treffflaten beholder størrelsen når kartet zoomer.
                 style={{ ...toPosition(x, y), scale: 1 / scale }}
-                className={`absolute grid size-5 -translate-1/2 place-items-center ${motion} ${isFocused ? "z-30" : isSelected ? "z-20" : ""}`}
+                className={`absolute grid size-11 -translate-1/2 place-items-center ${motion} ${isFocused ? "z-30" : isSelected ? "z-20" : ""}`}
               >
-                {isFocused ? (
-                  <>
+                <button
+                  type="button"
+                  aria-pressed={isSelected}
+                  aria-label={`${isSelected ? "Fjern" : "Legg til"} ${name}, ${town}, ${comparisonLabels[comparisons[unitName]]} i sammenligningen`}
+                  onClick={() => onSelect(unitName)}
+                  className="absolute inset-0 grid cursor-pointer place-items-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                >
+                  {isFocused ? (
                     <Pin comparison={comparisons[unitName]} />
-                    <span
-                      className={`absolute rounded-full bg-brand px-3 py-1 text-sm font-medium whitespace-nowrap text-white ${
-                        isSouth ? "bottom-[calc(50%+3rem)]" : "top-full mt-0.5"
-                      } ${x < 120 ? "-left-3" : ""}`}
-                    >
-                      {name === town ? name : `${name}, ${town}`}
-                    </span>
-                  </>
-                ) : (
-                  <ComparisonMark
-                    comparison={comparisons[unitName]}
-                    className={`size-3.5 sm:size-4 ${
-                      isSelected
-                        ? "ring-2 ring-white outline-3 outline-offset-2 outline-accent"
-                        : "outline-2 outline-white"
-                    }`}
-                  />
+                  ) : (
+                    <ComparisonMark
+                      comparison={comparisons[unitName]}
+                      className={`size-3.5 sm:size-4 ${
+                        isSelected
+                          ? "ring-2 ring-white outline-3 outline-offset-2 outline-accent"
+                          : "outline-2 outline-white"
+                      }`}
+                    />
+                  )}
+                </button>
+                {isFocused && (
+                  <span
+                    aria-hidden="true"
+                    className={`pointer-events-none absolute rounded-full bg-brand px-3 py-1 text-sm font-medium whitespace-nowrap text-white ${
+                      isSouth ? "bottom-[calc(50%+3rem)]" : "top-full mt-0.5"
+                    } ${x < 120 ? "-left-3" : ""}`}
+                  >
+                    {name === town ? name : `${name}, ${town}`}
+                  </span>
                 )}
               </span>
               {!isFocused && (
-                <span
-                  onClick={(event) => {
-                    event.stopPropagation();
-                    onSelect(unitName);
-                  }}
+                <button
+                  type="button"
+                  aria-pressed={isSelected}
+                  aria-label={`${town}. ${isSelected ? "Fjern" : "Legg til"} ${name} ${isSelected ? "fra" : "i"} sammenligningen`}
+                  onClick={() => onSelect(unitName)}
                   style={{ ...toPosition(x + dx, y + dy), scale: 1 / scale }}
-                  className={`absolute -translate-y-1/2 text-xs leading-none font-medium whitespace-nowrap hover:underline xl:text-sm xl:leading-none ${motion} ${
+                  className={`absolute -translate-y-1/2 cursor-pointer rounded-full text-xs leading-none font-medium whitespace-nowrap hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent xl:text-sm xl:leading-none ${motion} ${
                     side === "left" ? "origin-right -translate-x-full pr-4" : "origin-left pl-4"
                   } ${isSelected ? "z-20 text-white" : "z-10 text-brand"} ${isCrowded ? "hidden sm:block" : ""}`}
                 >
                   <span className={isSelected ? "block rounded-full bg-brand px-2 py-0.5 text-white" : ""}>
                     {town}
                   </span>
-                </span>
+                </button>
               )}
             </Fragment>
           );
