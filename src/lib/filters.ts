@@ -1,3 +1,4 @@
+import { getFullName } from "@/lib/hospitals";
 import type { HospitalDataPoint, IndicatorMeta } from "@/types/hospital";
 
 export function getDefaultSortDescending(indicator: IndicatorMeta): boolean {
@@ -16,8 +17,10 @@ export function filterBySearch(
   searchText: string
 ): HospitalDataPoint[] {
   if (searchText.trim() === "") return data;
-  const lowerSearch = searchText.toLowerCase();
-  return data.filter((d) => d.unit_name.toLowerCase().includes(lowerSearch));
+  const lowerSearch = searchText.trim().toLowerCase();
+  return data.filter((d) =>
+    `${d.unit_name} ${getFullName(d.unit_name)}`.toLowerCase().includes(lowerSearch)
+  );
 }
 
 export function filterByYear(
@@ -34,6 +37,24 @@ export function sortByScore(
 ): HospitalDataPoint[] {
   return [...data].sort((a, b) =>
     descending ? b.score - a.score : a.score - b.score
+  );
+}
+
+export function sortByPatients(
+  data: HospitalDataPoint[],
+  descending: boolean
+): HospitalDataPoint[] {
+  return [...data].sort((a, b) =>
+    descending ? b.patients - a.patients : a.patients - b.patients
+  );
+}
+
+export function sortByName(
+  data: HospitalDataPoint[],
+  descending: boolean
+): HospitalDataPoint[] {
+  return [...data].sort(
+    (a, b) => a.unit_name.localeCompare(b.unit_name, "nb") * (descending ? -1 : 1)
   );
 }
 
