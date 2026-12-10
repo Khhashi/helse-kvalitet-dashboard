@@ -69,9 +69,14 @@ export function HospitalOverview({ allData, indicators, years, unitNames }: Prop
   return (
     <div className="mx-auto max-w-7xl px-4 py-4 sm:px-6 sm:py-6">
       <div className="flex flex-col justify-between gap-6 px-1 pt-6 pb-2 lg:flex-row lg:items-end lg:pt-12 lg:pb-4">
-        <h1 className="text-[min(2.6rem,11.5vw)] leading-none font-semibold tracking-tighter text-brand sm:text-6xl xl:text-7xl">
-          Resultater etter mandeloperasjon
-        </h1>
+        <div>
+          <h1 className="text-[min(2.6rem,11.5vw)] leading-none font-semibold tracking-tighter text-brand sm:text-6xl xl:text-7xl">
+            Sammenlign helseforetak
+          </h1>
+          <p className="mt-3 max-w-xl text-base leading-relaxed text-muted sm:text-lg">
+            Se resultater etter mandeloperasjon for blødning, smerter og symptomfrihet.
+          </p>
+        </div>
         {average !== null && (
           <p className="flex flex-wrap items-center gap-x-5 gap-y-1 lg:flex-nowrap">
             <strong className="text-5xl font-semibold tracking-tighter whitespace-nowrap text-accent sm:text-6xl">
@@ -171,9 +176,9 @@ export function HospitalOverview({ allData, indicators, years, unitNames }: Prop
           <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-4 px-2 sm:px-3">
             <p role="status">
               {view.selected.length > 0
-                ? `Sammenligner ${view.selected.length} helseforetak. Velg flere i lista eller på kartet.`
+                ? `${view.selected.length} valgt. Velg flere eller se sammenligningen under.`
                 : visibleRows.length > 0
-                  ? "Velg helseforetak i lista eller på kartet for å sammenligne"
+                  ? "Velg helseforetak i lista eller på kartet. Resultatene vises samlet."
                   : "Ingen treff. Prøv et annet navn."}
             </p>
             {view.selected.length > 0 && (
