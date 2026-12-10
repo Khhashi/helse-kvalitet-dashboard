@@ -17,7 +17,7 @@ Et dashboard for kvalitetsdata fra Tonsilleregisteret. Sammenlign helseforetak i
 
 ## Grensesnitt
 
-Forhåndsvisningene viser skrivebords- og mobilvisningen. Den animerte mobilvisningen viser indikatorbytte og rulling ned til resultatene. [Åpne live-demoen](https://helse-kvalitet-dashboard.vercel.app) for å prøve dashboardet.
+Forhåndsvisningene viser oversikten, detaljsiden og KI-assistenten på stor skjerm og mobil. [Åpne live-demoen](https://helse-kvalitet-dashboard.vercel.app) for å prøve dashboardet.
 
 <table>
   <tr>
@@ -26,19 +26,24 @@ Forhåndsvisningene viser skrivebords- og mobilvisningen. Den animerte mobilvisn
   </tr>
   <tr>
     <td width="50%"><img src="docs/media/oversikt-mobil.svg" width="100%" alt="Forhåndsvisning av dashboardet på mobil med kart, tabell og Spør KI-knapp" /><br />Oversikt på mobil</td>
-    <td width="50%" align="center"><img src="docs/media/mobil-omvisning.gif" width="260" height="507" alt="Animert mobilvisning som viser valg av indikator og rulling gjennom resultatlista" /><br />Mobilvisning i bruk</td>
-  </tr>
-  <tr>
-    <td colspan="2"><img src="docs/media/sporki.svg" width="100%" alt="Forhåndsvisning av Spør KI-panelet med forslag til spørsmål" /><br />Spør KI om tallene</td>
+    <td width="50%"><img src="docs/media/sporki.svg" width="100%" alt="Forhåndsvisning av Spør KI-panelet med forslag til spørsmål" /><br />Spør KI om tallene</td>
   </tr>
 </table>
+
+### Mobilvisning
+
+GIF-en viser mobilgrensesnittet mens siden rulles. Bruk live-demoen for å prøve sammenligning og detaljsider.
+
+<p align="center">
+  <img src="docs/media/mobil-omvisning.gif" width="280" alt="Animert mobilvisning med rulling gjennom dashboardet" />
+</p>
 
 ## Funksjoner
 
 **Sammenlign helseforetak**
 - Se resultater for blødning, smerter og symptomfrihet
 - Søk etter helseforetak eller sted, velg år og sorter resultatene
-- Sammenlign helseforetak direkte på kartet eller i tabellen
+- Trykk på sykehusnavnet eller kartmarkøren for å legge til et helseforetak i sammenligningen
 - Del en valgt visning med en lenke
 - Se snittet for alle helseforetak som sammenligningsgrunnlag
 

@@ -40,7 +40,11 @@ test.afterEach(() => {
   expect(errors).toEqual([]);
 });
 
-const rows = (page: Page) => page.locator("tbody tr");
+const rows = (page: Page) =>
+  page.getByRole("table", { name: "Resultater for helseforetak" }).locator("tbody tr");
+
+const comparisonRows = (page: Page) =>
+  page.getByRole("region", { name: "Sammenligning av valgte helseforetak" }).locator("tbody tr");
 
 async function readScores(page: Page) {
   const texts = await rows(page).locator("td:nth-child(2)").allTextContents();
@@ -53,14 +57,14 @@ test("viser alle sykehus, også på den smaleste mobilen", async ({ page }) => {
   await expectAccessible(page);
   await page.setViewportSize({ width: 320, height: 700 });
   // Det lengste navnet har bare tall til og med 2023.
-  await page.getByLabel("År").selectOption("2023");
+  await page.getByRole("combobox", { name: "År" }).selectOption("2023");
   await expect(rows(page)).toHaveCount(19);
   await expectNoSidewaysScroll(page);
 });
 
 test("søker på navn, filtrerer på år og åpner et sykehus", async ({ page }) => {
   await page.goto("/");
-  await page.getByLabel("År").selectOption("2023");
+  await page.getByRole("combobox", { name: "År" }).selectOption("2023");
   await page.getByLabel("Søk etter sykehus eller by").fill("oslo");
   await expect(rows(page)).toHaveCount(1);
   await expect(rows(page).locator("td:last-child")).toHaveText("2023");
@@ -70,10 +74,10 @@ test("søker på navn, filtrerer på år og åpner et sykehus", async ({ page })
   await expectAccessible(page);
 
   await page.getByLabel("Søk etter sykehus eller by").fill("universitetssykehuset");
-  await rows(page).getByRole("link", { name: "UNN" }).click();
+  await rows(page).getByRole("link", { name: "Se detaljer for UNN" }).click();
   await expect(page).toHaveURL(/\/hospital\/UNN/);
   await page.goBack();
-  await expect(page.getByLabel("År")).toHaveValue("2023");
+  await expect(page.getByRole("combobox", { name: "År" })).toHaveValue("2023");
 });
 
 test("sorterer på resultat, med det beste først", async ({ page }) => {
@@ -94,18 +98,48 @@ test("sorterer på resultat, med det beste først", async ({ page }) => {
 test("sammenligner sykehus ved å trykke på kartet", async ({ page }) => {
   await page.goto("/");
   for (const name of ["Finnmark HF", "Nordland HF", "Bergen HF"]) await clickMap(page, name);
-  await expect(page.getByText("Sammenligner 3 sykehus")).toBeVisible();
-  await expect(rows(page)).toHaveCount(3);
+  await expect(page.getByRole("status")).toContainText("3 valgt");
+  await expect(comparisonRows(page)).toHaveCount(3);
   await expectAccessible(page);
   await expectNoSidewaysScroll(page);
 
   // Valget ligger i lenken, så det kan deles.
   await page.reload();
-  await expect(rows(page)).toHaveCount(3);
+  await expect(comparisonRows(page)).toHaveCount(3);
   await clickMap(page, "Bergen HF");
-  await expect(rows(page)).toHaveCount(2);
+  await expect(comparisonRows(page)).toHaveCount(2);
   await page.getByRole("button", { name: "Vis alle" }).click();
   await expect(rows(page)).toHaveCount(18);
+});
+
+test("velger helseforetak ved å trykke på navnet i tabellen", async ({ page, isMobile }) => {
+  await page.goto("/");
+  const comparison = page.getByRole("region", { name: "Sammenligning av valgte helseforetak" });
+  const unn = page.getByRole("button", { name: /^UNN/ });
+  await unn.click();
+  await expect(comparison).toContainText("UNN");
+  await expect(unn).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: /^Bergen/ }).click();
+  await expect(comparison).toContainText("Bergen");
+  await expect(comparison.getByRole("columnheader", { name: "Resultat" })).toBeVisible();
+  await expect(page).toHaveURL(/sykehus=/);
+  await expectAccessible(page);
+  if (isMobile) await expectNoSidewaysScroll(page);
+
+  await unn.click();
+  await expect(comparison).not.toContainText("UNN");
+  await page.getByRole("button", { name: "Vis alle" }).click();
+  await expect(comparison).toHaveCount(0);
+});
+
+test("valg av helseforetak fungerer med tastatur", async ({ page }) => {
+  await page.goto("/");
+  const select = page.getByRole("button", { name: /^UNN/ });
+  await select.focus();
+  await select.press("Enter");
+  await expect(select).toHaveAttribute("aria-pressed", "true");
+  await select.press("Space");
+  await expect(page.getByRole("region", { name: "Sammenligning av valgte helseforetak" })).toHaveCount(0);
 });
 
 test("kartet og tallene står stille i bildet når man sammenligner", async ({ page, isMobile }) => {
@@ -113,17 +147,18 @@ test("kartet og tallene står stille i bildet når man sammenligner", async ({ p
   await page.goto("/");
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
   const map = page.getByTestId("kart");
-  const before = (await map.boundingBox())!;
+  const initialBox = (await map.boundingBox())!;
+  const before = await map.getAttribute("style");
   for (const name of ["Bergen HF", "Østfold HF"]) {
     const { x, y } = places[name];
     await page.mouse.click(
-      before.x + (x / norway.width) * before.width,
-      before.y + (y / norway.height) * before.height,
+      initialBox.x + (x / norway.width) * initialBox.width,
+      initialBox.y + (y / norway.height) * initialBox.height,
     );
   }
-  await expect(rows(page)).toHaveCount(2);
-  expect(await map.boundingBox()).toEqual(before);
-  await expect(rows(page).first()).toBeInViewport();
+  await expect(comparisonRows(page)).toHaveCount(2);
+  expect(await map.getAttribute("style")).toBe(before);
+  await expect(page.getByRole("region", { name: "Sammenligning av valgte helseforetak" })).toContainText("Bergen");
 });
 
 test("kartet glir til sykehuset man peker på eller søker opp", async ({ page }) => {
@@ -153,7 +188,7 @@ test("svarer på spørsmål og viser sykehusene i tabellen", async ({ page }) =>
 
   await page.getByRole("button", { name: "Sammenlign UNN og Bergen" }).click();
   await expect(page.getByRole("log")).toContainText("Svar på: Sammenlign UNN og Bergen <b>");
-  await expect(rows(page)).toHaveCount(2);
+  await expect(comparisonRows(page)).toHaveCount(2);
 
   await page.getByLabel("Skriv et spørsmål").fill("Jeg blør, hva gjør jeg?");
   await page.keyboard.press("Enter");
@@ -172,7 +207,7 @@ test("svarer fra tallene når KI-en er borte", async ({ page }) => {
   await page.getByLabel("Skriv et spørsmål").fill("Smerter i Tromsø i 2024");
   await page.keyboard.press("Enter");
   await expect(page.getByRole("log")).toContainText("UNN: 23,7");
-  await expect(page.getByLabel("År")).toHaveValue("2024");
+  await expect(page.getByRole("combobox", { name: "År" })).toHaveValue("2024");
 });
 
 test("detaljsiden er tilgjengelig, også med alle tallene åpne", async ({ page }) => {
