@@ -1,0 +1,72 @@
+import Link from "next/link";
+import { ComparisonMark, comparisonLabels } from "@/components/ComparisonMark";
+import { formatScore } from "@/lib/format";
+import { getShortName } from "@/lib/hospitals";
+import { places } from "@/lib/places";
+import type { Comparison } from "@/lib/stats";
+import type { HospitalDataPoint } from "@/types/hospital";
+
+type Props = {
+  rows: HospitalDataPoint[];
+  comparisons: Record<string, Comparison>;
+  isDescending: boolean;
+  onSort: () => void;
+};
+
+export function HospitalTable({ rows, comparisons, isDescending, onSort }: Props) {
+  return (
+    <table className="w-full border-separate border-spacing-0 text-right text-sm max-[22.5rem]:text-xs sm:text-base">
+      <thead className="text-muted sm:text-sm">
+        <tr>
+          <th scope="col" className="pl-1 text-left font-medium sm:pl-3">
+            Sykehus
+          </th>
+          <th scope="col" aria-sort={isDescending ? "descending" : "ascending"}>
+            <button
+              type="button"
+              onClick={onSort}
+              className="min-h-11 cursor-pointer rounded-full bg-brand-soft px-2 font-medium sm:px-3 whitespace-nowrap text-brand hover:bg-brand hover:text-white"
+            >
+              Resultat <span aria-hidden="true">{isDescending ? "↓" : "↑"}</span>
+            </button>
+          </th>
+          <th scope="col" className="pl-1 font-medium sm:pl-2">
+            Pasienter
+          </th>
+          <th scope="col" className="pr-1 pl-2 font-medium sm:pr-3">
+            År
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((row) => (
+          <tr key={row.id} className="group focus-within:bg-brand-soft hover:bg-brand-soft">
+            <th scope="row" className="rounded-l-2xl pl-1 text-left font-medium sm:pl-3">
+              <Link
+                href={`/hospital/${encodeURIComponent(row.unit_name)}`}
+                className="flex min-h-12 items-center py-1.5 gap-2 text-brand group-hover:underline sm:gap-3"
+              >
+                <ComparisonMark comparison={comparisons[row.unit_name]} />
+                <span className="leading-tight">
+                  {/* Myk bindestrek, så lange navn deles riktig på mobil. */}
+                  {getShortName(row.unit_name).replace("sykehus", "\u00ADsykehus")}
+                  {places[row.unit_name].town !== getShortName(row.unit_name) && (
+                    <span className="block text-[0.85em] font-normal text-muted">
+                      {places[row.unit_name].town}
+                    </span>
+                  )}
+                </span>
+              </Link>
+              <span className="sr-only">. {comparisonLabels[comparisons[row.unit_name]]}</span>
+            </th>
+            <td className="pr-2 pl-1 text-[1.1em] font-semibold whitespace-nowrap sm:pr-3">
+              {formatScore(row.score)}
+            </td>
+            <td className="pl-1 text-muted sm:pl-2">{row.patients}</td>
+            <td className="rounded-r-2xl pr-1 pl-2 text-muted sm:pr-3">{row.year}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
