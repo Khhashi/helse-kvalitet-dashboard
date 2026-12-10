@@ -1,6 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import norway from "../src/data/norway.json" with { type: "json" };
 import { places } from "../src/lib/places";
 
 async function expectAccessible(page: Page) {
@@ -15,14 +14,10 @@ async function expectNoSidewaysScroll(page: Page) {
   expect(overflow).toBe(0);
 }
 
-/** Trykker litt ved siden av punktet, slik en finger ofte gjør. */
+/** Velger et sykehus fra markørene eller navnene på kartet. */
 async function clickMap(page: Page, unitName: string) {
-  const map = page.getByTestId("kart");
-  const box = (await map.boundingBox())!;
-  const { x, y } = places[unitName];
-  await map.click({
-    position: { x: (x / norway.width) * box.width + 6, y: (y / norway.height) * box.height - 6 },
-  });
+  const map = page.getByRole("group", { name: "Sammenlign helseforetak på kartet" });
+  await map.getByRole("button", { name: new RegExp(places[unitName].town) }).first().click();
 }
 
 // Fanger også ressurser som Content Security Policy blokkerer.
@@ -119,7 +114,7 @@ test("velger helseforetak ved å trykke på navnet i tabellen", async ({ page, i
   await unn.click();
   await expect(comparison).toContainText("UNN");
   await expect(unn).toHaveAttribute("aria-pressed", "true");
-  await page.getByRole("button", { name: /^Bergen/ }).click();
+  await rows(page).getByRole("button", { name: "Bergen", exact: true }).click();
   await expect(comparison).toContainText("Bergen");
   await expect(comparison.getByRole("columnheader", { name: "Resultat" })).toBeVisible();
   await expect(page).toHaveURL(/sykehus=/);
@@ -161,15 +156,8 @@ test("kartet og tallene står stille i bildet når man sammenligner", async ({ p
   await page.goto("/");
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
   const map = page.getByTestId("kart");
-  const initialBox = (await map.boundingBox())!;
   const before = await map.getAttribute("style");
-  for (const name of ["Bergen HF", "Østfold HF"]) {
-    const { x, y } = places[name];
-    await page.mouse.click(
-      initialBox.x + (x / norway.width) * initialBox.width,
-      initialBox.y + (y / norway.height) * initialBox.height,
-    );
-  }
+  for (const name of ["Bergen HF", "Østfold HF"]) await clickMap(page, name);
   await expect(comparisonRows(page)).toHaveCount(2);
   expect(await map.getAttribute("style")).toBe(before);
   await expect(page.getByRole("region", { name: "Sammenligning av valgte helseforetak" })).toContainText("Bergen");
