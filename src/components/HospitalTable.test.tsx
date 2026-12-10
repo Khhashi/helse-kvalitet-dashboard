@@ -22,14 +22,13 @@ describe("HospitalTable", () => {
     const markup = render([]);
 
     expect(markup).toContain('aria-pressed="false"');
-    expect(markup).toContain('aria-label="Legg til UNN i sammenligningen"');
+    expect(markup).toContain("UNN");
   });
 
   it("viser valgt tilstand og en egen lenke til detaljene", () => {
     const markup = render([row.unit_name]);
 
     expect(markup).toContain('aria-pressed="true"');
-    expect(markup).toContain('aria-label="Fjern UNN fra sammenligningen"');
     expect(markup).toContain('href="/hospital/UNN%20HF"');
     expect(markup).toContain('aria-label="Se detaljer for UNN"');
   });

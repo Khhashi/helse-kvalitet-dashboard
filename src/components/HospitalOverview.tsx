@@ -202,7 +202,11 @@ export function HospitalOverview({ allData, indicators, years, unitNames }: Prop
                   Nasjonalt snitt: {average === null ? "ingen tall" : formatScore(average)} · {indicator.plain_title}
                 </p>
               </div>
-              <div className="mt-3 overflow-x-auto">
+              <div
+                tabIndex={0}
+                aria-label="Sammenligning av valgte helseforetak"
+                className="mt-3 overflow-x-auto focus-visible:rounded-lg focus-visible:outline-2 focus-visible:outline-accent"
+              >
                 <table className="w-full min-w-[520px] text-left text-sm">
                   <thead className="text-muted">
                     <tr className="border-b border-line">

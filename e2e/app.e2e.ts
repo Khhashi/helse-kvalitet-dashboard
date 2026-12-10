@@ -94,7 +94,7 @@ test("sorterer på resultat, med det beste først", async ({ page }) => {
 test("sammenligner sykehus ved å trykke på kartet", async ({ page }) => {
   await page.goto("/");
   for (const name of ["Finnmark HF", "Nordland HF", "Bergen HF"]) await clickMap(page, name);
-  await expect(page.getByText("Sammenligner 3 sykehus")).toBeVisible();
+  await expect(page.getByRole("status")).toContainText("3 valgt");
   await expect(rows(page)).toHaveCount(3);
   await expectAccessible(page);
   await expectNoSidewaysScroll(page);
@@ -111,17 +111,18 @@ test("sammenligner sykehus ved å trykke på kartet", async ({ page }) => {
 test("velger helseforetak ved å trykke på navnet i tabellen", async ({ page, isMobile }) => {
   await page.goto("/");
   const comparison = page.getByRole("region", { name: "Sammenligning av valgte helseforetak" });
-  await page.getByRole("button", { name: "Legg til UNN i sammenligningen" }).click();
+  const unn = page.getByRole("button", { name: /^UNN/ });
+  await unn.click();
   await expect(comparison).toContainText("UNN");
-  await expect(page.getByRole("button", { name: "Fjern UNN fra sammenligningen" })).toHaveAttribute("aria-pressed", "true");
-  await page.getByRole("button", { name: "Legg til Bergen i sammenligningen" }).click();
+  await expect(unn).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: /^Bergen/ }).click();
   await expect(comparison).toContainText("Bergen");
   await expect(comparison.getByRole("columnheader", { name: "Resultat" })).toBeVisible();
   await expect(page).toHaveURL(/sykehus=/);
   await expectAccessible(page);
   if (isMobile) await expectNoSidewaysScroll(page);
 
-  await page.getByRole("button", { name: "Fjern UNN fra sammenligningen" }).click();
+  await unn.click();
   await expect(comparison).not.toContainText("UNN");
   await page.getByRole("button", { name: "Vis alle" }).click();
   await expect(comparison).toHaveCount(0);
@@ -129,14 +130,11 @@ test("velger helseforetak ved å trykke på navnet i tabellen", async ({ page, i
 
 test("valg av helseforetak fungerer med tastatur", async ({ page }) => {
   await page.goto("/");
-  const select = page.getByRole("button", { name: "Legg til UNN i sammenligningen" });
+  const select = page.getByRole("button", { name: /^UNN/ });
   await select.focus();
   await select.press("Enter");
-  await expect(page.getByRole("button", { name: "Fjern UNN fra sammenligningen" })).toHaveAttribute(
-    "aria-pressed",
-    "true",
-  );
-  await page.getByRole("button", { name: "Fjern UNN fra sammenligningen" }).press("Space");
+  await expect(select).toHaveAttribute("aria-pressed", "true");
+  await select.press("Space");
   await expect(page.getByRole("region", { name: "Sammenligning av valgte helseforetak" })).toHaveCount(0);
 });
 
