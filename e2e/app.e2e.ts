@@ -1,5 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import norway from "../src/data/norway.json" with { type: "json" };
+import { places } from "../src/lib/places";
 
 async function expectAccessible(page: Page) {
   const { violations } = await new AxeBuilder({ page }).analyze();
@@ -11,6 +13,16 @@ async function expectNoSidewaysScroll(page: Page) {
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
   );
   expect(overflow).toBe(0);
+}
+
+/** Trykker litt ved siden av punktet, slik en finger ofte gjør. */
+async function clickMap(page: Page, unitName: string) {
+  const map = page.getByTestId("kart");
+  const box = (await map.boundingBox())!;
+  const { x, y } = places[unitName];
+  await map.click({
+    position: { x: (x / norway.width) * box.width + 6, y: (y / norway.height) * box.height - 6 },
+  });
 }
 
 // Fanger også ressurser som Content Security Policy blokkerer.
@@ -77,6 +89,56 @@ test("sorterer på resultat, med det beste først", async ({ page }) => {
   await page.getByRole("button", { name: "Kvitt plagene" }).click();
   scores = await readScores(page);
   expect(scores).toEqual(scores.toSorted((a, b) => b - a));
+});
+
+test("sammenligner sykehus ved å trykke på kartet", async ({ page }) => {
+  await page.goto("/");
+  for (const name of ["Finnmark HF", "Nordland HF", "Bergen HF"]) await clickMap(page, name);
+  await expect(page.getByText("Sammenligner 3 sykehus")).toBeVisible();
+  await expect(rows(page)).toHaveCount(3);
+  await expectAccessible(page);
+  await expectNoSidewaysScroll(page);
+
+  // Valget ligger i lenken, så det kan deles.
+  await page.reload();
+  await expect(rows(page)).toHaveCount(3);
+  await clickMap(page, "Bergen HF");
+  await expect(rows(page)).toHaveCount(2);
+  await page.getByRole("button", { name: "Vis alle" }).click();
+  await expect(rows(page)).toHaveCount(18);
+});
+
+test("kartet og tallene står stille i bildet når man sammenligner", async ({ page, isMobile }) => {
+  test.skip(isMobile || page.viewportSize()!.width < 1000, "Tabellen står under kartet på mobil");
+  await page.goto("/");
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  const map = page.getByTestId("kart");
+  const before = (await map.boundingBox())!;
+  for (const name of ["Bergen HF", "Østfold HF"]) {
+    const { x, y } = places[name];
+    await page.mouse.click(
+      before.x + (x / norway.width) * before.width,
+      before.y + (y / norway.height) * before.height,
+    );
+  }
+  await expect(rows(page)).toHaveCount(2);
+  expect(await map.boundingBox()).toEqual(before);
+  await expect(rows(page).first()).toBeInViewport();
+});
+
+test("kartet glir til sykehuset man peker på eller søker opp", async ({ page }) => {
+  await page.goto("/");
+  const map = page.getByTestId("kart");
+  const { width } = (await map.boundingBox())!;
+  const mapWidth = async () => Math.round((10 * (await map.boundingBox())!.width) / width);
+
+  await page.getByRole("link", { name: /Bergen/ }).focus();
+  await expect.poll(mapWidth).toBe(16);
+  await expectNoSidewaysScroll(page);
+  await page.getByLabel("Søk etter sykehus eller by").focus();
+  await expect.poll(mapWidth).toBe(10);
+  await page.getByLabel("Søk etter sykehus eller by").fill("finnmark");
+  await expect.poll(mapWidth).toBe(16);
 });
 
 test("detaljsiden er tilgjengelig, også med alle tallene åpne", async ({ page }) => {
