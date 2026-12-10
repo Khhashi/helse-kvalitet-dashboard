@@ -8,6 +8,7 @@ import { NorwayMap } from "@/components/NorwayMap";
 import { answerQuestion } from "@/lib/assistant";
 import { filterByIndicator, filterByName, filterByYear, sortByScore } from "@/lib/filters";
 import { formatScore } from "@/lib/format";
+import { getShortName } from "@/lib/hospitals";
 import { compareAll, weightedAverage, type Comparison } from "@/lib/stats";
 import { useQueryString } from "@/lib/useQueryString";
 import { parseViewState, serializeViewState, type ViewState } from "@/lib/viewState";
@@ -185,6 +186,64 @@ export function HospitalOverview({ allData, indicators, years, unitNames }: Prop
               </button>
             )}
           </div>
+          {view.selected.length > 0 && (
+            <section
+              aria-label="Sammenligning av valgte helseforetak"
+              className="mx-2 mb-4 rounded-3xl bg-ground p-4 sm:mx-3 sm:p-5"
+            >
+              <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                <h2 className="font-semibold text-brand">Sammenligning i {view.year}</h2>
+                <p className="text-sm text-muted">
+                  Nasjonalt snitt: {average === null ? "ingen tall" : formatScore(average)} · {indicator.plain_title}
+                </p>
+              </div>
+              <div className="mt-3 overflow-x-auto">
+                <table className="w-full min-w-[520px] text-left text-sm">
+                  <thead className="text-muted">
+                    <tr className="border-b border-line">
+                      <th scope="col" className="py-2 pr-4 font-medium">Helseforetak</th>
+                      <th scope="col" className="py-2 pr-4 font-medium">Resultat</th>
+                      <th scope="col" className="py-2 pr-4 font-medium">Pasienter</th>
+                      <th scope="col" className="py-2 font-medium">Mot snittet</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {view.selected.map((unitName) => {
+                      const row = selectedRows.find((item) => item.unit_name === unitName);
+                      const comparison = comparisons[unitName];
+
+                      return (
+                        <tr key={unitName} className="border-b border-line last:border-0">
+                          <th scope="row" className="py-2 pr-4 font-medium text-brand">
+                            {getShortName(unitName)}
+                          </th>
+                          {!row ? (
+                            <td colSpan={3} className="py-2 text-muted">
+                              Ingen tall for {view.year}
+                            </td>
+                          ) : (
+                            <>
+                              <td className="py-2 pr-4 font-semibold">{formatScore(row.score)}</td>
+                              <td className="py-2 pr-4 text-muted">{row.patients}</td>
+                              <td className="py-2">
+                                <span className="flex items-center gap-2 whitespace-nowrap">
+                                  <ComparisonMark comparison={comparison} />
+                                  {comparisonLabels[comparison]}
+                                </span>
+                              </td>
+                            </>
+                          )}
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+              <p className="mt-3 text-xs leading-relaxed text-muted">
+                Resultatene viser forskjeller i tallene, men sier ikke alene hvilket sykehus som er best.
+              </p>
+            </section>
+          )}
           {visibleRows.length > 0 && (
             <HospitalTable
               rows={sortByScore(visibleRows, isDescending)}
