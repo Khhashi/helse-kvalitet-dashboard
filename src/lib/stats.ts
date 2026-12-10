@@ -35,12 +35,6 @@ export function compareToAverage(
   return isHigher === (direction === "higher_is_better") ? "better" : "worse";
 }
 
-/** Høyeste verdi, rundet opp til nærmeste 5 %. Skalaen starter på 0 og er lik for alle årene. */
-export function scaleMax(rows: HospitalDataPoint[]): number {
-  const highest = Math.max(0, ...rows.map((row) => row.score));
-  return Math.max(5, Math.ceil(highest * 20 - 1e-9) * 5) / 100;
-}
-
 /** Hvordan hvert helseforetak ligger mot snittet av alle radene. */
 export function compareAll(
   rows: HospitalDataPoint[],
