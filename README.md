@@ -17,16 +17,19 @@ Et dashboard for kvalitetsdata fra Tonsilleregisteret. Sammenlign helseforetak i
 
 ## Grensesnitt
 
-Illustrerte forhåndsvisninger av dashboardet slik det ser ut nå. [Åpne live-demoen](https://helse-kvalitet-dashboard.vercel.app) for å bruke den faktiske siden.
+Forhåndsvisningene viser skrivebords- og mobilvisningen. Den animerte mobilvisningen viser indikatorbytte og rulling ned til resultatene. [Åpne live-demoen](https://helse-kvalitet-dashboard.vercel.app) for å prøve dashboardet.
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/media/oversikt-desktop.svg" width="100%" alt="Illustrert desktopvisning med resultattabell og Norge-kart" /><br />Oversikt på stor skjerm</td>
-    <td width="50%"><img src="docs/media/oversikt-mobil.svg" width="100%" alt="Illustrert mobilvisning med kart, tabell og Spør KI-knapp" /><br />Oversikt på mobil</td>
+    <td width="50%"><img src="docs/media/oversikt-desktop.svg" width="100%" alt="Forhåndsvisning av dashboardet på stor skjerm med resultattabell og Norge-kart" /><br />Oversikt på stor skjerm</td>
+    <td width="50%"><img src="docs/media/detaljside-illustrasjon.svg" width="100%" alt="Forhåndsvisning av detaljsiden med årsgrafer i mørk og lys blå" /><br />Detaljer og grafer per helseforetak</td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/media/detaljside-illustrasjon.svg" width="100%" alt="Illustrert detaljside med utvikling for hvert resultatmål" /><br />Detaljer per helseforetak</td>
-    <td width="50%"><img src="docs/media/sporki.svg" width="100%" alt="Illustrert Spør KI-panel med forslag til spørsmål" /><br />Spør KI om tallene</td>
+    <td width="50%"><img src="docs/media/oversikt-mobil.svg" width="100%" alt="Forhåndsvisning av dashboardet på mobil med kart, tabell og Spør KI-knapp" /><br />Oversikt på mobil</td>
+    <td width="50%" align="center"><img src="docs/media/mobil-omvisning.gif" width="260" height="507" alt="Animert mobilvisning som viser valg av indikator og rulling gjennom resultatlista" /><br />Mobilvisning i bruk</td>
+  </tr>
+  <tr>
+    <td colspan="2"><img src="docs/media/sporki.svg" width="100%" alt="Forhåndsvisning av Spør KI-panelet med forslag til spørsmål" /><br />Spør KI om tallene</td>
   </tr>
 </table>
 
