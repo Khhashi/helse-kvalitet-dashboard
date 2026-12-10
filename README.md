@@ -21,12 +21,12 @@ Illustrerte forhåndsvisninger av dashboardet slik det ser ut nå. [Åpne live-d
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/media/oversikt-desktop.svg" alt="Illustrert desktopvisning med resultattabell og Norge-kart" /><br />Oversikt på stor skjerm</td>
-    <td width="50%"><img src="docs/media/oversikt-mobil.svg" alt="Illustrert mobilvisning med kart, tabell og Spør KI-knapp" /><br />Oversikt på mobil</td>
+    <td width="50%"><img src="docs/media/oversikt-desktop.svg" width="100%" alt="Illustrert desktopvisning med resultattabell og Norge-kart" /><br />Oversikt på stor skjerm</td>
+    <td width="50%"><img src="docs/media/oversikt-mobil.svg" width="100%" alt="Illustrert mobilvisning med kart, tabell og Spør KI-knapp" /><br />Oversikt på mobil</td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/media/detaljside-illustrasjon.svg" alt="Illustrert detaljside med utvikling for hvert resultatmål" /><br />Detaljer per helseforetak</td>
-    <td width="50%"><img src="docs/media/sporki.svg" alt="Illustrert Spør KI-panel med forslag til spørsmål" /><br />Spør KI om tallene</td>
+    <td width="50%"><img src="docs/media/detaljside-illustrasjon.svg" width="100%" alt="Illustrert detaljside med utvikling for hvert resultatmål" /><br />Detaljer per helseforetak</td>
+    <td width="50%"><img src="docs/media/sporki.svg" width="100%" alt="Illustrert Spør KI-panel med forslag til spørsmål" /><br />Spør KI om tallene</td>
   </tr>
 </table>
 
