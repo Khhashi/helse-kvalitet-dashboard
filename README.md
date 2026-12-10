@@ -32,10 +32,10 @@ Forhåndsvisningene viser oversikten, detaljsiden og KI-assistenten på stor skj
 
 ### Mobilvisning
 
-GIF-en viser mobilgrensesnittet mens siden rulles. Bruk live-demoen for å prøve sammenligning og detaljsider.
+GIF-en viser den illustrerte mobilvisningen fra toppen av siden ned til resultatlisten. Bruk live-demoen for å prøve sammenligning og detaljsider.
 
 <p align="center">
-  <img src="docs/media/mobil-omvisning.gif" width="280" alt="Animert mobilvisning med rulling gjennom dashboardet" />
+  <img src="docs/media/mobil-omvisning.gif" width="280" alt="Animert illustrasjon av mobilvisningen som ruller fra oversikten ned til resultatene" />
 </p>
 
 ## Funksjoner

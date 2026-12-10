@@ -212,7 +212,10 @@ test("svarer fra tallene når KI-en er borte", async ({ page }) => {
 
 test("detaljsiden er tilgjengelig, også med alle tallene åpne", async ({ page }) => {
   await page.goto("/hospital/UNN%20HF");
-  await page.getByText("Flere tall").first().click();
+  const disclosure = page.getByText("Se alle år og tall").first();
+  await expect(disclosure).toBeVisible();
+  await expect(page.getByText("Resultat, usikkerhet og antall pasienter").first()).toBeVisible();
+  await disclosure.click();
   await expect(page.getByRole("columnheader", { name: "Usikkerhet" }).first()).toBeVisible();
   await expectAccessible(page);
   await expectNoSidewaysScroll(page);
