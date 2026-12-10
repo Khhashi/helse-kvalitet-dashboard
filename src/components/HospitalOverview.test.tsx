@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { HospitalOverview } from "./HospitalOverview";
-import { getAllData, getIndicators } from "@/lib/data";
+import { getAllData, getAvailableYears, getIndicators } from "@/lib/data";
 
 describe("HospitalOverview empty state", () => {
   it("shows a message when no rows match", () => {
@@ -78,5 +78,33 @@ describe("HospitalOverview sorting accessibility", () => {
 
     expect(ascendingMarkup).toMatch(/<th[^>]*aria-sort="ascending"/);
     expect(descendingMarkup).toMatch(/<th[^>]*aria-sort="descending"/);
+  });
+});
+
+describe("HospitalOverview groups", () => {
+  it("groups the latest year by how each unit compares to the average", () => {
+    const data = getAllData();
+    const markup = renderToStaticMarkup(
+      <HospitalOverview allData={data} indicators={getIndicators()} years={getAvailableYears()} />,
+    );
+
+    const positions = ["Bedre enn snittet", "Ingen sikker forskjell", "Svakere enn snittet"].map(
+      (label) => markup.indexOf(label),
+    );
+    expect(positions.every((position) => position > -1)).toBe(true);
+    expect(positions).toEqual([...positions].sort((a, b) => a - b));
+    expect(markup).toContain("2 helseforetak gjør det bedre enn snittet, 5 gjør det svakere");
+  });
+
+  it("lists units without data for the selected year", () => {
+    const markup = renderToStaticMarkup(
+      <HospitalOverview
+        allData={getAllData()}
+        indicators={getIndicators()}
+        years={getAvailableYears()}
+      />,
+    );
+
+    expect(markup).toContain("Oslo universitetssykehus HF");
   });
 });

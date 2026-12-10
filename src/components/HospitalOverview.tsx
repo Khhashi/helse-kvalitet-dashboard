@@ -1,19 +1,11 @@
 "use client";
 
-import { HospitalRow } from "@/components/HospitalRow";
+import { HospitalTable } from "@/components/HospitalTable";
 import { IndicatorCards } from "@/components/IndicatorCards";
 import { PageHeader } from "@/components/PageHeader";
-import { AverageLabel } from "@/components/ResultBar";
 import { ViewControls } from "@/components/ViewControls";
-import {
-  filterByIndicator,
-  filterBySearch,
-  filterByYear,
-  getDefaultSortDescending,
-  sortByScore,
-} from "@/lib/filters";
-import { formatScore } from "@/lib/format";
-import { compareToAverage, scaleMax, weightedAverage, type Comparison } from "@/lib/stats";
+import { filterByIndicator, filterByYear } from "@/lib/filters";
+import { compareToAverage, weightedAverage, type Comparison } from "@/lib/stats";
 import { useQueryString } from "@/lib/useQueryString";
 import { parseViewState, serializeViewState, type ViewState } from "@/lib/viewState";
 import type { HospitalDataPoint, IndicatorMeta } from "@/types/hospital";
@@ -44,14 +36,10 @@ export function HospitalOverview({ allData, indicators, years }: Props) {
   const indicatorRows = filterByIndicator(allData, view.indicatorId);
   const yearRows = filterByYear(indicatorRows, String(view.year));
   const average = weightedAverage(yearRows) ?? 0;
-  // Samme skala for alle årene, så stolpene kan sammenlignes når man bytter år.
-  const max = scaleMax(indicatorRows);
   const countOf = (comparison: Comparison) =>
     yearRows.filter(
       (row) => compareToAverage(row, average, indicator.score_direction) === comparison,
     ).length;
-  const sortDescending = view.sortDescending ?? getDefaultSortDescending(indicator);
-  const rows = sortByScore(filterBySearch(yearRows, view.search), sortDescending);
 
   return (
     <>
@@ -99,78 +87,12 @@ export function HospitalOverview({ allData, indicators, years }: Props) {
           onSearchChange={(search) => update({ search })}
         />
 
-        <div className="overflow-hidden rounded-3xl bg-white">
-          <div className="p-6">
-            <p
-              className="mb-3 text-sm text-gray-600"
-              role="status"
-              aria-live="polite"
-              aria-atomic="true"
-            >
-              Viser {rows.length} treff
-            </p>
-
-            <div className="overflow-x-auto rounded-lg border border-gray-100">
-              <table className="w-full table-fixed border-collapse text-left text-sm sm:text-base">
-                <thead>
-                  <tr className="border-b border-ink text-sm">
-                    <th scope="col" className="w-26 pb-1 align-bottom font-semibold sm:w-48">
-                      Helseforetak
-                    </th>
-                    <th scope="col" className="px-1 align-bottom sm:px-5">
-                      <span className="sr-only">Sammenlignet med snittet</span>
-                      {yearRows.length > 0 && (
-                        <AverageLabel
-                          average={average}
-                          max={max}
-                          label={`Snitt ${formatScore(average)}`}
-                        />
-                      )}
-                    </th>
-                    <th
-                      scope="col"
-                      aria-sort={sortDescending ? "descending" : "ascending"}
-                      className="w-19 pb-1 text-right align-bottom font-semibold sm:w-26"
-                    >
-                      <button
-                        type="button"
-                        onClick={() => update({ sortDescending: !sortDescending })}
-                        className="cursor-pointer"
-                      >
-                        Resultat {sortDescending ? "↓" : "↑"}
-                      </button>
-                    </th>
-                    <th
-                      scope="col"
-                      className="hidden w-24 pb-1 text-right align-bottom font-semibold sm:table-cell"
-                    >
-                      Pasienter
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {rows.length === 0 ? (
-                    <tr>
-                      <td colSpan={4} className="p-6 text-center text-muted">
-                        Ingen helseforetak samsvarer med valgte søk og filtre.
-                      </td>
-                    </tr>
-                  ) : (
-                    rows.map((row) => (
-                      <HospitalRow
-                        key={row.unit_name}
-                        row={row}
-                        average={average}
-                        max={max}
-                        comparison={compareToAverage(row, average, indicator.score_direction)}
-                      />
-                    ))
-                  )}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
+        <HospitalTable
+          indicator={indicator}
+          indicatorRows={indicatorRows}
+          view={view}
+          onChange={update}
+        />
       </div>
     </>
   );
