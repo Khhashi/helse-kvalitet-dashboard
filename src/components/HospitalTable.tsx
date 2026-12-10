@@ -11,9 +11,11 @@ type Props = {
   comparisons: Record<string, Comparison>;
   isDescending: boolean;
   onSort: () => void;
+  /** Raden brukeren peker på eller har fokus i, eller null. */
+  onFocus: (unitName: string | null) => void;
 };
 
-export function HospitalTable({ rows, comparisons, isDescending, onSort }: Props) {
+export function HospitalTable({ rows, comparisons, isDescending, onSort, onFocus }: Props) {
   return (
     <table className="w-full border-separate border-spacing-0 text-right text-sm max-[22.5rem]:text-xs sm:text-base">
       <thead className="text-muted sm:text-sm">
@@ -38,9 +40,14 @@ export function HospitalTable({ rows, comparisons, isDescending, onSort }: Props
           </th>
         </tr>
       </thead>
-      <tbody>
+      <tbody onMouseLeave={() => onFocus(null)} onBlur={() => onFocus(null)}>
         {rows.map((row) => (
-          <tr key={row.id} className="group focus-within:bg-brand-soft hover:bg-brand-soft">
+          <tr
+            key={row.id}
+            onMouseEnter={() => onFocus(row.unit_name)}
+            onFocus={() => onFocus(row.unit_name)}
+            className="group focus-within:bg-brand-soft hover:bg-brand-soft"
+          >
             <th scope="row" className="rounded-l-2xl pl-1 text-left font-medium sm:pl-3">
               <Link
                 href={`/hospital/${encodeURIComponent(row.unit_name)}`}
