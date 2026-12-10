@@ -1,12 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { Geist } from "next/font/google";
 import "./globals.css";
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
 
 export const metadata: Metadata = {
   title: "Helse-kvalitet-dashboard | Tonsilleregisteret",
@@ -16,10 +10,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html
-  lang="nb"
-      className={`${geistSans.variable} h-full antialiased`}
-    >
+    <html lang="nb" className="h-full antialiased">
       <body className="min-h-full flex flex-col">{children}</body>
     </html>
   );
