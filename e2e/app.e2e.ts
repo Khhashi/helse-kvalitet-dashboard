@@ -40,7 +40,11 @@ test.afterEach(() => {
   expect(errors).toEqual([]);
 });
 
-const rows = (page: Page) => page.locator("tbody tr");
+const rows = (page: Page) =>
+  page.getByRole("table", { name: "Resultater for helseforetak" }).locator("tbody tr");
+
+const comparisonRows = (page: Page) =>
+  page.getByRole("region", { name: "Sammenligning av valgte helseforetak" }).locator("tbody tr");
 
 async function readScores(page: Page) {
   const texts = await rows(page).locator("td:nth-child(2)").allTextContents();
@@ -53,14 +57,14 @@ test("viser alle sykehus, også på den smaleste mobilen", async ({ page }) => {
   await expectAccessible(page);
   await page.setViewportSize({ width: 320, height: 700 });
   // Det lengste navnet har bare tall til og med 2023.
-  await page.getByLabel("År").selectOption("2023");
+  await page.getByRole("combobox", { name: "År" }).selectOption("2023");
   await expect(rows(page)).toHaveCount(19);
   await expectNoSidewaysScroll(page);
 });
 
 test("søker på navn, filtrerer på år og åpner et sykehus", async ({ page }) => {
   await page.goto("/");
-  await page.getByLabel("År").selectOption("2023");
+  await page.getByRole("combobox", { name: "År" }).selectOption("2023");
   await page.getByLabel("Søk etter sykehus eller by").fill("oslo");
   await expect(rows(page)).toHaveCount(1);
   await expect(rows(page).locator("td:last-child")).toHaveText("2023");
@@ -73,7 +77,7 @@ test("søker på navn, filtrerer på år og åpner et sykehus", async ({ page })
   await rows(page).getByRole("link", { name: "Se detaljer for UNN" }).click();
   await expect(page).toHaveURL(/\/hospital\/UNN/);
   await page.goBack();
-  await expect(page.getByLabel("År")).toHaveValue("2023");
+  await expect(page.getByRole("combobox", { name: "År" })).toHaveValue("2023");
 });
 
 test("sorterer på resultat, med det beste først", async ({ page }) => {
@@ -95,15 +99,15 @@ test("sammenligner sykehus ved å trykke på kartet", async ({ page }) => {
   await page.goto("/");
   for (const name of ["Finnmark HF", "Nordland HF", "Bergen HF"]) await clickMap(page, name);
   await expect(page.getByRole("status")).toContainText("3 valgt");
-  await expect(rows(page)).toHaveCount(3);
+  await expect(comparisonRows(page)).toHaveCount(3);
   await expectAccessible(page);
   await expectNoSidewaysScroll(page);
 
   // Valget ligger i lenken, så det kan deles.
   await page.reload();
-  await expect(rows(page)).toHaveCount(3);
+  await expect(comparisonRows(page)).toHaveCount(3);
   await clickMap(page, "Bergen HF");
-  await expect(rows(page)).toHaveCount(2);
+  await expect(comparisonRows(page)).toHaveCount(2);
   await page.getByRole("button", { name: "Vis alle" }).click();
   await expect(rows(page)).toHaveCount(18);
 });
@@ -151,7 +155,7 @@ test("kartet og tallene står stille i bildet når man sammenligner", async ({ p
       before.y + (y / norway.height) * before.height,
     );
   }
-  await expect(rows(page)).toHaveCount(2);
+  await expect(comparisonRows(page)).toHaveCount(2);
   expect(await map.boundingBox()).toEqual(before);
   await expect(rows(page).first()).toBeInViewport();
 });
@@ -183,7 +187,7 @@ test("svarer på spørsmål og viser sykehusene i tabellen", async ({ page }) =>
 
   await page.getByRole("button", { name: "Sammenlign UNN og Bergen" }).click();
   await expect(page.getByRole("log")).toContainText("Svar på: Sammenlign UNN og Bergen <b>");
-  await expect(rows(page)).toHaveCount(2);
+  await expect(comparisonRows(page)).toHaveCount(2);
 
   await page.getByLabel("Skriv et spørsmål").fill("Jeg blør, hva gjør jeg?");
   await page.keyboard.press("Enter");
@@ -202,7 +206,7 @@ test("svarer fra tallene når KI-en er borte", async ({ page }) => {
   await page.getByLabel("Skriv et spørsmål").fill("Smerter i Tromsø i 2024");
   await page.keyboard.press("Enter");
   await expect(page.getByRole("log")).toContainText("UNN: 23,7");
-  await expect(page.getByLabel("År")).toHaveValue("2024");
+  await expect(page.getByRole("combobox", { name: "År" })).toHaveValue("2024");
 });
 
 test("detaljsiden er tilgjengelig, også med alle tallene åpne", async ({ page }) => {

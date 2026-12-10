@@ -19,13 +19,16 @@ type Props = {
 
 export function HospitalTable({ rows, comparisons, selected, isDescending, onSort, onFocus, onToggle }: Props) {
   return (
-    <table className="w-full border-separate border-spacing-0 text-right text-sm max-[22.5rem]:text-xs sm:text-base">
+    <table
+      aria-label="Resultater for helseforetak"
+      className="w-full table-fixed border-separate border-spacing-0 text-right text-sm max-[22.5rem]:text-xs sm:text-base"
+    >
       <thead className="text-muted sm:text-sm">
         <tr>
-          <th scope="col" className="pl-1 text-left font-medium sm:pl-3">
+          <th scope="col" className="w-[44%] pl-1 text-left font-medium sm:pl-3">
             Sykehus
           </th>
-          <th scope="col" aria-sort={isDescending ? "descending" : "ascending"}>
+          <th scope="col" aria-sort={isDescending ? "descending" : "ascending"} className="w-[22%]">
             <button
               type="button"
               onClick={onSort}
@@ -34,10 +37,10 @@ export function HospitalTable({ rows, comparisons, selected, isDescending, onSor
               Resultat <span aria-hidden="true">{isDescending ? "↓" : "↑"}</span>
             </button>
           </th>
-          <th scope="col" className="pl-1 font-medium sm:pl-2">
+          <th scope="col" className="w-[20%] pl-1 font-medium sm:pl-2">
             Pasienter
           </th>
-          <th scope="col" className="pr-1 pl-2 font-medium sm:pr-3">
+          <th scope="col" className="w-[14%] pr-1 pl-2 font-medium sm:pr-3">
             År
           </th>
         </tr>
