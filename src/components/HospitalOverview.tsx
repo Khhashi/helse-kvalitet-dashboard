@@ -1,8 +1,9 @@
 "use client";
 
-import Link from "next/link";
+import { HospitalRow } from "@/components/HospitalRow";
 import { IndicatorCards } from "@/components/IndicatorCards";
 import { PageHeader } from "@/components/PageHeader";
+import { AverageLabel } from "@/components/ResultBar";
 import { ViewControls } from "@/components/ViewControls";
 import {
   filterByIndicator,
@@ -12,7 +13,7 @@ import {
   sortByScore,
 } from "@/lib/filters";
 import { formatScore } from "@/lib/format";
-import { compareToAverage, weightedAverage, type Comparison } from "@/lib/stats";
+import { compareToAverage, scaleMax, weightedAverage, type Comparison } from "@/lib/stats";
 import { useQueryString } from "@/lib/useQueryString";
 import { parseViewState, serializeViewState, type ViewState } from "@/lib/viewState";
 import type { HospitalDataPoint, IndicatorMeta } from "@/types/hospital";
@@ -43,6 +44,8 @@ export function HospitalOverview({ allData, indicators, years }: Props) {
   const indicatorRows = filterByIndicator(allData, view.indicatorId);
   const yearRows = filterByYear(indicatorRows, String(view.year));
   const average = weightedAverage(yearRows) ?? 0;
+  // Samme skala for alle årene, så stolpene kan sammenlignes når man bytter år.
+  const max = scaleMax(indicatorRows);
   const countOf = (comparison: Comparison) =>
     yearRows.filter(
       (row) => compareToAverage(row, average, indicator.score_direction) === comparison,
@@ -108,52 +111,59 @@ export function HospitalOverview({ allData, indicators, years }: Props) {
             </p>
 
             <div className="overflow-x-auto rounded-lg border border-gray-100">
-              <table className="w-full border-collapse text-sm">
+              <table className="w-full table-fixed border-collapse text-left text-sm sm:text-base">
                 <thead>
-                  <tr className="border-b-2 border-[#81A9E1] bg-[#F7F9FD] text-left">
-                    <th className="p-3 font-semibold text-[#003283]">Helseforetak</th>
+                  <tr className="border-b border-ink text-sm">
+                    <th scope="col" className="w-26 pb-1 align-bottom font-semibold sm:w-48">
+                      Helseforetak
+                    </th>
+                    <th scope="col" className="px-1 align-bottom sm:px-5">
+                      <span className="sr-only">Sammenlignet med snittet</span>
+                      {yearRows.length > 0 && (
+                        <AverageLabel
+                          average={average}
+                          max={max}
+                          label={`Snitt ${formatScore(average)}`}
+                        />
+                      )}
+                    </th>
                     <th
+                      scope="col"
                       aria-sort={sortDescending ? "descending" : "ascending"}
-                      className="p-3 font-semibold text-[#003283]"
+                      className="w-19 pb-1 text-right align-bottom font-semibold sm:w-26"
                     >
                       <button
+                        type="button"
                         onClick={() => update({ sortDescending: !sortDescending })}
-                        className="flex items-center gap-1"
+                        className="cursor-pointer"
                       >
-                        Kvalitetsscore {sortDescending ? "↓" : "↑"}
+                        Resultat {sortDescending ? "↓" : "↑"}
                       </button>
                     </th>
-                    <th className="p-3 font-semibold text-[#003283]">Pasienter</th>
-                    <th className="p-3 font-semibold text-[#003283]">År</th>
+                    <th
+                      scope="col"
+                      className="hidden w-24 pb-1 text-right align-bottom font-semibold sm:table-cell"
+                    >
+                      Pasienter
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
                   {rows.length === 0 ? (
                     <tr>
-                      <td colSpan={4} className="p-6 text-center text-gray-600">
+                      <td colSpan={4} className="p-6 text-center text-muted">
                         Ingen helseforetak samsvarer med valgte søk og filtre.
                       </td>
                     </tr>
                   ) : (
                     rows.map((row) => (
-                      <tr
-                        key={row.id}
-                        className="border-b border-gray-100 last:border-0 hover:bg-[#F0F3FA]"
-                      >
-                        <td className="p-3">
-                          <Link
-                            href={`/hospital/${encodeURIComponent(row.unit_name)}`}
-                            className="font-medium text-[#003283] hover:underline"
-                          >
-                            {row.unit_name}
-                          </Link>
-                        </td>
-                        <td className="p-3 font-semibold text-[#003283]">
-                          {formatScore(row.score)}
-                        </td>
-                        <td className="p-3 text-gray-700">{row.patients}</td>
-                        <td className="p-3 text-gray-700">{row.year}</td>
-                      </tr>
+                      <HospitalRow
+                        key={row.unit_name}
+                        row={row}
+                        average={average}
+                        max={max}
+                        comparison={compareToAverage(row, average, indicator.score_direction)}
+                      />
                     ))
                   )}
                 </tbody>
