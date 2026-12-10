@@ -14,6 +14,11 @@ updates:
       # Skal følge Node-versjonen i CI (22).
       - dependency-name: "@types/node"
         update-types: ["version-update:semver-major"]
+      # eslint-config-next og tilleggene dens støtter ikke TypeScript 7 og ESLint 10 ennå.
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
+      - dependency-name: eslint
+        update-types: ["version-update:semver-major"]
     groups:
       # Små oppdateringer samles i én pull request.
       minor-and-patch:
