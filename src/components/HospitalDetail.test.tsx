@@ -29,6 +29,13 @@ describe("HospitalDetail", () => {
     expect(markup).toContain("Skjul år og tall");
   });
 
+  it("viser verktøytips med sykehusets tall og landssnittet", () => {
+    const markup = render("Helgeland HF");
+    expect(markup).toContain('role="tooltip"');
+    expect(markup).toContain("2025 · Blødning");
+    expect(markup).toContain("Landssnitt");
+  });
+
   it("bruker siste år med tall og forklarer årene som mangler", () => {
     const markup = render("OUS HF");
     expect(markup).toContain("Oslo universitetssykehus</h1>");
