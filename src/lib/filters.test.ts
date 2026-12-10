@@ -2,7 +2,6 @@ import { describe, it, expect } from "vitest";
 import {
   getDefaultSortDescending,
   filterByIndicator,
-  filterBySearch,
   filterByYear,
   getUniqueHospitalNames,
   sortByScore,
@@ -25,29 +24,11 @@ describe("filterByIndicator", () => {
   });
 });
 
-describe("filterBySearch", () => {
-  it("filtrerer på delvis, case-insensitive treff i navnet", () => {
-    const result = filterBySearch(testData, "berg");
-    expect(result).toHaveLength(2);
-    expect(result.every((r) => r.unit_name === "Bergen HF")).toBe(true);
-  });
-
-  it("returnerer alt uendret ved tomt søk", () => {
-    const result = filterBySearch(testData, "");
-    expect(result).toHaveLength(testData.length);
-  });
-});
-
 describe("filterByYear", () => {
   it("filtrerer på gitt år", () => {
-    const result = filterByYear(testData, "2023");
+    const result = filterByYear(testData, 2023);
     expect(result).toHaveLength(1);
     expect(result[0].unit_name).toBe("Oslo HF");
-  });
-
-  it("returnerer alt uendret når year er 'all'", () => {
-    const result = filterByYear(testData, "all");
-    expect(result).toHaveLength(testData.length);
   });
 });
 
