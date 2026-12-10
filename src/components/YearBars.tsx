@@ -33,11 +33,11 @@ export function YearBars({
     <figure>
       <figcaption className="mb-4 flex flex-wrap gap-x-5 gap-y-1 text-sm font-medium">
         <span className="flex items-center gap-2">
-          <span aria-hidden="true" className="size-3.5 rounded-sm bg-brand" />
+          <span aria-hidden="true" className="size-3.5 rounded-sm bg-chart-hospital" />
           {hospitalName}
         </span>
         <span className="flex items-center gap-2">
-          <span aria-hidden="true" className="size-3.5 rounded-sm bg-average" />
+          <span aria-hidden="true" className="size-3.5 rounded-sm bg-chart-average" />
           Snitt
         </span>
         <span className="text-muted">
@@ -48,8 +48,8 @@ export function YearBars({
         {results.map(({ year, score, average }) => (
           <div key={year} className="min-w-0">
             <div className="flex h-52 items-end gap-1">
-              <Column value={score} max={max} color="bg-brand" />
-              <Column value={average} max={max} color="bg-average" />
+              <Column value={score} max={max} color="bg-chart-hospital" />
+              <Column value={average} max={max} color="bg-chart-average" />
             </div>
             <p className="mt-2 text-center text-sm font-medium">{year}</p>
           </div>
