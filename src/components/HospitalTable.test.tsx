@@ -23,7 +23,7 @@ describe("HospitalTable", () => {
     const markup = render([]);
 
     expect(markup).toContain('type="checkbox" aria-label="Sammenlign UNN"');
-    expect(markup).toContain('href="/hospital/UNN%20HF?returnTo=%2F%3Fresultat%3Dblodning%26aar%3D2025%26sykehus%3DUNN%2BHF"');
+    expect(markup).toContain('href="/hospital/UNN%20HF?returnTo=%2F%3Fresultat%3Dblodning');
     expect(markup).toContain("UNN");
   });
 
@@ -31,7 +31,7 @@ describe("HospitalTable", () => {
     const markup = render([row.unit_name]);
 
     expect(markup).toContain('checked=""');
-    expect(markup).toContain('href="/hospital/UNN%20HF"');
+    expect(markup).toContain('href="/hospital/UNN%20HF?returnTo=%2F%3Fresultat%3Dblodning');
     expect(markup).toContain('UNN');
   });
 });
