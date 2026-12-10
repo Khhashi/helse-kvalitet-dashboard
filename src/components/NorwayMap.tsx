@@ -118,7 +118,7 @@ export function NorwayMap({ comparisons, selected, focused, onSelect }: Props) {
                     side === "left" ? "origin-right -translate-x-full pr-4" : "origin-left pl-4"
                   } ${isSelected ? "z-20 text-white" : "z-10 text-brand"} ${isCrowded ? "hidden sm:block" : ""}`}
                 >
-                  <span className={isSelected ? "block rounded-full bg-brand px-2 py-0.5" : ""}>
+                  <span className={isSelected ? "block rounded-full bg-brand px-2 py-0.5 text-white" : ""}>
                     {town}
                   </span>
                 </span>
