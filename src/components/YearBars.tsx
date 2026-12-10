@@ -10,7 +10,7 @@ function Column({ value, max, color }: { value: number | null; max: number; colo
       </span>
       {/* 24 px er satt av til tallet over den høyeste stolpen. */}
       <span
-        className={`block rounded-t-lg ${color}`}
+        className={`block rounded-lg ${color}`}
         style={{ height: `calc((100% - 24px) * ${(value ?? 0) / max})` }}
       />
     </div>
@@ -44,10 +44,10 @@ export function YearBars({
           Prosent{results.some(({ score }) => score === null) && ". – betyr ingen tall"}
         </span>
       </figcaption>
-      <div aria-hidden="true" className="grid auto-cols-fr grid-flow-col gap-3 sm:gap-6">
+      <div aria-hidden="true" className="grid auto-cols-fr grid-flow-col gap-3">
         {results.map(({ year, score, average }) => (
           <div key={year} className="min-w-0">
-            <div className="flex h-52 items-end gap-1 border-b border-line">
+            <div className="flex h-52 items-end gap-1">
               <Column value={score} max={max} color="bg-brand" />
               <Column value={average} max={max} color="bg-average" />
             </div>

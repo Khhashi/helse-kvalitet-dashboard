@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { PageHeader } from "@/components/PageHeader";
 import { YearBars } from "@/components/YearBars";
 import { ComparisonMark, comparisonLabels } from "@/components/ComparisonMark";
 import { filterByIndicator, filterByYear } from "@/lib/filters";
@@ -17,20 +16,18 @@ type Props = {
 
 export function HospitalDetail({ hospitalName, allData, indicators, years }: Props) {
   return (
-    <main>
-      <PageHeader>
-        <Link
-          href="/"
-          className="mt-4 inline-flex min-h-11 items-center underline underline-offset-4 hover:no-underline"
-        >
-          Til oversikten
-        </Link>
-        <h1 className="mt-2 max-w-3xl text-[8vw] leading-[1.05] font-semibold tracking-tight sm:text-5xl">
-          {getFullName(hospitalName)}
-        </h1>
-      </PageHeader>
+    <main className="mx-auto w-full max-w-7xl px-4 py-4 sm:px-6 sm:py-6">
+      <Link
+        href="/"
+        className="inline-flex min-h-12 items-center rounded-full bg-white px-6 font-medium text-brand hover:bg-brand hover:text-white"
+      >
+        Til oversikten
+      </Link>
+      <h1 className="mt-8 mb-10 text-[min(2.6rem,9vw)] leading-none font-semibold tracking-tighter text-brand sm:text-6xl">
+        {getFullName(hospitalName)}
+      </h1>
 
-      <div className="mx-auto grid max-w-3xl gap-14 px-4 py-10 sm:px-8 sm:py-14">
+      <div className="grid items-start gap-4 lg:grid-cols-3">
         {indicators.map((indicator) => {
           const indicatorRows = filterByIndicator(allData, indicator.indicator_id);
           const rows = indicatorRows
@@ -46,15 +43,20 @@ export function HospitalDetail({ hospitalName, allData, indicators, years }: Pro
             latest && compareToAverage(latest, latestAverage, indicator.score_direction);
 
           return (
-            <section key={indicator.indicator_id} className="min-w-0">
+            <section
+              key={indicator.indicator_id}
+              className="min-w-0 rounded-4xl bg-white p-5 sm:p-7"
+            >
               {!latest || !comparison ? (
                 <h2 className="text-xl font-semibold">Ingen tall: {indicator.plain_title}</h2>
               ) : (
                 <>
-                  <h2 className="text-3xl font-semibold tracking-tight">{indicator.plain_title}</h2>
-                  <p className="mt-2 mb-6 text-lg">
-                    <strong className="font-semibold">{formatScore(latest.score)}</strong> av
-                    pasientene {indicator.plain_result} ({latest.year}).
+                  <h2 className="text-xl font-semibold text-brand">{indicator.plain_title}</h2>
+                  <p className="mt-4 mb-8 leading-snug lg:min-h-20">
+                    <strong className="mb-1 block text-5xl font-semibold tracking-tighter text-accent">
+                      {formatScore(latest.score)}
+                    </strong>
+                    {indicator.plain_result} i {latest.year}
                   </p>
                   <YearBars
                     title={indicator.plain_title}
