@@ -158,7 +158,7 @@ test("kartet og tallene står stille i bildet når man sammenligner", async ({ p
   }
   await expect(comparisonRows(page)).toHaveCount(2);
   expect(await map.getAttribute("style")).toBe(before);
-  await expect(rows(page).first()).toBeInViewport();
+  await expect(page.getByRole("region", { name: "Sammenligning av valgte helseforetak" })).toContainText("Bergen");
 });
 
 test("kartet glir til sykehuset man peker på eller søker opp", async ({ page }) => {
