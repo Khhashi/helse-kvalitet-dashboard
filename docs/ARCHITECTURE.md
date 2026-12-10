@@ -4,7 +4,7 @@ Dette dokumentet beskriver hvordan dashboardet er bygget, og hvorfor. Det er men
 
 ## 1. Kontekst og mål
 
-Dashboardet viser kvalitetsdata fra Tonsilleregisteret. Brukeren kan sammenligne helseforetak og se utviklingen over flere år.
+Dashboardet viser kvalitetsdata fra Tonsilleregisteret. Siden starter med Helse Nord, kan utvides til hele landet og viser utviklingen over flere år.
 
 **Mål**
 - Gjøre tallene lette å sammenligne og tolke riktig, blant annet ved å vise antall pasienter.
@@ -20,16 +20,18 @@ Dashboardet viser kvalitetsdata fra Tonsilleregisteret. Brukeren kan sammenligne
 
 | Type | Krav |
 |---|---|
-| Funksjonelt | Søk etter helseforetak |
-| Funksjonelt | Filtrer på år og kvalitetsindikator |
-| Funksjonelt | Sorter etter resultat, høyest eller lavest først |
-| Funksjonelt | Vis antall treff etter søk og filtrering |
-| Funksjonelt | Vis en tomtilstand når ingen helseforetak samsvarer med søk og filtre |
-| Funksjonelt | Detaljside per helseforetak med utvikling over tid |
-| Funksjonelt | Antall pasienter vises sammen med resultatet |
+| Funksjonelt | Velg ett tema og ett år, med siste år som standard |
+| Funksjonelt | Vis samlet resultat for Helse Nord og snittet for alle helseforetak |
+| Funksjonelt | Vis sykehusforetakene i Helse Nord, og hele landet ved behov |
+| Funksjonelt | Merk bare forskjeller som trolig ikke er tilfeldige |
+| Funksjonelt | Del en visning med en lenke |
+| Funksjonelt | Vis en melding når valget ikke har tall |
+| Funksjonelt | Detaljside per helseforetak med utvikling, usikkerhet og antall pasienter |
 | Ikke-funksjonelt | Alle sider bygges på forhånd (statisk) |
 | Ikke-funksjonelt | Typesikre data med TypeScript |
-| Ikke-funksjonelt | CI kjører lint, typesjekk, tester og bygg på hver push |
+| Ikke-funksjonelt | Forståelig uten kunnskap om statistikk |
+| Ikke-funksjonelt | CI kjører lint, typesjekk, tester, bygg og sårbarhetssjekk på hver pull request |
+| Ikke-funksjonelt | Ingen ressurser fra andre domener |
 
 ## 3. Systemkontekst
 
@@ -37,7 +39,7 @@ Dashboardet viser kvalitetsdata fra Tonsilleregisteret. Brukeren kan sammenligne
 flowchart LR
     Bruker([Bruker]) -->|nettleser| Vercel[Vercel CDN<br/>statiske sider]
     GitHub[GitHub] -->|push til main| Vercel
-    GitHub -->|push og PR| CI[GitHub Actions<br/>lint, tsc, test, build]
+    GitHub -->|PR og main| CI[GitHub Actions<br/>lint, tsc, test, build,<br/>Playwright, npm audit, CodeQL]
 ```
 
 Det finnes ingen server som kjører ved hver forespørsel. Vercel bygger appen når `main` endres og leverer ferdige HTML-sider fra CDN.
@@ -51,36 +53,48 @@ flowchart TB
     end
     subgraph Lib[src/lib]
         DataTs[data.ts<br/>tilgang til data]
-        Filters[filters.ts<br/>rene funksjoner]
+        Filters[filters.ts<br/>filter og sortering]
+        Stats[stats.ts<br/>snitt og usikkerhet]
+        View[viewState.ts<br/>visning til og fra URL]
+        Format[format.ts<br/>norsk tallformat]
     end
     subgraph App[src/app – Server Components]
         Home[page.tsx<br/>forside]
-        Detail[hospital/id/page.tsx<br/>detaljside]
+        Page[hospital/id/page.tsx<br/>detaljside]
     end
-    subgraph Client[src/components – Client Components]
-        Overview[HospitalOverview<br/>søk, filter, sortering]
-        Chart[IndicatorTrendChart<br/>graf med Recharts]
+    subgraph Components[src/components]
+        Overview[HospitalOverview<br/>klient]
+        List[ResultList<br/>navn, tall og stolpe]
+        Detail[HospitalDetail<br/>server]
+        Bars[YearBars<br/>stolper per år]
     end
-    Types[src/types/hospital.ts]
 
     JSON --> DataTs
     DataTs --> Home
-    DataTs --> Detail
+    DataTs --> Page
     Home --> Overview
-    Detail --> Chart
+    Page --> Detail
+    Overview --> List
+    Detail --> Bars
     Overview --> Filters
-    DataTs --> Filters
-    Types -.brukes av.-> DataTs
-    Types -.brukes av.-> Filters
+    Overview --> View
+    List --> Stats
+    Detail --> Stats
+    List --> Format
+    Bars --> Format
 ```
 
 | Del | Ansvar |
 |---|---|
 | **data/** | Rådata som JSON: datapunkter og beskrivelse av indikatorene |
 | **lib/data.ts** | Eneste sted som leser JSON-filene. Gir typede funksjoner som `getAllData`, `getIndicators`, `getAvailableYears` og `getHospitalNames` |
-| **lib/filters.ts** | Rene funksjoner for søk, filtrering og sortering. Ingen React, så de er enkle å teste |
+| **lib/filters.ts** | Rene funksjoner for filtrering og sortering. Ingen React, så de er enkle å teste |
+| **lib/stats.ts** | Vektet snitt, 95 %-intervall og sammenligning med snittet |
+| **lib/viewState.ts** | Oversetter mellom visningen og URL-en, og avviser ukjente verdier |
+| **lib/format.ts** | Norsk tallformat |
+| **lib/hospitals.ts** | Sykehusenes navn og hvilke som hører til Helse Nord |
 | **app/** | Sider og ruter. Kjører ved bygging og lager ferdig HTML |
-| **components/** | Interaktive deler som kjører i nettleseren |
+| **components/** | Forsiden er interaktiv og kjører i nettleseren. Detaljsiden er ren HTML uten egen JavaScript |
 | **types/** | Felles datatyper |
 
 ## 5. Dataflyt
@@ -91,9 +105,10 @@ flowchart TB
 3. Next.js skriver ut ferdig HTML for forsiden og alle detaljsidene.
 
 **I nettleseren**
-1. Brukeren søker, filtrerer eller sorterer.
-2. `HospitalOverview` kaller funksjonene i `lib/filters.ts`.
-3. Listen oppdateres umiddelbart uten nye kall til en server.
+1. Brukeren velger tema, år eller hele landet.
+2. Valget skrives til URL-en, og `HospitalOverview` leser visningen derfra.
+3. Funksjonene i `lib/filters.ts` og `lib/stats.ts` filtrerer, sorterer og regner ut snitt.
+4. Listen oppdateres umiddelbart uten nye kall til en server.
 
 `dynamicParams = false` gjør at ukjente helseforetak i URL-en gir 404 i stedet for en tom side.
 
@@ -107,6 +122,9 @@ erDiagram
         string score_direction
         string title
         string description
+        string plain_title
+        string plain_result
+        string plain_description
     }
     HOSPITAL_DATA_POINT {
         number id
@@ -118,9 +136,9 @@ erDiagram
     }
 ```
 
-Hvert datapunkt er ett resultat for ett helseforetak, én indikator og ett år. `indicator_name` peker på `indicator_id` i metadataene. `patients` vises alltid sammen med `score`, fordi et resultat basert på få pasienter er mindre sikkert.
+Hvert datapunkt er ett resultat for ett helseforetak, én indikator og ett år. `indicator_name` peker på `indicator_id` i metadataene. `patients` brukes til å regne ut usikkerheten, fordi et resultat basert på få pasienter er mindre sikkert. `title` og `description` er registerets egne tekster, mens `plain_title`, `plain_result` og `plain_description` er klarspråk skrevet for dashboardet.
 
-Metadataene angir også `score_direction`: lavere score er ønskelig for reinnleggelse og kontakt på grunn av smerter, mens høyere score er ønskelig for symptomfrihet. Oversikten bruker denne retningen som standardsortering når indikatoren endres.
+Metadataene angir også `score_direction`: lavere score er ønskelig for reinnleggelse og kontakt på grunn av smerter, mens høyere score er ønskelig for symptomfrihet. Listen viser alltid det beste resultatet øverst.
 
 ## 7. Designbeslutninger
 
@@ -149,11 +167,34 @@ Metadataene angir også `score_direction`: lavere score er ønskelig for reinnle
 - *Alternativ:* Egen server eller annen plattform.
 - *Hvorfor:* Laget for Next.js, gratis for slike prosjekter, og uten kaldstart for statiske sider.
 
-## 8. Testing og CI
+**ADR-6: Usikkerhet avgjør merkingen**
+- *Valg:* «Bedre» og «svakere» brukes bare når hele Wilson-intervallet (95 %) ligger på én side av snittet.
+- *Alternativ:* Ren rangering etter resultat.
+- *Hvorfor:* En rangering får små helseforetak til å havne øverst eller nederst ved tilfeldigheter. Det er ikke korrigert for at mange sammenlignes samtidig, så enkelte kan fortsatt skille seg ut tilfeldig. Siden sier fra om dette.
 
-- **Enhetstester:** Vitest tester funksjonene i `lib/filters.ts`, blant annet søk, filtrering, sortering og at sorteringen ikke endrer originaldataene. Datavalideringen tester også at `score_direction` i metadataene er gyldig.
-- **Komponenttester:** Vitest tester oversikten, inkludert treffantall, tomtilstand og at `aria-sort` på scorekolonnen samsvarer med sorteringsretningen.
-- **CI:** GitHub Actions kjører lint, `tsc --noEmit`, tester og produksjonsbygg på hver push og pull request.
+**ADR-7: Visningen ligger i URL-en**
+- *Valg:* `useSyncExternalStore` leser `location.search`, med tom verdi på serveren.
+- *Alternativ:* `useState`, eller `useSearchParams` fra Next.js.
+- *Hvorfor:* Lenker kan deles, og forsiden kan fortsatt bygges som ferdig HTML.
+
+**ADR-8: Stolper som starter på 0**
+- *Valg:* Enkle stolper i HTML og CSS, uten grafbibliotek.
+- *Alternativ:* Linjegraf eller punkter med usikkerhetsintervall.
+- *Hvorfor:* Stolper er lettere å lese for folk flest. Når de starter på 0, ser ikke små forskjeller store ut. Siden sender også mindre JavaScript.
+
+**ADR-9: Content Security Policy uten nonce**
+- *Valg:* Bare eget domene er tillatt, men med `'unsafe-inline'` for skript og stil.
+- *Alternativ:* Nonce per forespørsel.
+- *Hvorfor:* Nonce krever at sidene lages på serveren ved hvert besøk. Siden har ingen innlogging eller brukerdata, så statiske sider er viktigere.
+
+## 8. Testing, CI og sikkerhet
+
+- **Enhetstester:** Vitest tester filtrering, sortering, datavalidering, snitt, usikkerhet, tallformat og visningen i URL-en.
+- **Komponenttester:** Vitest tester rekkefølgen, merkingen, tomtilstand og detaljsider der noen år mangler tall.
+- **Nettlesertester:** Playwright tester produksjonsbygget på mobil og stor skjerm, med tilgjengelighet (axe), lenker, 404 og sikkerhetsheadere.
+- **CI:** GitHub Actions kjører `npm audit` for produksjonspakker, lint, `tsc --noEmit`, tester, produksjonsbygg og nettlesertester på hver pull request og på `main`.
+- **CD:** Vercel lager en forhåndsvisning av hver pull request og publiserer `main` automatisk.
+- **Sikkerhet:** CodeQL skanner TypeScript og workflows. Dependabot oppdaterer npm-pakker og Actions ukentlig. Actions er låst til eksakte commits, så en flyttet tagg ikke kan endre det som kjører. Workflowene har bare lesetilgang, bortsett fra at CodeQL kan laste opp funn.
 
 ## 9. Begrensninger og videre arbeid
 
