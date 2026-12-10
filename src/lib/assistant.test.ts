@@ -16,6 +16,13 @@ describe("answerQuestion", () => {
     }
   });
 
+  it("finner bare hele navn", () => {
+    expect(ask("Hvordan går det på St. Olavs?").view?.selected).toEqual(["St. Olavs HF"]);
+    expect(ask("Bergens tall").view?.selected).toEqual(["Bergen HF"]);
+    expect(ask("Nord-Trøndelag").view?.selected).toEqual(["Nord-Trøndelag HF"]);
+    expect(ask("bergenser").view).toBeUndefined();
+  });
+
   it("sammenligner flere sykehus for valgt år og resultat", () => {
     const { text, view: shown } = ask("Sammenlign smerter i Bergen og Ahus i 2024");
     expect(text).toMatch(/^Smerter i 2024: /);
