@@ -1,7 +1,12 @@
 @import "tailwindcss";
+@import "@fontsource-variable/schibsted-grotesk";
+
+@theme {
+  --font-sans: "Schibsted Grotesk Variable", system-ui, sans-serif;
+}
 
 body {
   background: #ffffff;
   color: #171717;
-  font-family: var(--font-geist-sans), sans-serif;
+  font-family: var(--font-sans);
 }
