@@ -75,7 +75,7 @@ export function HospitalDetail({ hospitalName, allData, indicators, years }: Pro
                       <span>
                         <span className="block font-semibold group-open:hidden">Se alle år og tall</span>
                         <span className="hidden font-semibold group-open:block">Skjul år og tall</span>
-                        <span className="mt-0.5 block text-xs leading-relaxed text-muted">
+                        <span className="mt-0.5 block text-xs leading-relaxed text-ink">
                           Resultat, usikkerhet og antall pasienter
                         </span>
                       </span>
