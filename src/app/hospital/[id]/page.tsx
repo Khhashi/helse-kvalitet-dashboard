@@ -6,7 +6,7 @@ import { getFullName } from "@/lib/hospitals";
 
 type Props = {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ returnTo?: string | string[] }>;
+  searchParams: Promise<{ returnTo?: string | string[]; compare?: string | string[] }>;
 };
 
 export const dynamicParams = false;
@@ -26,7 +26,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function HospitalDetailPage({ params, searchParams }: Props) {
   const [{ id }, search] = await Promise.all([params, searchParams]);
   const hospitalName = decodeURIComponent(id);
-  if (!getHospitalNames().includes(hospitalName)) notFound();
+  const hospitalNames = getHospitalNames();
+  if (!hospitalNames.includes(hospitalName)) notFound();
 
   // Only accept a same-site overview URL; normalize unsupported query values.
   const requestedReturnTo = search.returnTo;
@@ -34,10 +35,19 @@ export default async function HospitalDetailPage({ params, searchParams }: Props
     typeof requestedReturnTo === "string" && requestedReturnTo.startsWith("/?")
       ? requestedReturnTo
       : "/";
+  const requestedComparison = search.compare;
+  const comparisonName =
+    typeof requestedComparison === "string" &&
+    requestedComparison !== hospitalName &&
+    hospitalNames.includes(requestedComparison)
+      ? requestedComparison
+      : null;
 
   return (
     <HospitalDetail
       hospitalName={hospitalName}
+      hospitalNames={hospitalNames}
+      initialComparisonName={comparisonName}
       allData={getAllData()}
       indicators={getIndicators()}
       years={getAvailableYears()}
