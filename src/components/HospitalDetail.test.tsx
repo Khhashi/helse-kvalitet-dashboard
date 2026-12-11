@@ -1,12 +1,14 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { getAllData, getAvailableYears, getIndicators } from "@/lib/data";
+import { getAllData, getAvailableYears, getHospitalNames, getIndicators } from "@/lib/data";
 import { HospitalDetail } from "./HospitalDetail";
 
-function render(hospitalName: string) {
+function render(hospitalName: string, initialComparisonName: string | null = null) {
   return renderToStaticMarkup(
     <HospitalDetail
       hospitalName={hospitalName}
+      hospitalNames={getHospitalNames()}
+      initialComparisonName={initialComparisonName}
       allData={getAllData()}
       indicators={getIndicators()}
       years={getAvailableYears()}
@@ -36,10 +38,19 @@ describe("HospitalDetail", () => {
     expect(markup).toContain("Landssnitt");
   });
 
+  it("sammenligner valgt sykehus med den valgte konkurrenten og landssnittet", () => {
+    const markup = render("Helgeland HF", "Møre og Romsdal HF");
+    expect(markup).toContain("Sammenlign med");
+    expect(markup).toContain("Møre og Romsdal");
+    expect(markup).toContain("Møre og Romsdal HF");
+    expect(markup).toContain("Landssnitt");
+    expect(markup).toContain("Møre og Romsdal 1,7 %");
+  });
+
   it("bruker siste år med tall og forklarer årene som mangler", () => {
     const markup = render("OUS HF");
     expect(markup).toContain("Oslo universitetssykehus</h1>");
     expect(markup).toContain("– betyr ingen tall");
-    expect(markup).toContain("2025: ingen tall");
+    expect(markup).toContain("2025: Oslo universitetssykehus ingen tall");
   });
 });

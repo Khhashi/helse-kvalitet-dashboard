@@ -17,25 +17,29 @@ Et dashboard for kvalitetsdata fra Tonsilleregisteret. Sammenlign helseforetak i
 
 ## Grensesnitt
 
-Forhåndsvisningene viser oversikten, detaljsiden og KI-assistenten på stor skjerm og mobil. [Åpne live-demoen](https://helse-kvalitet-dashboard.vercel.app) for å prøve dashboardet.
+Forhåndsvisningene viser oversikten og den nye sammenligningen på detaljsiden, på stor skjerm og mobil. Bildene er illustrasjoner; [åpne live-demoen](https://helse-kvalitet-dashboard.vercel.app) for å bruke dashboardet.
 
 <table>
   <tr>
     <td width="50%"><img src="docs/media/oversikt-desktop.svg" width="100%" alt="Forhåndsvisning av dashboardet på stor skjerm med resultattabell og Norge-kart" /><br />Oversikt på stor skjerm</td>
-    <td width="50%"><img src="docs/media/detaljside-illustrasjon.svg" width="100%" alt="Forhåndsvisning av detaljsiden med årsgrafer i mørk og lys blå" /><br />Detaljer og grafer per helseforetak</td>
+    <td width="50%"><img src="docs/media/detaljside-sammenligning-desktop.svg" width="100%" alt="Detaljside der Helgelandssykehuset sammenlignes med Møre og Romsdal og landssnittet i årsgrafer med verktøytips" /><br />Sammenlign sykehus på detaljsiden</td>
   </tr>
   <tr>
     <td width="50%"><img src="docs/media/oversikt-mobil.svg" width="100%" alt="Forhåndsvisning av dashboardet på mobil med kart, tabell og Spør KI-knapp" /><br />Oversikt på mobil</td>
+    <td width="50%"><img src="docs/media/detaljside-sammenligning-mobil.svg" width="100%" alt="Mobilvisning av detaljsiden med valgt sammenligningssykehus, årsgrafer og verktøytips" /><br />Sammenligning på mobil</td>
+  </tr>
+  <tr>
     <td width="50%"><img src="docs/media/sporki.svg" width="100%" alt="Forhåndsvisning av Spør KI-panelet med forslag til spørsmål" /><br />Spør KI om tallene</td>
+    <td colspan="2"></td>
   </tr>
 </table>
 
 ### Mobilvisning
 
-GIF-en viser den illustrerte mobilvisningen fra toppen av siden ned til resultatlisten. Bruk live-demoen for å prøve sammenligning og detaljsider.
+GIF-en viser mobiloversikten og resultatlisten. Bruk live-demoen for å prøve sammenligningen og detaljsidene selv.
 
 <p align="center">
-  <img src="docs/media/mobil-omvisning.gif" width="280" alt="Animert illustrasjon av mobilvisningen som ruller fra oversikten ned til resultatene" />
+  <img src="docs/media/mobil-omvisning.gif" width="280" alt="Animert illustrasjon av mobiloversikten som ruller ned til resultatlisten" />
 </p>
 
 ## Funksjoner
@@ -50,6 +54,8 @@ GIF-en viser den illustrerte mobilvisningen fra toppen av siden ned til resultat
 
 **Detaljer**
 - Se utviklingen år for år for hvert helseforetak
+- Velg et annet helseforetak på detaljsiden og sammenlign begge med landssnittet
+- Hold pekeren over grafen for å se verdier for et bestemt år
 - Se usikkerhet og antall pasienter bak resultatene
 - Forskjeller fra snittet markeres bare når resultatet gir grunnlag for det
 

@@ -93,22 +93,23 @@ flowchart TB
 | **lib/viewState.ts** | Oversetter mellom visningen og URL-en, og avviser ukjente verdier |
 | **lib/format.ts** | Norsk tallformat |
 | **lib/hospitals.ts** | Sykehusenes navn og hvilke som hører til Helse Nord |
-| **app/** | Sider og ruter. Kjører ved bygging og lager ferdig HTML |
-| **components/** | Forsiden er interaktiv og kjører i nettleseren. Detaljsiden er ren HTML uten egen JavaScript |
+| **app/** | Sider og ruter. Oversikten forhåndsbygges; detaljsiden rendres med URL-valgene |
+| **components/** | Oversikten og detaljsidene bruker klientinteraksjon for filtre, sammenligning og verktøytips. Dataene leveres fra sidene og API-et gjør ikke nettverkskall for grafene |
 | **types/** | Felles datatyper |
 
 ## 5. Dataflyt
 
 **Ved bygging**
 1. `lib/data.ts` importerer JSON-filene.
-2. `generateStaticParams` lager én detaljside per helseforetak.
-3. Next.js skriver ut ferdig HTML for forsiden og alle detaljsidene.
+2. `generateStaticParams` lister alle gyldige helseforetak for detaljruten.
+3. Next.js forhåndsbygger oversikten. Detaljsiden rendres med valgt sykehus og sammenligning fra URL-en.
 
 **I nettleseren**
 1. Brukeren velger tema, år eller hele landet.
 2. Valget skrives til URL-en, og `HospitalOverview` leser visningen derfra.
 3. Funksjonene i `lib/filters.ts` og `lib/stats.ts` filtrerer, sorterer og regner ut snitt.
 4. Listen oppdateres umiddelbart uten nye kall til en server.
+5. På detaljsiden skrives valgt sammenligningssykehus til `?compare=...`; grafene viser to helseforetak og landssnittet.
 
 `dynamicParams = false` gjør at ukjente helseforetak i URL-en gir 404 i stedet for en tom side.
 
@@ -142,10 +143,10 @@ Metadataene angir også `score_direction`: lavere score er ønskelig for reinnle
 
 ## 7. Designbeslutninger
 
-**ADR-1: Statisk side i stedet for server og database**
-- *Valg:* Alle sider bygges på forhånd fra JSON.
+**ADR-1: Åpne registerdata i JSON, uten egen database**
+- *Valg:* Registerdata og metadata ligger som JSON-filer i prosjektet. Sidene rendres fra de dataene.
 - *Alternativ:* API og database.
-- *Hvorfor:* Dataene endres sjelden. Statiske sider er raske, billige og har færre ting som kan gå galt.
+- *Hvorfor:* Dataene er offentlige og endres sjelden. En database ville gitt mer drift uten å hjelpe brukeren.
 
 **ADR-2: Rene funksjoner for filtrering**
 - *Valg:* All filtrering og sortering ligger i `lib/filters.ts`, utenfor komponentene.
@@ -165,27 +166,27 @@ Metadataene angir også `score_direction`: lavere score er ønskelig for reinnle
 **ADR-5: Vercel for drift**
 - *Valg:* Vercel bygger og publiserer automatisk fra `main`.
 - *Alternativ:* Egen server eller annen plattform.
-- *Hvorfor:* Laget for Next.js, gratis for slike prosjekter, og uten kaldstart for statiske sider.
+- *Hvorfor:* Plattformen støtter Next.js, forhåndsbygging av oversikten og server-rendering av detaljsider.
 
 **ADR-6: Usikkerhet avgjør merkingen**
 - *Valg:* «Bedre» og «svakere» brukes bare når hele Wilson-intervallet (95 %) ligger på én side av snittet.
 - *Alternativ:* Ren rangering etter resultat.
 - *Hvorfor:* En rangering får små helseforetak til å havne øverst eller nederst ved tilfeldigheter. Det er ikke korrigert for at mange sammenlignes samtidig, så enkelte kan fortsatt skille seg ut tilfeldig. Siden sier fra om dette.
 
-**ADR-7: Visningen ligger i URL-en**
-- *Valg:* `useSyncExternalStore` leser `location.search`, med tom verdi på serveren.
-- *Alternativ:* `useState`, eller `useSearchParams` fra Next.js.
-- *Hvorfor:* Lenker kan deles, og forsiden kan fortsatt bygges som ferdig HTML.
+**ADR-7: Visning og sammenligning kan deles med lenker**
+- *Valg:* Oversiktens filtre ligger i URL-en. Detaljsiden lagrer valgt sammenligningssykehus i `?compare=...` og beholder oversiktens `returnTo`-lenke.
+- *Alternativ:* Lagre valgene bare i komponenttilstand.
+- *Hvorfor:* Brukeren kan oppdatere eller dele detaljsiden uten at sammenligningsvalget forsvinner.
 
-**ADR-8: Stolper som starter på 0**
-- *Valg:* Enkle stolper i HTML og CSS, uten grafbibliotek.
+**ADR-8: Grafer uten et stort grafbibliotek**
+- *Valg:* SVG tegner skala, rutenett og landssnitt; stolpene viser sykehusenes tall.
 - *Alternativ:* Linjegraf eller punkter med usikkerhetsintervall.
-- *Hvorfor:* Stolper er lettere å lese for folk flest. Når de starter på 0, ser ikke små forskjeller store ut. Siden sender også mindre JavaScript.
+- *Hvorfor:* Stolpene starter på 0, så små forskjeller ikke ser større ut. SVG gir presise akser og sammenligningslinje uten å legge til et grafbibliotek.
 
 **ADR-9: Content Security Policy uten nonce**
 - *Valg:* Bare eget domene er tillatt, men med `'unsafe-inline'` for skript og stil.
 - *Alternativ:* Nonce per forespørsel.
-- *Hvorfor:* Nonce krever at sidene lages på serveren ved hvert besøk. Siden har ingen innlogging eller brukerdata, så statiske sider er viktigere.
+- *Hvorfor:* Nonce krever dynamisk rendering for alle sider. Siden har ingen innlogging eller brukerdata, så en enkel policy gir færre driftskrav.
 
 ## 8. Testing, CI og sikkerhet
 
