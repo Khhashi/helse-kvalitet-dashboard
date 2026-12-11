@@ -128,16 +128,18 @@ export function YearBars({
                         rx="5"
                         fill={seriesIndex === 0 ? "#003087" : "#6cace4"}
                       />
-                      <text
-                        x={seriesIndex === 0 ? x - 2 : x + barWidth + 2}
-                        y={y - (seriesIndex === 0 ? 5 : 14)}
-                        textAnchor={seriesIndex === 0 ? "end" : "start"}
-                        fill="#20324a"
-                        fontSize="9"
-                        fontWeight="600"
-                      >
-                        {formatPercentNumber(value)}
-                      </text>
+                      {!comparisonName && (
+                        <text
+                          x={x + barWidth / 2}
+                          y={y - 6}
+                          textAnchor="middle"
+                          fill="#20324a"
+                          fontSize="10"
+                          fontWeight="600"
+                        >
+                          {formatPercentNumber(value)}
+                        </text>
+                      )}
                     </g>
                   );
                 })}

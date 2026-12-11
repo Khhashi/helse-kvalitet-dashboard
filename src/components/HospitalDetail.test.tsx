@@ -45,6 +45,7 @@ describe("HospitalDetail", () => {
     expect(markup).toContain("Møre og Romsdal HF");
     expect(markup).toContain("Landssnitt");
     expect(markup).toContain("Møre og Romsdal 1,7 %");
+    expect(markup).not.toMatch(/>1,7<\/text>/);
   });
 
   it("bruker siste år med tall og forklarer årene som mangler", () => {

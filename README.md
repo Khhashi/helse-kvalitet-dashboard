@@ -17,29 +17,34 @@ Et dashboard for kvalitetsdata fra Tonsilleregisteret. Sammenlign helseforetak i
 
 ## Grensesnitt
 
-Forhåndsvisningene viser oversikten og den nye sammenligningen på detaljsiden, på stor skjerm og mobil. Bildene er illustrasjoner; [åpne live-demoen](https://helse-kvalitet-dashboard.vercel.app) for å bruke dashboardet.
+Forhåndsvisningene viser oversikten og sammenligningen på detaljsiden, på stor skjerm og mobil. I dashboardet kan du holde pekeren over eller sette fokus på et år for å se tallene. Bildene er illustrasjoner; [åpne live-demoen](https://helse-kvalitet-dashboard.vercel.app) for å bruke dashboardet.
 
 <table>
   <tr>
     <td width="50%"><img src="docs/media/oversikt-desktop.svg" width="100%" alt="Forhåndsvisning av dashboardet på stor skjerm med resultattabell og Norge-kart" /><br />Oversikt på stor skjerm</td>
-    <td width="50%"><img src="docs/media/detaljside-sammenligning-desktop.svg" width="100%" alt="Detaljside der Helgelandssykehuset sammenlignes med Møre og Romsdal og landssnittet i årsgrafer med verktøytips" /><br />Sammenlign sykehus på detaljsiden</td>
-  </tr>
-  <tr>
-    <td width="50%"><img src="docs/media/oversikt-mobil.svg" width="100%" alt="Forhåndsvisning av dashboardet på mobil med kart, tabell og Spør KI-knapp" /><br />Oversikt på mobil</td>
-    <td width="50%"><img src="docs/media/detaljside-sammenligning-mobil.svg" width="100%" alt="Mobilvisning av detaljsiden med valgt sammenligningssykehus, årsgrafer og verktøytips" /><br />Sammenligning på mobil</td>
-  </tr>
-  <tr>
     <td width="50%"><img src="docs/media/sporki.svg" width="100%" alt="Forhåndsvisning av Spør KI-panelet med forslag til spørsmål" /><br />Spør KI om tallene</td>
-    <td colspan="2"></td>
+  </tr>
+  <tr>
+    <td colspan="2"><img src="docs/media/detaljside-sammenligning-desktop.svg" width="100%" alt="Tre ryddige årsgrafer som sammenligner Helgelandssykehuset med Møre og Romsdal og landssnittet" /><br />Sammenlign sykehus på detaljsiden</td>
   </tr>
 </table>
 
-### Mobilvisning
+### På mobil
 
 GIF-en viser mobiloversikten og resultatlisten. Bruk live-demoen for å prøve sammenligningen og detaljsidene selv.
 
 <p align="center">
   <img src="docs/media/mobil-omvisning.gif" width="280" alt="Animert illustrasjon av mobiloversikten som ruller ned til resultatlisten" />
+</p>
+
+<p align="center">
+  <img src="docs/media/oversikt-mobil.svg" width="280" alt="Forhåndsvisning av dashboardet på mobil med kart, tabell og Spør KI-knapp" />
+</p>
+
+### Sammenligning på mobil
+
+<p align="center">
+  <img src="docs/media/detaljside-sammenligning-mobil.svg" width="360" alt="Mobilvisning med ryddige årsgrafer for sykehuset, valgt sammenligningssykehus og landssnitt" />
 </p>
 
 ## Funksjoner
