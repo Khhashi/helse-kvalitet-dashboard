@@ -17,16 +17,16 @@ Et dashboard for kvalitetsdata fra Tonsilleregisteret. Sammenlign helseforetak i
 
 ## Grensesnitt
 
-Spill av forhåndsvisningene direkte her. Nett- og mobilvisningen vises ved siden av hverandre. [Åpne live-demoen](https://helse-kvalitet-dashboard.vercel.app) for å bruke dashboardet.
+Se de animerte forhåndsvisningene nedenfor. Klikk på en for å åpne videoen. [Åpne live-demoen](https://helse-kvalitet-dashboard.vercel.app) for å bruke dashboardet.
 
 <table>
   <tr>
     <td width="50%" align="center">
-      <strong>Nettvisning</strong><br />
+      <strong>▶ Spill av nettvisningen</strong><br />
       <a href="docs/media/visning-nett.mp4"><img src="docs/media/visning-nett.gif" width="100%" alt="Animert forhåndsvisning. Klikk for å spille nettvideoen" /></a>
     </td>
     <td width="50%" align="center">
-      <strong>Mobilvisning</strong><br />
+      <strong>▶ Spill av mobilvisningen</strong><br />
       <a href="docs/media/visning-mobil.mp4"><img src="docs/media/visning-mobil.gif" width="100%" alt="Animert forhåndsvisning. Klikk for å spille mobilvideoen" /></a>
     </td>
   </tr>
