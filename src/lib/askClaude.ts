@@ -8,7 +8,17 @@ export async function askClaude(messages: ChatMessage[]): Promise<string> {
     body: JSON.stringify({ messages }),
     signal: AbortSignal.timeout(30_000),
   });
-  if (!response.ok) throw new Error(`Chat svarte ${response.status}`);
-  const { text } = (await response.json()) as { text: string };
-  return text;
+  if (!response.ok) {
+    let message = `Tjenesten svarte med feil (${response.status}).`;
+    try {
+      const body = (await response.json()) as { error?: unknown };
+      if (typeof body.error === "string" && body.error.trim()) message = body.error.trim().slice(0, 180);
+    } catch {
+      // Bruk statusbeskjeden hvis serveren ikke returnerte JSON.
+    }
+    throw new Error(message);
+  }
+  const body = (await response.json()) as { text?: unknown };
+  if (typeof body.text !== "string" || !body.text.trim()) throw new Error("KI-en ga et tomt svar.");
+  return body.text.trim();
 }
