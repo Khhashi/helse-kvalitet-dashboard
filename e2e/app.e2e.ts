@@ -140,6 +140,32 @@ test("sammenligner helseforetak med avkrysningsbokser i tabellen", async ({ page
   await expect(comparison).toHaveCount(0);
 });
 
+test("fjerner ett helseforetak og gir Vis alle plass på mobil", async ({ page, isMobile }) => {
+  await page.goto("/");
+  const comparison = page.getByRole("region", { name: "Sammenligning av valgte helseforetak" });
+  await rows(page).getByRole("checkbox", { name: "Sammenlign UNN" }).check();
+  await rows(page).getByRole("checkbox", { name: "Sammenlign Bergen" }).check();
+  await expect(comparisonRows(page)).toHaveCount(2);
+
+  await comparisonRows(page)
+    .filter({ hasText: "UNN" })
+    .getByRole("button", { name: "Fjern UNN fra sammenligningen" })
+    .click();
+  await expect(comparisonRows(page)).toHaveCount(1);
+  await expect(comparison).not.toContainText("UNN");
+  await expect(comparison).toContainText("Bergen");
+
+  if (isMobile) {
+    const status = await page.getByRole("status").boundingBox();
+    const showAll = await page.getByRole("button", { name: "Vis alle" }).boundingBox();
+    expect(status).not.toBeNull();
+    expect(showAll).not.toBeNull();
+    expect(showAll!.y).toBeGreaterThanOrEqual(status!.y + status!.height + 8);
+  }
+  await expectNoSidewaysScroll(page);
+  await expectAccessible(page);
+});
+
 test("valg av helseforetak fungerer med tastatur", async ({ page }) => {
   await page.goto("/");
   const select = rows(page).getByRole("checkbox", { name: "Sammenlign UNN" });
