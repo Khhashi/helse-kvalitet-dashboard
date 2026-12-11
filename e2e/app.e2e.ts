@@ -155,6 +155,12 @@ test("fjerner ett helseforetak og gir Vis alle plass på mobil", async ({ page, 
   await expect(comparison).not.toContainText("UNN");
   await expect(comparison).toContainText("Bergen");
 
+  const showAllBox = await page.getByRole("button", { name: "Vis alle" }).boundingBox();
+  const comparisonBox = await comparison.boundingBox();
+  expect(showAllBox).not.toBeNull();
+  expect(comparisonBox).not.toBeNull();
+  expect(comparisonBox!.y).toBeGreaterThanOrEqual(showAllBox!.y + showAllBox!.height + 12);
+
   if (isMobile) {
     const status = await page.getByRole("status").boundingBox();
     const showAll = await page.getByRole("button", { name: "Vis alle" }).boundingBox();
