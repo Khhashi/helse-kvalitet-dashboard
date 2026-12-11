@@ -2,6 +2,15 @@
 
 Viktige endringer i prosjektet.
 
+## 11. desember 2026 — v0.1.0
+
+### Utgivelse
+- Første versjonstag for prosjektet. Taggen peker på `main`-commit `1f66785`.
+
+### Dokumentasjon
+- README viser nå animerte forhåndsvisninger av dashboardet på nett og mobil, med lenke til hele MP4-videoene.
+- README lenker til utgivelsen `v0.1.0`.
+
 ## 10. desember 2026
 
 ### Nytt
