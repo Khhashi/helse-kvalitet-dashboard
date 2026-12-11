@@ -1,21 +1,44 @@
+"use client";
+
+import { useState } from "react";
 import Link from "next/link";
 import { YearBars } from "@/components/YearBars";
 import { ComparisonMark, comparisonLabels } from "@/components/ComparisonMark";
 import { filterByIndicator, filterByYear } from "@/lib/filters";
 import { formatInterval, formatScore } from "@/lib/format";
-import { getShortName } from "@/lib/hospitals";
+import { getFullName, getShortName } from "@/lib/hospitals";
 import { compareToAverage, weightedAverage, wilsonInterval } from "@/lib/stats";
 import type { HospitalDataPoint, IndicatorMeta } from "@/types/hospital";
 
 type Props = {
   hospitalName: string;
+  hospitalNames: string[];
+  initialComparisonName: string | null;
   allData: HospitalDataPoint[];
   indicators: IndicatorMeta[];
   years: number[];
   returnTo: string;
 };
 
-export function HospitalDetail({ hospitalName, allData, indicators, years, returnTo }: Props) {
+export function HospitalDetail({
+  hospitalName,
+  hospitalNames,
+  initialComparisonName,
+  allData,
+  indicators,
+  years,
+  returnTo,
+}: Props) {
+  const [comparisonName, setComparisonName] = useState(initialComparisonName ?? "");
+
+  function updateComparison(nextName: string) {
+    setComparisonName(nextName);
+    const url = new URL(window.location.href);
+    if (nextName) url.searchParams.set("compare", nextName);
+    else url.searchParams.delete("compare");
+    window.history.replaceState(null, "", url);
+  }
+
   return (
     <main className="mx-auto w-full max-w-7xl px-4 py-4 sm:px-6 sm:py-6">
       <Link
@@ -24,12 +47,62 @@ export function HospitalDetail({ hospitalName, allData, indicators, years, retur
       >
         Til oversikten
       </Link>
-      <h1 className="mt-8 text-[min(2.6rem,9vw)] leading-none font-semibold tracking-tighter text-brand sm:text-6xl">
-        {getShortName(hospitalName)}
-      </h1>
-      <p className="mt-3 mb-10 text-base leading-relaxed text-muted sm:text-lg">
-        Resultater etter mandeloperasjon
-      </p>
+      <div className="mt-8 mb-8 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+        <div className="min-w-0">
+          <h1 className="text-[min(2.6rem,9vw)] leading-none font-semibold tracking-tighter text-brand sm:text-6xl">
+            {getShortName(hospitalName)}
+          </h1>
+          <p className="mt-3 text-base leading-relaxed text-muted sm:text-lg">
+            Resultater etter mandeloperasjon
+          </p>
+        </div>
+        <div className="w-full rounded-3xl border border-line bg-white/75 p-4 sm:p-5 lg:w-[32rem]">
+          <label
+            htmlFor="hospital-comparison"
+            className="mb-2 block text-xs font-semibold tracking-wide text-muted uppercase"
+          >
+            Sammenlign med
+          </label>
+          <div className="relative">
+            <select
+              id="hospital-comparison"
+              value={comparisonName}
+              onChange={(event) => updateComparison(event.target.value)}
+              className="min-h-12 w-full appearance-none rounded-full border border-line bg-white py-2 pr-20 pl-4 font-medium text-brand outline-none transition focus-visible:ring-2 focus-visible:ring-brand"
+            >
+              <option value="">Velg et sykehus</option>
+              {hospitalNames
+                .filter((name) => name !== hospitalName)
+                .map((name) => (
+                  <option key={name} value={name}>
+                    {getFullName(name)}
+                  </option>
+                ))}
+            </select>
+            {comparisonName && (
+              <button
+                type="button"
+                onClick={() => updateComparison("")}
+                aria-label="Fjern sammenligning"
+                className="absolute top-1/2 right-10 flex size-8 -translate-y-1/2 items-center justify-center rounded-full text-muted hover:bg-brand-soft hover:text-brand"
+              >
+                ×
+              </button>
+            )}
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute top-1/2 right-4 -translate-y-1/2 text-brand"
+            >
+              ▾
+            </span>
+          </div>
+          <p className="mt-2 text-xs leading-relaxed text-muted">
+            {comparisonName
+              ? `Grafene viser ${getShortName(hospitalName)}, ${getShortName(comparisonName)} og landssnittet.`
+              : "Velg et sykehus for å se resultatene ved siden av hverandre."}
+          </p>
+        </div>
+      </div>
 
       <div className="grid items-start gap-4 lg:grid-cols-3">
         {indicators.map((indicator) => {
@@ -37,6 +110,9 @@ export function HospitalDetail({ hospitalName, allData, indicators, years, retur
           const rows = indicatorRows
             .filter((row) => row.unit_name === hospitalName)
             .sort((a, b) => b.year - a.year);
+          const comparisonRows = comparisonName
+            ? indicatorRows.filter((row) => row.unit_name === comparisonName)
+            : [];
           const averages = years.map((year) => ({
             year,
             average: weightedAverage(filterByYear(indicatorRows, year)),
@@ -65,10 +141,13 @@ export function HospitalDetail({ hospitalName, allData, indicators, years, retur
                   <YearBars
                     title={indicator.plain_title}
                     hospitalName={getShortName(hospitalName)}
+                    comparisonName={comparisonName ? getShortName(comparisonName) : undefined}
                     results={averages.map(({ year, average }) => ({
                       year,
                       average,
                       score: rows.find((row) => row.year === year)?.score ?? null,
+                      comparisonScore:
+                        comparisonRows.find((row) => row.year === year)?.score ?? null,
                     }))}
                   />
                   <details className="group mt-4 border-t border-line pt-3">
