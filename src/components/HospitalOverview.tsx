@@ -26,16 +26,16 @@ type Props = {
 /** Ett valg øverst styrer både tabellen og kartet. */
 export function HospitalOverview({ allData, indicators, years, unitNames }: Props) {
   const [query, setQuery] = useQueryString();
-  const [search, setSearch] = useState("");
   const [pointedAt, setPointedAt] = useState<string | null>(null);
-  const [isBestFirst, setIsBestFirst] = useState(true);
 
   const view = parseViewState(query, { indicators, years, unitNames });
   const update = (change: Partial<ViewState>) =>
     setQuery(serializeViewState({ ...view, ...change }));
 
   const indicator = indicators.find((item) => item.indicator_id === view.indicatorId)!;
-  const isDescending = isBestFirst === (indicator.score_direction === "higher_is_better");
+  const search = view.search ?? "";
+  const bestFirst = view.bestFirst ?? true;
+  const isDescending = bestFirst === (indicator.score_direction === "higher_is_better");
 
   // Snittet regnes av alle, også når tabellen bare viser noen få.
   const yearRows = filterByYear(filterByIndicator(allData, view.indicatorId), view.year);
@@ -49,7 +49,6 @@ export function HospitalOverview({ allData, indicators, years, unitNames }: Prop
   const focused = yearRows.find((row) => row.unit_name === pointedAt)?.unit_name ?? onlyMatch;
 
   function toggle(unitName: string) {
-    setSearch("");
     update({
       selected: view.selected.includes(unitName)
         ? view.selected.filter((name) => name !== unitName)
@@ -60,7 +59,6 @@ export function HospitalOverview({ allData, indicators, years, unitNames }: Prop
   function ask(question: string) {
     const answer = answerQuestion(question, { allData, indicators, view });
     if (answer.view) {
-      setSearch("");
       update(answer.view);
     }
     return answer;
@@ -146,7 +144,8 @@ export function HospitalOverview({ allData, indicators, years, unitNames }: Prop
             placeholder="Sykehus eller by"
             value={search}
             onChange={(event) => {
-              setSearch(event.target.value);
+              setPointedAt(null);
+              update({ search: event.target.value });
             }}
             className="h-14 w-full rounded-full bg-white pr-5 pl-13 placeholder:text-muted"
           />
@@ -168,6 +167,7 @@ export function HospitalOverview({ allData, indicators, years, unitNames }: Prop
             comparisons={comparisons}
             selected={view.selected}
             focused={focused}
+            followFocus={onlyMatch !== null && pointedAt === null}
             onSelect={toggle}
           />
         </div>
@@ -271,7 +271,7 @@ export function HospitalOverview({ allData, indicators, years, unitNames }: Prop
               returnTo={`/?${serializeViewState(view)}`}
               isDescending={isDescending}
               onFocus={setPointedAt}
-              onSort={() => setIsBestFirst(!isBestFirst)}
+              onSort={() => update({ bestFirst: !bestFirst })}
               onToggle={toggle}
             />
           )}
