@@ -173,7 +173,7 @@ export function HospitalOverview({ allData, indicators, years, unitNames }: Prop
         </div>
 
         <div className="min-w-0 self-start rounded-4xl bg-white p-2.5 sm:p-5 lg:sticky lg:top-4">
-          <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-4 px-2 sm:px-3">
+          <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-5 gap-y-2 px-2 sm:px-3">
             <p role="status">
               {view.selected.length > 0
                 ? `${view.selected.length} valgt. Velg flere eller se sammenligningen under.`
@@ -185,7 +185,7 @@ export function HospitalOverview({ allData, indicators, years, unitNames }: Prop
               <button
                 type="button"
                 onClick={() => update({ selected: [] })}
-                className="min-h-11 cursor-pointer rounded-full bg-brand-soft px-5 font-medium text-brand hover:bg-brand hover:text-white"
+                className="min-h-11 shrink-0 cursor-pointer rounded-full bg-brand-soft px-5 font-medium text-brand hover:bg-brand hover:text-white"
               >
                 Vis alle
               </button>
