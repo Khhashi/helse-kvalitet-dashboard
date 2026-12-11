@@ -173,8 +173,8 @@ export function HospitalOverview({ allData, indicators, years, unitNames }: Prop
         </div>
 
         <div className="min-w-0 self-start rounded-4xl bg-white p-2.5 sm:p-5 lg:sticky lg:top-4">
-          <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-5 gap-y-2 px-2 sm:px-3">
-            <p role="status">
+          <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-5 gap-y-3 px-2 sm:px-3">
+            <p role="status" className="min-w-0 flex-1 basis-full sm:basis-auto">
               {view.selected.length > 0
                 ? `${view.selected.length} valgt. Velg flere eller se sammenligningen under.`
                 : visibleRows.length > 0
@@ -224,7 +224,17 @@ export function HospitalOverview({ allData, indicators, years, unitNames }: Prop
                       return (
                         <tr key={unitName} className="border-b border-line last:border-0">
                           <th scope="row" className="py-2 pr-4 font-medium text-brand">
-                            {getShortName(unitName)}
+                            <div className="flex items-center justify-between gap-3">
+                              <span>{getShortName(unitName)}</span>
+                              <button
+                                type="button"
+                                aria-label={`Fjern ${getShortName(unitName)} fra sammenligningen`}
+                                onClick={() => toggle(unitName)}
+                                className="min-h-9 shrink-0 cursor-pointer rounded-full border border-line px-3 text-xs font-medium text-brand hover:bg-brand-soft focus-visible:outline-2 focus-visible:outline-accent"
+                              >
+                                Fjern
+                              </button>
+                            </div>
                           </th>
                           {!row ? (
                             <td colSpan={3} className="py-2 text-muted">
