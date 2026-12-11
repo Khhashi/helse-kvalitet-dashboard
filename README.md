@@ -6,14 +6,26 @@ Et dashboard for kvalitetsdata fra Tonsilleregisteret. Sammenlign helseforetak i
 
 **[Live demo ↗](https://helse-kvalitet-dashboard.vercel.app)** | **[Arkitektur](docs/ARCHITECTURE.md)** | **[Sikkerhet](SECURITY.md)** | **[Bidrag](CONTRIBUTING.md)**
 
-## Video
+## Grensesnitt
 
-Klikk på en lenke for å åpne forhåndsvisningen. Videoene står ved siden av hverandre og åpnes separat.
+Spill av forhåndsvisningene direkte her. Nett- og mobilvisningen vises ved siden av hverandre. [Åpne live-demoen](https://helse-kvalitet-dashboard.vercel.app) for å bruke dashboardet.
 
 <table>
   <tr>
-    <td width="50%"><a href="docs/media/visning-nett.mp4"><strong>▶ Se nettvisningen</strong></a><br />Forhåndsvisning på stor skjerm</td>
-    <td width="50%"><a href="docs/media/visning-mobil.mp4"><strong>▶ Se mobilvisningen</strong></a><br />Forhåndsvisning på mobil</td>
+    <td width="50%" align="center">
+      <strong>Nettvisning</strong><br />
+      <video controls playsinline preload="metadata" width="100%">
+        <source src="docs/media/visning-nett.mp4" type="video/mp4" />
+        Nettleseren støtter ikke video. <a href="docs/media/visning-nett.mp4">Åpne videoen</a>.
+      </video>
+    </td>
+    <td width="50%" align="center">
+      <strong>Mobilvisning</strong><br />
+      <video controls playsinline preload="metadata" width="100%">
+        <source src="docs/media/visning-mobil.mp4" type="video/mp4" />
+        Nettleseren støtter ikke video. <a href="docs/media/visning-mobil.mp4">Åpne videoen</a>.
+      </video>
+    </td>
   </tr>
 </table>
 
