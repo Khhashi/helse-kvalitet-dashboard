@@ -23,17 +23,11 @@ Spill av forhåndsvisningene direkte her. Nett- og mobilvisningen vises ved side
   <tr>
     <td width="50%" align="center">
       <strong>Nettvisning</strong><br />
-      <video controls playsinline preload="metadata" width="100%">
-        <source src="docs/media/visning-nett.mp4" type="video/mp4" />
-        Nettleseren støtter ikke video. <a href="docs/media/visning-nett.mp4">Åpne videoen</a>.
-      </video>
+      <a href="docs/media/visning-nett.mp4">![](docs/media/visning-nett.mp4)</a>
     </td>
     <td width="50%" align="center">
       <strong>Mobilvisning</strong><br />
-      <video controls playsinline preload="metadata" width="100%">
-        <source src="docs/media/visning-mobil.mp4" type="video/mp4" />
-        Nettleseren støtter ikke video. <a href="docs/media/visning-mobil.mp4">Åpne videoen</a>.
-      </video>
+      <a href="docs/media/visning-mobil.mp4">![](docs/media/visning-mobil.mp4)</a>
     </td>
   </tr>
 </table>
