@@ -194,7 +194,7 @@ export function HospitalOverview({ allData, indicators, years, unitNames }: Prop
           {view.selected.length > 0 && (
             <section
               aria-label="Sammenligning av valgte helseforetak"
-              className="mx-2 mb-4 rounded-3xl bg-ground p-4 sm:mx-3 sm:p-5"
+              className="mx-2 mt-4 mb-4 rounded-3xl bg-ground p-4 sm:mx-3 sm:p-5"
             >
               <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                 <h2 className="font-semibold text-brand">Sammenligning i {view.year}</h2>
