@@ -84,7 +84,7 @@ export function HospitalDetail({
                 type="button"
                 onClick={() => updateComparison("")}
                 aria-label="Fjern sammenligning"
-                className="absolute top-1/2 right-10 flex size-8 -translate-y-1/2 items-center justify-center rounded-full text-muted hover:bg-surface hover:text-brand"
+                className="absolute top-1/2 right-10 flex size-8 -translate-y-1/2 items-center justify-center rounded-full text-muted hover:bg-brand-soft hover:text-brand"
               >
                 ×
               </button>
