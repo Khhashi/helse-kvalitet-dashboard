@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import { formatPercentNumber, formatScore } from "@/lib/format";
 
 export type YearResult = {
@@ -37,6 +37,7 @@ export function YearBars({
   comparisonName?: string;
   results: YearResult[];
 }) {
+  const chartId = useId();
   const [activeYear, setActiveYear] = useState<number | null>(null);
   const max = chartMaximum(results, comparisonName);
   const left = 42;
@@ -63,7 +64,7 @@ export function YearBars({
   ];
   const activeIndex = results.findIndex((result) => result.year === activeYear);
   const activeResult = results[activeIndex];
-  const tooltipId = activeResult ? "year-tooltip-" + activeResult.year : undefined;
+  const tooltipId = activeResult ? chartId + "-year-tooltip-" + activeResult.year : undefined;
 
   return (
     <figure className="min-w-0">
