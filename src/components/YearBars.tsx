@@ -1,3 +1,4 @@
+import { useId, useState } from "react";
 import { formatPercentNumber, formatScore } from "@/lib/format";
 
 export type YearResult = {
@@ -7,12 +8,11 @@ export type YearResult = {
   average: number | null;
 };
 
-function chartMaximum(results: YearResult[]): number {
+function chartMaximum(results: YearResult[], comparisonName?: string): number {
   const max = Math.max(
     ...results.flatMap(({ score, comparisonScore, average }) => [
       score ?? 0,
-      comparisonScore ?? 0,
-      average ?? 0,
+      (comparisonName ? comparisonScore : average) ?? 0,
     ]),
   );
   if (!max) return 0.1;
@@ -37,47 +37,62 @@ export function YearBars({
   comparisonName?: string;
   results: YearResult[];
 }) {
-  const max = chartMaximum(results);
+  const chartId = useId();
+  const [activeYear, setActiveYear] = useState<number | null>(null);
+  const max = chartMaximum(results, comparisonName);
   const left = 42;
   const right = 394;
   const top = 42;
   const bottom = 218;
   const height = bottom - top;
   const groupWidth = (right - left) / results.length;
+  const xFor = (index: number) => left + groupWidth * (index + 0.5);
   const yFor = (value: number | null) => bottom - ((value ?? 0) / max) * height;
-  const points = results.map((result, index) => ({
-    x: left + groupWidth * (index + 0.5),
-    y: yFor(result.average),
-  }));
   const ticks = [max, max / 2, 0];
+  const secondSeriesName = comparisonName ?? "Landssnitt";
+  const series = [
+    {
+      name: hospitalName,
+      colorClass: "text-chart-hospital stroke-chart-hospital",
+      value: (result: YearResult) => result.score,
+    },
+    {
+      name: secondSeriesName,
+      colorClass: "text-chart-average stroke-chart-average",
+      value: (result: YearResult) => comparisonName ? result.comparisonScore ?? null : result.average,
+    },
+  ];
+  const activeIndex = results.findIndex((result) => result.year === activeYear);
+  const activeResult = results[activeIndex];
+  const tooltipId = activeResult ? chartId + "-year-tooltip-" + activeResult.year : undefined;
 
   return (
     <figure className="min-w-0">
-      <figcaption className="mb-3 flex flex-wrap gap-x-4 gap-y-2 text-xs font-medium sm:text-sm">
-        <span className="flex items-center gap-2">
-          <span aria-hidden="true" className="size-3 rounded-sm bg-chart-hospital" />
-          {hospitalName}
-        </span>
-        {comparisonName && (
-          <span className="flex items-center gap-2">
-            <span aria-hidden="true" className="size-3 rounded-sm bg-chart-average" />
-            {comparisonName}
+      <figcaption className="mb-2 flex flex-wrap gap-x-4 gap-y-2 text-xs font-medium sm:text-sm">
+        {series.map((item) => (
+          <span key={item.name} className="flex items-center gap-2">
+            <svg aria-hidden="true" viewBox="0 0 18 10" className="h-2.5 w-[18px] shrink-0">
+              <line x1="1" x2="17" y1="5" y2="5" className={item.colorClass} strokeWidth="3" strokeLinecap="round" />
+              <circle cx="9" cy="5" r="2.5" fill="white" className={item.colorClass} strokeWidth="2" />
+            </svg>
+            {item.name}
           </span>
-        )}
-        <span className="flex items-center gap-2 text-muted">
-          <svg aria-hidden="true" viewBox="0 0 18 8" className="h-2 w-[18px]">
-            <path d="M1 4h16" stroke="currentColor" strokeDasharray="3 2" />
-            <circle cx="9" cy="4" r="2" fill="white" stroke="currentColor" />
-          </svg>
-          Landssnitt
-        </span>
+        ))}
         <span className="text-muted">
           Prosent{results.some(({ score }) => score === null) && ". – betyr ingen tall"}
+          {comparisonName && ". Landssnitt vises i verktøytipset."}
         </span>
       </figcaption>
-      <div className="relative w-full">
+      <div
+        className="relative w-full"
+        onMouseLeave={() => setActiveYear(null)}
+        onKeyDown={(event) => {
+          if (event.key === "Escape") setActiveYear(null);
+        }}
+      >
         <svg
-          aria-hidden="true"
+          role="group"
+          aria-label={title + ", resultater per år"}
           className="block h-auto w-full overflow-visible"
           viewBox="0 0 400 260"
           preserveAspectRatio="none"
@@ -86,105 +101,94 @@ export function YearBars({
             const y = yFor(tick);
             return (
               <g key={tick}>
-                <line x1={left} x2={right} y1={y} y2={y} stroke="#dce7f0" />
-                <text x={left - 8} y={y + 4} textAnchor="end" fill="#657487" fontSize="10">
+                <line aria-hidden="true" x1={left} x2={right} y1={y} y2={y} stroke="#e5edf4" strokeWidth="1" />
+                <text aria-hidden="true" x={left - 8} y={y + 4} textAnchor="end" fill="#657487" fontSize="11">
                   {formatPercentNumber(tick)}
                 </text>
               </g>
             );
           })}
-          <text x={left} y="30" fill="#657487" fontSize="10">Prosent</text>
-          <line x1={left} x2={left} y1={top} y2={bottom} stroke="#c8d7e3" />
-          <polyline
-            points={points.map(({ x, y }) => `${x},${y}`).join(" ")}
-            fill="none"
-            stroke="#70849a"
-            strokeWidth="2"
-            strokeDasharray="5 4"
-          />
-          {points.map(({ x, y }, index) => (
-            <circle key={results[index].year} cx={x} cy={y} r="3" fill="white" stroke="#70849a" strokeWidth="2" />
-          ))}
-          {results.map(({ year, score, comparisonScore }, index) => {
-            const center = left + groupWidth * (index + 0.5);
-            const barWidth = Math.min(22, groupWidth * 0.25);
-            const values = comparisonName ? [score, comparisonScore ?? null] : [score];
+          <text aria-hidden="true" x={left} y="28" fill="#657487" fontSize="11">Prosent</text>
+          {results.map((result, index) => {
+            const barWidth = series.length > 1 ? 22 : 30;
+            const gap = series.length > 1 ? 6 : 0;
+            const totalWidth = series.length * barWidth + (series.length - 1) * gap;
+            const startX = xFor(index) - totalWidth / 2;
+
             return (
-              <g key={year}>
-                {values.map((value, seriesIndex) => {
+              <g key={result.year}>
+                {series.map((item, seriesIndex) => {
+                  const value = item.value(result);
                   if (value === null) return null;
-                  const x = comparisonName
-                    ? center - barWidth - 3 + seriesIndex * (barWidth + 6)
-                    : center - barWidth / 2;
                   const barHeight = (value / max) * height;
+                  const x = startX + seriesIndex * (barWidth + gap);
                   const y = bottom - barHeight;
+                  const label = `${result.year}: ${item.name} ${scoreText(value)}`;
+
                   return (
-                    <g key={seriesIndex}>
-                      <rect
-                        x={x}
-                        y={y}
-                        width={barWidth}
-                        height={Math.max(barHeight, 2)}
-                        rx="5"
-                        fill={seriesIndex === 0 ? "#003087" : "#6cace4"}
-                      />
-                      {!comparisonName && (
-                        <text
-                          x={x + barWidth / 2}
-                          y={y - 6}
-                          textAnchor="middle"
-                          fill="#20324a"
-                          fontSize="10"
-                          fontWeight="600"
-                        >
-                          {formatPercentNumber(value)}
-                        </text>
-                      )}
-                    </g>
+                    <rect
+                      key={item.name}
+                      x={x}
+                      y={y}
+                      width={barWidth}
+                      height={Math.max(barHeight, 2)}
+                      rx="5"
+                      className={`${item.colorClass} fill-current cursor-pointer focus:outline-none`}
+                      fill="currentColor"
+                      role="button"
+                      tabIndex={0}
+                      aria-label={label}
+                      aria-describedby={activeYear === result.year ? tooltipId : undefined}
+                      onMouseEnter={() => setActiveYear(result.year)}
+                      onFocus={() => setActiveYear(result.year)}
+                      onBlur={() => setActiveYear(null)}
+                      onClick={() => setActiveYear(result.year)}
+                      onKeyDown={(event) => {
+                        if (event.key === "Enter" || event.key === " ") setActiveYear(result.year);
+                      }}
+                    />
                   );
                 })}
-                <text x={center} y={bottom + 24} textAnchor="middle" fill="#20324a" fontSize="11" fontWeight="500">
-                  {year}
+                <text aria-hidden="true" x={xFor(index)} y={bottom + 24} textAnchor="middle" fill="#20324a" fontSize="11" fontWeight="500">
+                  {result.year}
                 </text>
               </g>
             );
           })}
         </svg>
-        {results.map(({ year, score, comparisonScore, average }, index) => (
+
+        {activeResult && (
           <div
-            key={year}
-            role="group"
-            tabIndex={0}
-            aria-label={`${year}: ${hospitalName} ${scoreText(score)}${comparisonName ? `, ${comparisonName} ${scoreText(comparisonScore ?? null)}` : ""}, landssnitt ${scoreText(average)}`}
-            className={`group absolute top-0 z-10 h-full w-1/4 rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand ${index === 0 ? "left-0" : index === 1 ? "left-1/4" : index === 2 ? "left-2/4" : "left-3/4"}`}
+            id={tooltipId}
+            role="tooltip"
+            className={"pointer-events-auto absolute top-2 z-20 w-52 rounded-xl border border-line bg-white p-3 text-left text-xs shadow-lg " + (activeIndex === 0 ? "left-1" : activeIndex === results.length - 1 ? "right-1" : "-translate-x-1/2")}
+            style={activeIndex > 0 && activeIndex < results.length - 1 ? { left: ((activeIndex + 0.5) / results.length) * 100 + "%" } : undefined}
           >
-            <span
-              role="tooltip"
-              className={`pointer-events-none absolute top-12 hidden w-52 rounded-xl border border-line bg-white p-3 text-left text-xs shadow-lg group-hover:block group-focus-visible:block ${index === results.length - 1 ? "right-1" : "left-1"}`}
-            >
-              <span className="mb-2 block font-semibold text-brand">{year} · {title}</span>
-              <span className="flex justify-between gap-3">
-                <span className="text-muted">{hospitalName}</span>
-                <strong>{scoreText(score)}</strong>
-              </span>
-              {comparisonName && (
-                <span className="mt-1 flex justify-between gap-3">
-                  <span className="text-muted">{comparisonName}</span>
-                  <strong>{scoreText(comparisonScore ?? null)}</strong>
-                </span>
-              )}
+            <span className="mb-2 block font-semibold text-brand">{activeResult.year} · {title}</span>
+            <span className="flex justify-between gap-3">
+              <span className="text-muted">{hospitalName}</span>
+              <strong>{scoreText(activeResult.score)}</strong>
+            </span>
+            {comparisonName && (
               <span className="mt-1 flex justify-between gap-3">
-                <span className="text-muted">Landssnitt</span>
-                <strong>{scoreText(average)}</strong>
+                <span className="text-muted">{comparisonName}</span>
+                <strong>{scoreText(activeResult.comparisonScore ?? null)}</strong>
               </span>
+            )}
+            <span className="mt-1 flex justify-between gap-3">
+              <span className="text-muted">Landssnitt</span>
+              <strong>{scoreText(activeResult.average)}</strong>
             </span>
           </div>
-        ))}
+        )}
       </div>
-      <ul aria-label={`${title}, sammenligning år for år`} className="sr-only">
+      <p className="mt-1 text-xs leading-relaxed text-muted">
+        Pek, trykk eller fokuser på et år for å se tallene.
+      </p>
+      <ul aria-label={title + ", sammenligning år for år"} className="sr-only">
         {results.map(({ year, score, comparisonScore, average }) => (
           <li key={year}>
-            {year}: {hospitalName} {scoreText(score)}{comparisonName ? `, ${comparisonName} ${scoreText(comparisonScore ?? null)}` : ""}, landssnitt {scoreText(average)}
+            {year}: {hospitalName} {scoreText(score)}{comparisonName ? ", " + comparisonName + " " + scoreText(comparisonScore ?? null) : ""}, landssnitt {scoreText(average)}
           </li>
         ))}
       </ul>

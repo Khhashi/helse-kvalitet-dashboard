@@ -268,6 +268,19 @@ test("detaljsiden er tilgjengelig, også med alle tallene åpne", async ({ page 
   await expectNoSidewaysScroll(page);
 });
 
+test("viser diagramtall når et år velges", async ({ page }) => {
+  await page.goto("/hospital/UNN%20HF");
+  await page.getByLabel("Sammenlign med").selectOption({ value: "Bergen HF" });
+  const year = page.getByRole("button", { name: /^2025: UNN/ }).first();
+  await year.click();
+  const tooltip = page.getByRole("tooltip").first();
+  await expect(tooltip).toBeVisible();
+  await expect(tooltip).toContainText("Bergen");
+  await expect(tooltip).toContainText("Landssnitt");
+  await expect(page.getByText("Pek, trykk eller fokuser på et år for å se tallene.").first()).toBeVisible();
+  await expectAccessible(page);
+});
+
 test("ukjente adresser gir 404, og ukjente valg gir standardvisningen", async ({ page }) => {
   expect((await page.goto("/hospital/finnes-ikke"))?.status()).toBe(404);
 
