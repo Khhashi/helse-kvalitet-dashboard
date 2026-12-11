@@ -1,6 +1,15 @@
+<img src="docs/media/logo.svg" width="72" alt="Logoen til Helsekvalitet: tre stolper i ulike blåfarger" />
 
 # Helsekvalitet
 
+[![CI](https://github.com/Khhashi/helse-kvalitet-dashboard/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Khhashi/helse-kvalitet-dashboard/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/Khhashi/helse-kvalitet-dashboard/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/Khhashi/helse-kvalitet-dashboard/actions/workflows/codeql.yml)
+[![Lisens: MIT](https://img.shields.io/badge/Lisens-MIT-003087)](LICENSE)
+![Next.js](https://img.shields.io/badge/Next.js-000000?logo=nextdotjs&logoColor=white)
+![React](https://img.shields.io/badge/React-20232A?logo=react&logoColor=61DAFB)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-06B6D4?logo=tailwindcss&logoColor=white)
+![Playwright](https://img.shields.io/badge/Playwright-2EAD33)
 
 Et dashboard for kvalitetsdata fra Tonsilleregisteret. Sammenlign helseforetak i hele landet i en søkbar tabell og på et interaktivt kart, og åpne en egen side for utviklingen ved hvert helseforetak. Bygget med Next.js, React og TypeScript.
 
