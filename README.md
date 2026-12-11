@@ -1,19 +1,34 @@
+<img src="docs/media/logo.svg" width="72" alt="Logoen til Helsekvalitet: tre stolper i ulike blåfarger" />
 
 # Helsekvalitet
 
+[![CI](https://github.com/Khhashi/helse-kvalitet-dashboard/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Khhashi/helse-kvalitet-dashboard/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/Khhashi/helse-kvalitet-dashboard/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/Khhashi/helse-kvalitet-dashboard/actions/workflows/codeql.yml)
+[![Lisens: MIT](https://img.shields.io/badge/Lisens-MIT-003087)](LICENSE)
+![Next.js](https://img.shields.io/badge/Next.js-000000?logo=nextdotjs&logoColor=white)
+![React](https://img.shields.io/badge/React-20232A?logo=react&logoColor=61DAFB)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-06B6D4?logo=tailwindcss&logoColor=white)
+![Playwright](https://img.shields.io/badge/Playwright-2EAD33)
 
 Et dashboard for kvalitetsdata fra Tonsilleregisteret. Sammenlign helseforetak i hele landet i en søkbar tabell og på et interaktivt kart, og åpne en egen side for utviklingen ved hvert helseforetak. Bygget med Next.js, React og TypeScript.
 
 **[Live demo ↗](https://helse-kvalitet-dashboard.vercel.app)** | **[Arkitektur](docs/ARCHITECTURE.md)** | **[Sikkerhet](SECURITY.md)** | **[Bidrag](CONTRIBUTING.md)**
 
-## Video
+## Grensesnitt
 
-Klikk på en lenke for å åpne forhåndsvisningen. Videoene står ved siden av hverandre og åpnes separat.
+Se de animerte forhåndsvisningene nedenfor. Klikk på en for å åpne videoen. [Åpne live-demoen](https://helse-kvalitet-dashboard.vercel.app) for å bruke dashboardet.
 
 <table>
   <tr>
-    <td width="50%"><a href="docs/media/visning-nett.mp4"><strong>▶ Se nettvisningen</strong></a><br />Forhåndsvisning på stor skjerm</td>
-    <td width="50%"><a href="docs/media/visning-mobil.mp4"><strong>▶ Se mobilvisningen</strong></a><br />Forhåndsvisning på mobil</td>
+    <td width="50%" align="center">
+      <strong>▶ Spill av nettvisningen</strong><br />
+      <a href="docs/media/visning-nett.mp4"><img src="docs/media/visning-nett.gif" width="100%" alt="Animert forhåndsvisning. Klikk for å spille nettvideoen" /></a>
+    </td>
+    <td width="50%" align="center">
+      <strong>▶ Spill av mobilvisningen</strong><br />
+      <a href="docs/media/visning-mobil.mp4"><img src="docs/media/visning-mobil.gif" width="100%" alt="Animert forhåndsvisning. Klikk for å spille mobilvideoen" /></a>
+    </td>
   </tr>
 </table>
 
