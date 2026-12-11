@@ -45,15 +45,11 @@ export function YearBars({
   const height = bottom - top;
   const groupWidth = (right - left) / results.length;
   const yFor = (value: number | null) => bottom - ((value ?? 0) / max) * height;
-  const points = results.map((result, index) => ({
-    x: left + groupWidth * (index + 0.5),
-    y: yFor(result.average),
-  }));
   const ticks = [max, max / 2, 0];
 
   return (
     <figure className="min-w-0">
-      <figcaption className="mb-3 flex flex-wrap gap-x-4 gap-y-2 text-xs font-medium sm:text-sm">
+      <figcaption className="mb-2 flex flex-wrap gap-x-4 gap-y-2 text-xs font-medium sm:text-sm">
         <span className="flex items-center gap-2">
           <span aria-hidden="true" className="size-3 rounded-sm bg-chart-hospital" />
           {hospitalName}
@@ -66,10 +62,10 @@ export function YearBars({
         )}
         <span className="flex items-center gap-2 text-muted">
           <svg aria-hidden="true" viewBox="0 0 18 8" className="h-2 w-[18px]">
-            <path d="M1 4h16" stroke="currentColor" strokeDasharray="3 2" />
-            <circle cx="9" cy="4" r="2" fill="white" stroke="currentColor" />
+            <path d="M1 4h16" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+            <circle cx="9" cy="4" r="2.5" fill="white" stroke="currentColor" strokeWidth="1.5" />
           </svg>
-          Landssnitt
+          Landssnitt per år
         </span>
         <span className="text-muted">
           Prosent{results.some(({ score }) => score === null) && ". – betyr ingen tall"}
@@ -86,26 +82,15 @@ export function YearBars({
             const y = yFor(tick);
             return (
               <g key={tick}>
-                <line x1={left} x2={right} y1={y} y2={y} stroke="#dce7f0" />
-                <text x={left - 8} y={y + 4} textAnchor="end" fill="#657487" fontSize="10">
+                <line x1={left} x2={right} y1={y} y2={y} stroke="#e5edf4" strokeWidth="1" />
+                <text x={left - 8} y={y + 4} textAnchor="end" fill="#657487" fontSize="11">
                   {formatPercentNumber(tick)}
                 </text>
               </g>
             );
           })}
-          <text x={left} y="30" fill="#657487" fontSize="10">Prosent</text>
-          <line x1={left} x2={left} y1={top} y2={bottom} stroke="#c8d7e3" />
-          <polyline
-            points={points.map(({ x, y }) => `${x},${y}`).join(" ")}
-            fill="none"
-            stroke="#70849a"
-            strokeWidth="2"
-            strokeDasharray="5 4"
-          />
-          {points.map(({ x, y }, index) => (
-            <circle key={results[index].year} cx={x} cy={y} r="3" fill="white" stroke="#70849a" strokeWidth="2" />
-          ))}
-          {results.map(({ year, score, comparisonScore }, index) => {
+          <text x={left} y="28" fill="#657487" fontSize="11">Prosent</text>
+          {results.map(({ year, score, comparisonScore, average }, index) => {
             const center = left + groupWidth * (index + 0.5);
             const barWidth = Math.min(22, groupWidth * 0.25);
             const values = comparisonName ? [score, comparisonScore ?? null] : [score];
@@ -126,7 +111,7 @@ export function YearBars({
                         width={barWidth}
                         height={Math.max(barHeight, 2)}
                         rx="5"
-                        fill={seriesIndex === 0 ? "#003087" : "#6cace4"}
+                        className={seriesIndex === 0 ? "fill-chart-hospital" : "fill-chart-average"}
                       />
                       {!comparisonName && (
                         <text
@@ -143,6 +128,27 @@ export function YearBars({
                     </g>
                   );
                 })}
+                {average !== null && (
+                  <g aria-hidden="true">
+                    <line
+                      x1={center - 8}
+                      x2={center + 8}
+                      y1={yFor(average)}
+                      y2={yFor(average)}
+                      stroke="#516579"
+                      strokeWidth="3"
+                      strokeLinecap="round"
+                    />
+                    <circle
+                      cx={center}
+                      cy={yFor(average)}
+                      r="3.5"
+                      fill="white"
+                      stroke="#516579"
+                      strokeWidth="1.5"
+                    />
+                  </g>
+                )}
                 <text x={center} y={bottom + 24} textAnchor="middle" fill="#20324a" fontSize="11" fontWeight="500">
                   {year}
                 </text>
@@ -156,11 +162,11 @@ export function YearBars({
             role="group"
             tabIndex={0}
             aria-label={`${year}: ${hospitalName} ${scoreText(score)}${comparisonName ? `, ${comparisonName} ${scoreText(comparisonScore ?? null)}` : ""}, landssnitt ${scoreText(average)}`}
-            className={`group absolute top-0 z-10 h-full w-1/4 rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand ${index === 0 ? "left-0" : index === 1 ? "left-1/4" : index === 2 ? "left-2/4" : "left-3/4"}`}
+            className={`group absolute top-0 z-10 h-full w-1/4 cursor-help rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand ${index === 0 ? "left-0" : index === 1 ? "left-1/4" : index === 2 ? "left-2/4" : "left-3/4"}`}
           >
             <span
               role="tooltip"
-              className={`pointer-events-none absolute top-12 hidden w-52 rounded-xl border border-line bg-white p-3 text-left text-xs shadow-lg group-hover:block group-focus-visible:block ${index === results.length - 1 ? "right-1" : "left-1"}`}
+              className={`pointer-events-none absolute top-2 hidden w-52 rounded-xl border border-line bg-white p-3 text-left text-xs shadow-lg group-hover:block group-focus:block ${index === results.length - 1 ? "right-1" : "left-1"}`}
             >
               <span className="mb-2 block font-semibold text-brand">{year} · {title}</span>
               <span className="flex justify-between gap-3">
@@ -181,6 +187,9 @@ export function YearBars({
           </div>
         ))}
       </div>
+      <p className="mt-1 text-xs leading-relaxed text-muted">
+        Pek, trykk eller fokuser på et år for å se tallene.
+      </p>
       <ul aria-label={`${title}, sammenligning år for år`} className="sr-only">
         {results.map(({ year, score, comparisonScore, average }) => (
           <li key={year}>
