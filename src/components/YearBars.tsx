@@ -53,12 +53,12 @@ export function YearBars({
   const series = [
     {
       name: hospitalName,
-      colorClass: "stroke-chart-hospital",
+      colorClass: "text-chart-hospital stroke-chart-hospital",
       value: (result: YearResult) => result.score,
     },
     {
       name: secondSeriesName,
-      colorClass: "stroke-chart-average",
+      colorClass: "text-chart-average stroke-chart-average",
       value: (result: YearResult) => comparisonName ? result.comparisonScore ?? null : result.average,
     },
   ];
@@ -91,7 +91,8 @@ export function YearBars({
         }}
       >
         <svg
-          aria-hidden="true"
+          role="group"
+          aria-label={title + ", resultater per år"}
           className="block h-auto w-full overflow-visible"
           viewBox="0 0 400 260"
           preserveAspectRatio="none"
@@ -100,72 +101,61 @@ export function YearBars({
             const y = yFor(tick);
             return (
               <g key={tick}>
-                <line x1={left} x2={right} y1={y} y2={y} stroke="#e5edf4" strokeWidth="1" />
-                <text x={left - 8} y={y + 4} textAnchor="end" fill="#657487" fontSize="11">
+                <line aria-hidden="true" x1={left} x2={right} y1={y} y2={y} stroke="#e5edf4" strokeWidth="1" />
+                <text aria-hidden="true" x={left - 8} y={y + 4} textAnchor="end" fill="#657487" fontSize="11">
                   {formatPercentNumber(tick)}
                 </text>
               </g>
             );
           })}
-          <text x={left} y="28" fill="#657487" fontSize="11">Prosent</text>
-          {series.map((item) => {
-            const points = results.map((result, index) => {
-              const value = item.value(result);
-              return value === null ? null : { x: xFor(index), y: yFor(value), year: result.year };
-            });
+          <text aria-hidden="true" x={left} y="28" fill="#657487" fontSize="11">Prosent</text>
+          {results.map((result, index) => {
+            const barWidth = series.length > 1 ? 22 : 30;
+            const gap = series.length > 1 ? 6 : 0;
+            const totalWidth = series.length * barWidth + (series.length - 1) * gap;
+            const startX = xFor(index) - totalWidth / 2;
 
             return (
-              <g key={item.name}>
-                {points.slice(1).map((point, index) => {
-                  const previous = points[index];
-                  if (!previous || !point) return null;
+              <g key={result.year}>
+                {series.map((item, seriesIndex) => {
+                  const value = item.value(result);
+                  if (value === null) return null;
+                  const barHeight = (value / max) * height;
+                  const x = startX + seriesIndex * (barWidth + gap);
+                  const y = bottom - barHeight;
+                  const label = `${result.year}: ${item.name} ${scoreText(value)}`;
+
                   return (
-                    <line
-                      key={previous.year + "-" + point.year}
-                      x1={previous.x}
-                      y1={previous.y}
-                      x2={point.x}
-                      y2={point.y}
-                      className={item.colorClass}
-                      strokeWidth="3.5"
-                      strokeLinecap="round"
+                    <rect
+                      key={item.name}
+                      x={x}
+                      y={y}
+                      width={barWidth}
+                      height={Math.max(barHeight, 2)}
+                      rx="5"
+                      className={`${item.colorClass} fill-current cursor-pointer focus:outline-none`}
+                      fill="currentColor"
+                      role="button"
+                      tabIndex={0}
+                      aria-label={label}
+                      aria-describedby={activeYear === result.year ? tooltipId : undefined}
+                      onMouseEnter={() => setActiveYear(result.year)}
+                      onFocus={() => setActiveYear(result.year)}
+                      onBlur={() => setActiveYear(null)}
+                      onClick={() => setActiveYear(result.year)}
+                      onKeyDown={(event) => {
+                        if (event.key === "Enter" || event.key === " ") setActiveYear(result.year);
+                      }}
                     />
                   );
                 })}
-                {points.map((point) => point && (
-                  <circle
-                    key={point.year}
-                    cx={point.x}
-                    cy={point.y}
-                    r="4"
-                    fill="white"
-                    className={item.colorClass}
-                    strokeWidth="2.5"
-                  />
-                ))}
+                <text aria-hidden="true" x={xFor(index)} y={bottom + 24} textAnchor="middle" fill="#20324a" fontSize="11" fontWeight="500">
+                  {result.year}
+                </text>
               </g>
             );
           })}
-          {results.map(({ year }, index) => (
-            <text key={year} x={xFor(index)} y={bottom + 24} textAnchor="middle" fill="#20324a" fontSize="11" fontWeight="500">
-              {year}
-            </text>
-          ))}
         </svg>
-
-        {results.map(({ year, score, comparisonScore, average }, index) => (
-          <button
-            key={year}
-            type="button"
-            aria-label={year + ": " + hospitalName + " " + scoreText(score) + (comparisonName ? ", " + comparisonName + " " + scoreText(comparisonScore ?? null) : "") + ", landssnitt " + scoreText(average)}
-            aria-describedby={activeYear === year ? tooltipId : undefined}
-            onMouseEnter={() => setActiveYear(year)}
-            onFocus={() => setActiveYear(year)}
-            onBlur={() => setActiveYear(null)}
-            onClick={() => setActiveYear(year)}
-            className={"absolute top-0 z-10 h-full w-1/4 cursor-help rounded-md bg-transparent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand " + (index === 0 ? "left-0" : index === 1 ? "left-1/4" : index === 2 ? "left-2/4" : "left-3/4")}
-          />
-        ))}
 
         {activeResult && (
           <div
