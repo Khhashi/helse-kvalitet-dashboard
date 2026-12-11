@@ -31,11 +31,12 @@ describe("HospitalDetail", () => {
     expect(markup).toContain("Skjul år og tall");
   });
 
-  it("viser verktøytips med sykehusets tall og landssnittet", () => {
+  it("gjør diagramtall tilgjengelige før et år velges", () => {
     const markup = render("Helgeland HF");
-    expect(markup).toContain('role="tooltip"');
-    expect(markup).toContain("2025 · Blødning");
+    expect(markup).toContain('aria-label="2025: Helgelandssykehuset 1,0 %"');
+    expect(markup).toContain("Pek, trykk eller fokuser på et år for å se tallene.");
     expect(markup).toContain("Landssnitt");
+    expect(markup).not.toContain('role="tooltip"');
   });
 
   it("sammenligner valgt sykehus med den valgte konkurrenten og landssnittet", () => {
