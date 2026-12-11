@@ -97,6 +97,33 @@ test("sorterer på resultat, med det beste først", async ({ page }) => {
   expect(scores).toEqual(scores.toSorted((a, b) => b - a));
 });
 
+test("bevarer filter, søk, sortering og sammenligning når siden refresher", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Kvitt plagene" }).click();
+  await page.getByRole("combobox", { name: "År" }).selectOption("2023");
+  await page.getByLabel("Søk etter sykehus eller by").fill("bergen");
+  await expect(rows(page)).toHaveCount(1);
+  await rows(page).getByRole("checkbox", { name: "Sammenlign Bergen" }).check();
+  await page.getByRole("button", { name: "Resultat" }).click();
+  expect(new URL(page.url()).searchParams.get("sok")).toBe("bergen");
+  expect(new URL(page.url()).searchParams.get("sortering")).toBe("darligst");
+
+  await page.reload();
+  await expect(page.getByLabel("Søk etter sykehus eller by")).toHaveValue("bergen");
+  await expect(page.getByRole("combobox", { name: "År" })).toHaveValue("2023");
+  await expect(page.getByRole("button", { name: "Kvitt plagene" })).toHaveAttribute("aria-pressed", "true");
+  await expect(rows(page)).toHaveCount(1);
+  await expect(comparisonRows(page)).toHaveCount(1);
+  await expect(comparisonRows(page)).toContainText("Bergen");
+  expect(new URL(page.url()).searchParams.get("sortering")).toBe("darligst");
+
+  await rows(page).getByRole("link", { name: /Bergen/ }).click();
+  await expect(page).toHaveURL(/\/hospital\/Bergen/);
+  await page.getByRole("link", { name: "Til oversikten" }).click();
+  await expect(page.getByLabel("Søk etter sykehus eller by")).toHaveValue("bergen");
+  await expect(comparisonRows(page)).toContainText("Bergen");
+});
+
 test("sammenligner sykehus ved å trykke på kartet", async ({ page }) => {
   await page.goto("/");
   for (const name of ["Finnmark HF", "Nordland HF", "Bergen HF"]) await clickMap(page, name);
@@ -208,6 +235,29 @@ test("kartet og tallene står stille i bildet når man sammenligner", async ({ p
   await expect(page.getByRole("region", { name: "Sammenligning av valgte helseforetak" })).toContainText("Bergen");
 });
 
+test("kartet går tilbake til oversikten når søket ikke lenger har treff", async ({ page }) => {
+  await page.goto("/");
+  const map = page.getByTestId("kart");
+  await page.getByLabel("Søk etter sykehus eller by").fill("bergen");
+  await expect.poll(async () => map.getAttribute("style")).toContain("scale(1.6)");
+  await page.getByLabel("Søk etter sykehus eller by").fill("finnes-ikke");
+  await expect(rows(page)).toHaveCount(0);
+  await expect
+    .poll(async () => (await map.getAttribute("style"))?.includes("scale(1);"))
+    .toBe(true);
+});
+
+test("søk flytter kartet selv når et sykehus allerede er valgt", async ({ page }) => {
+  await page.goto("/");
+  await rows(page).getByRole("checkbox", { name: "Sammenlign UNN" }).check();
+  const map = page.getByTestId("kart");
+  const initial = (await map.getAttribute("style")) ?? "";
+  await page.getByLabel("Søk etter sykehus eller by").fill("bergen");
+  await expect(rows(page)).toHaveCount(1);
+  await expect.poll(async () => map.getAttribute("style")).not.toBe(initial);
+  await expect.poll(async () => map.getAttribute("style")).toContain("scale(1.6)");
+});
+
 test("kartet glir til sykehuset man peker på eller søker opp", async ({ page }) => {
   await page.goto("/");
   const map = page.getByTestId("kart");
@@ -248,12 +298,23 @@ test("svarer på spørsmål og viser sykehusene i tabellen", async ({ page }) =>
 });
 
 test("svarer fra tallene når KI-en er borte", async ({ page }) => {
-  await page.route("/api/chat", (route) => route.fulfill({ status: 503, json: {} }));
+  let attempts = 0;
+  await page.route("/api/chat", (route) => {
+    attempts += 1;
+    return attempts === 1
+      ? route.fulfill({ status: 503, json: { error: "KI-tjenesten er midlertidig utilgjengelig." } })
+      : route.fulfill({ json: { text: "KI-svar etter nytt forsøk." } });
+  });
   await page.goto("/");
   await page.getByRole("button", { name: "Spør KI" }).click();
   await page.getByLabel("Skriv et spørsmål").fill("Smerter i Tromsø i 2024");
   await page.keyboard.press("Enter");
+  await expect(page.getByRole("log")).toContainText("KI-en kunne ikke svare");
   await expect(page.getByRole("log")).toContainText("UNN: 23,7");
+  await expect(page.getByRole("button", { name: "Prøv spørsmålet igjen" })).toBeVisible();
+  await page.getByRole("button", { name: "Prøv spørsmålet igjen" }).click();
+  await expect(page.getByRole("log")).toContainText("KI-svar etter nytt forsøk.");
+  expect(attempts).toBe(2);
   await expect(page.getByRole("combobox", { name: "År" })).toHaveValue("2024");
 });
 

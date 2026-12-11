@@ -13,6 +13,8 @@ type Props = {
   selected: string[];
   /** Får blå markør. Kartet glir dit, men står stille når man sammenligner. */
   focused: string | null;
+  /** Søket kan flytte kartet selv om sammenligningen allerede har valg. */
+  followFocus: boolean;
   onSelect: (unitName: string) => void;
 };
 
@@ -39,9 +41,10 @@ function Pin({ comparison }: { comparison: Comparison }) {
 }
 
 /** Kartmarkørene kan velges med mus, berøring eller tastatur. */
-export function NorwayMap({ comparisons, selected, focused, onSelect }: Props) {
+export function NorwayMap({ comparisons, selected, focused, followFocus, onSelect }: Props) {
   const unitNames = Object.keys(comparisons);
-  const { x: left, y: top, scale } = getMapView(selected.length > 0 ? null : focused);
+  const mapFocus = followFocus || selected.length === 0 ? focused : null;
+  const { x: left, y: top, scale } = getMapView(mapFocus);
 
   return (
     <div

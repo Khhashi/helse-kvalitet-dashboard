@@ -17,6 +17,7 @@ export function Assistant({ onAsk }: { onAsk: (question: string) => Answer }) {
   const [question, setQuestion] = useState("");
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [isThinking, setIsThinking] = useState(false);
+  const [failedQuestion, setFailedQuestion] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const openRef = useRef<HTMLButtonElement>(null);
   const logRef = useRef<HTMLDivElement>(null);
@@ -32,6 +33,7 @@ export function Assistant({ onAsk }: { onAsk: (question: string) => Answer }) {
   async function ask(text: string) {
     const content = text.trim();
     if (!content || isThinking) return;
+    setFailedQuestion(null);
     const history: ChatMessage[] = [...messages, { role: "user", content }];
     const reply = (answer: string) =>
       setMessages([...history, { role: "assistant", content: answer }]);
@@ -44,8 +46,10 @@ export function Assistant({ onAsk }: { onAsk: (question: string) => Answer }) {
     setIsThinking(true);
     try {
       reply(await askClaude(trimHistory(history)));
-    } catch {
-      reply(`KI-en svarer ikke akkurat nå. Dette fant jeg i tallene:\n${fallback.text}`);
+    } catch (error) {
+      const reason = error instanceof Error ? error.message : "Ukjent feil.";
+      setFailedQuestion(content);
+      reply(`KI-en kunne ikke svare: ${reason}\n\nDette fant jeg i tallene:\n${fallback.text}`);
     } finally {
       setIsThinking(false);
     }
@@ -110,6 +114,15 @@ export function Assistant({ onAsk }: { onAsk: (question: string) => Answer }) {
           </p>
         ))}
         {isThinking && <p className="mr-6 rounded-3xl bg-brand-soft px-4 py-3">Tenker …</p>}
+        {failedQuestion && !isThinking && (
+          <button
+            type="button"
+            onClick={() => ask(failedQuestion)}
+            className="min-h-10 justify-self-start rounded-full border border-accent px-4 text-sm font-medium text-brand hover:bg-brand-soft"
+          >
+            Prøv spørsmålet igjen
+          </button>
+        )}
         {messages.length === 0 &&
           suggestions.map((suggestion) => (
             <button
