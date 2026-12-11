@@ -17,11 +17,15 @@ Et dashboard for kvalitetsdata fra Tonsilleregisteret. Sammenlign helseforetak i
 
 ## Se dashboardet i bruk
 
-To korte videoer viser hvordan dashboardet fungerer på nett og mobil. Velg en visning for å spille av videoen.
+Se nett- og mobilvisningen direkte her. Trykk på avspillingsknappen for å starte videoen.
 
-| Nett | Mobil |
-|:---:|:---:|
-| [▶ Spill av nettvisningen](https://raw.githubusercontent.com/Khhashi/helse-kvalitet-dashboard/main/docs/media/visning-nett.mp4) | [▶ Spill av mobilvisningen](https://raw.githubusercontent.com/Khhashi/helse-kvalitet-dashboard/main/docs/media/visning-mobil.mp4) |
+<table width="100%">
+  <tr><th width="50%">Nett</th><th width="50%">Mobil</th></tr>
+  <tr>
+    <td><video src="https://raw.githubusercontent.com/Khhashi/helse-kvalitet-dashboard/main/docs/media/visning-nett.mp4" controls preload="metadata" width="100%">Nettvisning av dashboardet</video></td>
+    <td><video src="https://raw.githubusercontent.com/Khhashi/helse-kvalitet-dashboard/main/docs/media/visning-mobil.mp4" controls preload="metadata" width="100%">Mobilvisning av dashboardet</video></td>
+  </tr>
+</table>
 
 [Åpne live-demoen](https://helse-kvalitet-dashboard.vercel.app) for å prøve dashboardet selv.
 
