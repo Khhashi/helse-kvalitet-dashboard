@@ -270,7 +270,7 @@ test("detaljsiden er tilgjengelig, også med alle tallene åpne", async ({ page 
 
 test("viser diagramtall når et år velges", async ({ page }) => {
   await page.goto("/hospital/UNN%20HF");
-  await page.getByLabel("Sammenlign med").selectOption({ label: "Bergen" });
+  await page.getByLabel("Sammenlign med").selectOption({ value: "Bergen HF" });
   const year = page.getByRole("button", { name: /^2025: UNN/ }).first();
   await year.click();
   const tooltip = page.getByRole("tooltip").first();
