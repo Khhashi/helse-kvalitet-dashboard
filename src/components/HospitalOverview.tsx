@@ -185,7 +185,7 @@ export function HospitalOverview({ allData, indicators, years, unitNames }: Prop
               <button
                 type="button"
                 onClick={() => update({ selected: [] })}
-                className="min-h-11 shrink-0 cursor-pointer rounded-full bg-brand-soft px-5 font-medium text-brand hover:bg-brand hover:text-white"
+                className="min-h-11 ml-auto shrink-0 cursor-pointer rounded-full bg-brand-soft px-5 font-medium text-brand hover:bg-brand hover:text-white"
               >
                 Vis alle
               </button>
