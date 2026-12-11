@@ -17,17 +17,17 @@ Et dashboard for kvalitetsdata fra Tonsilleregisteret. Sammenlign helseforetak i
 
 ## Grensesnitt
 
-Se korte, animerte forhåndsvisninger med musepeker og klikkmarkeringer. Klikk på en for å åpne videoen. [Åpne live-demoen](https://helse-kvalitet-dashboard.vercel.app) for å bruke dashboardet.
+Se hvordan dashboardet faktisk reagerer på valg: måling og år endres, og valgte sykehus oppdaterer sammenligningstabellen og kartet. Forhåndsvisningene viser ekte klikk i nettleseren. Klikk på en forhåndsvisning for å åpne hele videoen. [Åpne live-demoen](https://helse-kvalitet-dashboard.vercel.app) for å prøve selv.
 
 <table width="100%">
   <tr>
     <td width="50%" align="center">
       <strong>▶ Spill av nettvisningen</strong><br />
-      <a href="docs/media/visning-nett.mp4"><img src="docs/media/visning-nett.gif" width="100%" alt="Forhåndsvisning med musepeker og klikkmarkeringer. Klikk for å åpne nettvideoen" /></a>
+      <a href="docs/media/visning-nett.mp4"><img src="docs/media/visning-nett.gif" width="100%" alt="Ekte klikk endrer måling, år og valgte sykehus. Sammenligningstabell og kart oppdateres. Klikk for å åpne nettvideoen" /></a>
     </td>
     <td width="50%" align="center">
       <strong>▶ Spill av mobilvisningen</strong><br />
-      <a href="docs/media/visning-mobil.mp4"><img src="docs/media/visning-mobil.gif" width="100%" alt="Forhåndsvisning med musepeker og klikkmarkeringer. Klikk for å åpne mobilvideoen" /></a>
+      <a href="docs/media/visning-mobil.mp4"><img src="docs/media/visning-mobil.gif" width="100%" alt="Mobilvisning der valgte sykehus vises i en oppdatert sammenligningstabell. Klikk for å åpne mobilvideoen" /></a>
     </td>
   </tr>
 </table>
