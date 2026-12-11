@@ -23,11 +23,11 @@ Spill av forhåndsvisningene direkte her. Nett- og mobilvisningen vises ved side
   <tr>
     <td width="50%" align="center">
       <strong>Nettvisning</strong><br />
-      <a href="docs/media/visning-nett.mp4">![](docs/media/visning-nett.mp4)</a>
+      <a href="docs/media/visning-nett.mp4"><img src="docs/media/visning-nett.gif" width="100%" alt="Animert forhåndsvisning. Klikk for å spille nettvideoen" /></a>
     </td>
     <td width="50%" align="center">
       <strong>Mobilvisning</strong><br />
-      <a href="docs/media/visning-mobil.mp4">![](docs/media/visning-mobil.mp4)</a>
+      <a href="docs/media/visning-mobil.mp4"><img src="docs/media/visning-mobil.gif" width="100%" alt="Animert forhåndsvisning. Klikk for å spille mobilvideoen" /></a>
     </td>
   </tr>
 </table>
