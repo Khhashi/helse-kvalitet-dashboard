@@ -270,10 +270,12 @@ test("detaljsiden er tilgjengelig, også med alle tallene åpne", async ({ page 
 
 test("viser diagramtall når et år velges", async ({ page }) => {
   await page.goto("/hospital/UNN%20HF");
-  const year = page.locator('[role="group"][aria-label^="2025:"]').first();
+  await page.getByLabel("Sammenlign med").selectOption({ label: "Bergen" });
+  const year = page.locator('button[aria-label^="2025:"]').first();
   await year.click();
-  const tooltip = year.getByRole("tooltip");
+  const tooltip = page.getByRole("tooltip").first();
   await expect(tooltip).toBeVisible();
+  await expect(tooltip).toContainText("Bergen");
   await expect(tooltip).toContainText("Landssnitt");
   await expect(page.getByText("Pek, trykk eller fokuser på et år for å se tallene.").first()).toBeVisible();
   await expectAccessible(page);
