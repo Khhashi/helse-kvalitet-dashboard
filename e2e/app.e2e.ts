@@ -385,10 +385,25 @@ test("viser diagramtall når et år velges", async ({ page }) => {
   await expect(tooltip).toBeVisible();
   await expect(tooltip).toContainText("Bergen");
   await expect(tooltip).toContainText("Landssnitt");
+  await expect(page.getByText("Stolpene sammenligner UNN og Bergen.")).toBeVisible();
   await expect(page.getByText("Pek, trykk eller fokuser på et år for å se tallene.").first()).toBeVisible();
   await expectAccessible(page);
 });
 
+test("lukker diagramtall med et nytt trykk på mobil", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "Testen bruker berøringsinput");
+  await page.goto("/hospital/UNN%20HF");
+  const year = page.getByRole("button", { name: /^2025: UNN/ }).first();
+  const box = await year.boundingBox();
+  expect(box).not.toBeNull();
+  const x = box!.x + box!.width / 2;
+  const y = box!.y + box!.height / 2;
+
+  await page.touchscreen.tap(x, y);
+  await expect(page.getByRole("tooltip").first()).toBeVisible();
+  await page.touchscreen.tap(x, y);
+  await expect(page.getByRole("tooltip").first()).toBeHidden();
+});
 test("ukjente adresser gir 404, og ukjente valg gir standardvisningen", async ({ page }) => {
   expect((await page.goto("/hospital/finnes-ikke"))?.status()).toBe(404);
 
