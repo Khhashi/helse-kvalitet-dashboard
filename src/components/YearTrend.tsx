@@ -141,7 +141,9 @@ export function YearTrend({
             {item.name}
           </span>
         ))}
-        <span className="text-muted">Prosent · velg et år for å se verdiene</span>
+        <span className="text-muted">
+          Prosent{results.some(({ score }) => score === null) && " · – betyr ingen tall"} · velg et år for å se verdiene
+        </span>
       </figcaption>
 
       <svg
