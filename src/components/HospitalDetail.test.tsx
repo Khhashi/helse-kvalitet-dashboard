@@ -41,7 +41,7 @@ describe("HospitalDetail", () => {
 
   it("sammenligner valgt sykehus med den valgte konkurrenten og landssnittet", () => {
     const markup = render("Helgeland HF", "Møre og Romsdal HF");
-    expect(markup).toContain("Sammenlign med");
+    expect(markup).toContain("Vis også tall for");
     expect(markup).toContain(">Helgelandssykehuset</span>");
     expect(markup).toContain(">Møre og Romsdal</span>");
     expect(markup).toContain(">1,0 %</strong>");
