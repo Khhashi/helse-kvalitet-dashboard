@@ -46,10 +46,9 @@ export function Assistant({ onAsk }: { onAsk: (question: string) => Answer }) {
     setIsThinking(true);
     try {
       reply(await askClaude(trimHistory(history)));
-    } catch (error) {
-      const reason = error instanceof Error ? error.message : "Ukjent feil.";
+    } catch {
       setFailedQuestion(content);
-      reply(`KI-en kunne ikke svare: ${reason}\n\nDette fant jeg i tallene:\n${fallback.text}`);
+      reply(`Dette fant jeg i tallene:\n${fallback.text}`);
     } finally {
       setIsThinking(false);
     }

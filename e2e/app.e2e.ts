@@ -309,7 +309,8 @@ test("svarer fra tallene når KI-en er borte", async ({ page }) => {
   await page.getByRole("button", { name: "Spør KI" }).click();
   await page.getByLabel("Skriv et spørsmål").fill("Smerter i Tromsø i 2024");
   await page.keyboard.press("Enter");
-  await expect(page.getByRole("log")).toContainText("KI-en kunne ikke svare");
+  await expect(page.getByRole("log")).not.toContainText("KI-en kunne ikke svare");
+  await expect(page.getByRole("log")).toContainText("Dette fant jeg i tallene");
   await expect(page.getByRole("log")).toContainText("UNN: 23,7");
   await expect(page.getByRole("button", { name: "Prøv spørsmålet igjen" })).toBeVisible();
   await page.getByRole("button", { name: "Prøv spørsmålet igjen" }).click();
