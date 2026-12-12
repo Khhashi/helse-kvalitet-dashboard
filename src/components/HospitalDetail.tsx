@@ -67,7 +67,7 @@ export function HospitalDetail({
             htmlFor="hospital-comparison"
             className="mb-2 block text-xs font-semibold tracking-wide text-muted uppercase"
           >
-            Sammenlign med
+            Vis også tall for
           </label>
           <div className="relative">
             <select
@@ -89,7 +89,7 @@ export function HospitalDetail({
               <button
                 type="button"
                 onClick={() => updateComparison("")}
-                aria-label="Fjern sammenligning"
+                aria-label="Fjern valgt foretak"
                 className="absolute top-1/2 right-10 flex size-8 -translate-y-1/2 items-center justify-center rounded-full text-muted hover:bg-brand-soft hover:text-brand"
               >
                 ×
@@ -104,8 +104,8 @@ export function HospitalDetail({
           </div>
           <p className="mt-2 min-h-14 text-xs leading-relaxed text-muted lg:min-h-9">
             {comparisonName
-              ? `Grafene sammenligner ${getShortName(hospitalName)} og ${getShortName(comparisonName)}. Landssnittet vises også.`
-              : "Velg et sykehus for å se resultatene ved siden av hverandre."}
+              ? `Grafene viser tall for ${getShortName(hospitalName)} og ${getShortName(comparisonName)}. Landssnittet vises også.`
+              : "Velg et sykehus for å se tallene ved siden av hverandre."}
           </p>
         </div>
       </div>
