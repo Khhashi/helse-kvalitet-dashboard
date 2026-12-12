@@ -79,7 +79,7 @@ export function YearBars({
   const yearCount = Math.max(results.length - 1, 1);
   const xFor = (index: number) => left + ((right - left) * index) / yearCount;
   const yFor = (value: number) => bottom - (value / max) * height;
-  const ticks = [max, max / 2, 0];
+  const ticks = [max, max * 0.75, max / 2, max * 0.25, 0];
   const linePoints = (item: Series) =>
     results
       .map((result, index) => {
