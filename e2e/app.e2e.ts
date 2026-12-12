@@ -277,6 +277,21 @@ test("kartet og tallene står stille i bildet når man sammenligner", async ({ p
   await expect(page.getByRole("region", { name: "Sammenligning av valgte helseforetak" })).toContainText("Bergen");
 });
 
+test("zoomer kartet inn når man peker på en by", async ({ page, isMobile }) => {
+  test.skip(isMobile, "Zoom styres av musepeker");
+  await page.goto("/");
+  const map = page.getByTestId("kart");
+  const bergen = page
+    .getByRole("group", { name: "Sammenlign helseforetak på kartet" })
+    .getByRole("button", { name: /Legg til Bergen, Bergen/ })
+    .first();
+
+  await bergen.hover();
+  await expect.poll(async () => map.getAttribute("style")).toContain("scale(1.6)");
+  await page.mouse.move(10, 10);
+  await expect.poll(async () => map.getAttribute("style")).toContain("scale(1)");
+});
+
 test("kartet går tilbake til oversikten når søket ikke lenger har treff", async ({ page }) => {
   await page.goto("/");
   const map = page.getByTestId("kart");
@@ -406,6 +421,7 @@ test("viser begge siste resultatene og faste verdier i alle detaljgrafer", async
   await expect(graphs).toHaveCount(3);
   await expect(page.getByText("2,2 %", { exact: true }).first()).toBeVisible();
   await expect(page.getByText("1,7 %", { exact: true })).toBeVisible();
+  await expect(page.getByTestId("bar-value").first()).toHaveText(/^\\d,\\d%$/);
 
   for (const graph of await graphs.all()) {
     await expect(graph.getByRole("button").first()).toHaveAccessibleName(/Landssnitt/);
