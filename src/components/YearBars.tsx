@@ -71,10 +71,10 @@ export function YearBars({
 
   const max = chartMaximum(results);
   const left = 38;
-  const right = 304;
-  const labelX = 314;
-  const top = 30;
-  const bottom = 208;
+  const right = 292;
+  const labelX = 310;
+  const top = 34;
+  const bottom = 258;
   const height = bottom - top;
   const yearCount = Math.max(results.length - 1, 1);
   const xFor = (index: number) => left + ((right - left) * index) / yearCount;
@@ -97,9 +97,9 @@ export function YearBars({
         })
       : [];
   endLabels.sort((first, second) => first.pointY - second.pointY);
-  const labelMinY = top + 10;
-  const labelMaxY = bottom - 4;
-  const labelGap = 14;
+  const labelMinY = top + 14;
+  const labelMaxY = bottom - 10;
+  const labelGap = 22;
   endLabels.forEach((label, index) => {
     label.labelY = Math.max(labelMinY, Math.min(label.pointY, labelMaxY));
     if (index > 0) {
@@ -147,7 +147,7 @@ export function YearBars({
         role="group"
         aria-label={title + ", resultater per år"}
         className="block h-auto w-full overflow-visible"
-        viewBox="0 0 400 250"
+        viewBox="0 0 400 300"
         preserveAspectRatio="none"
       >
         {ticks.map((tick) => {
