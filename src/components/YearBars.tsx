@@ -106,7 +106,7 @@ export function YearBars({
           </span>
         ))}
         <span className="text-muted">
-          Prosent{results.some(({ score }) => score === null) && " · ingen tall vises som tom plass"}
+          Prosent{results.some(({ score }) => score === null) && " · – betyr ingen tall"}
         </span>
       </figcaption>
 
