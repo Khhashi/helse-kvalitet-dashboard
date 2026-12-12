@@ -11,7 +11,7 @@
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-06B6D4?logo=tailwindcss&logoColor=white)
 ![Playwright](https://img.shields.io/badge/Playwright-2EAD33)
 
-Helsekvalitet viser kvalitetsdata fra Tonsilleregisteret. Her kan du sammenligne helseforetak i en tabell og på et kart. Du kan også åpne en side med tall for hvert helseforetak. Appen er laget med Next.js, React og TypeScript.
+Helsekvalitet viser kvalitetsdata fra Tonsilleregisteret. Her kan du se tall for helseforetak i en tabell og på et kart. Du kan også åpne en side med tall for hvert helseforetak. Appen er laget med Next.js, React og TypeScript.
 
 **[Live demo ↗](https://helse-kvalitet-dashboard.vercel.app)** | **[Utgivelse v0.1.0](https://github.com/Khhashi/helse-kvalitet-dashboard/releases/tag/v0.1.0)** | **[Arkitektur](docs/ARCHITECTURE.md)** | **[Sikkerhet](SECURITY.md)** | **[Bidra](CONTRIBUTING.md)**
 
@@ -31,21 +31,21 @@ Forhåndsvisningene viser dashboardet på stor skjerm og mobil. Klikk på et bil
 
 ## Dette kan du gjøre
 
-**Sammenlign helseforetak**
+**Kvalitetsdata for foretak**
 - Se tall for blødning, smerter og symptomfrihet.
 - Søk etter et helseforetak eller sted. Velg år og sorter listen.
-- Velg foretak i tabellen eller på kartet for å sammenligne dem.
+- Velg foretak i tabellen eller på kartet for å se tallene deres.
 - Søk etter en by eller et foretak for å zoome inn på kartet.
 - Åpne et foretak for å se stolpediagrammer med tall for hvert år.
 - Del valgene dine med en lenke.
-- Sammenlign med snittet for alle foretak.
-- På mobil vises sammenligninger som kort, uten sideveis rulling.
+- Se tallene opp mot snittet for alle foretak.
+- På mobil vises valgte foretak som kort, uten sideveis rulling.
 - Få beskjed hvis det mangler tall for valgt år eller resultat.
 
 **Se detaljer**
 - Se hvordan tallene har endret seg fra år til år.
 - Velg et annet foretak og se de siste resultatene ved siden av hverandre.
-- Sammenlign foretakene med landssnittet.
+- Se foretakenes tall opp mot landssnittet.
 - Velg et år for å se tallene i panelet under grafen.
 - Se usikkerheten i tallene og hvor mange pasienter de bygger på.
 - Forskjeller fra snittet vises bare når tallene gir grunnlag for det.
