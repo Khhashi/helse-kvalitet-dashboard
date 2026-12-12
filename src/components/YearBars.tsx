@@ -1,4 +1,4 @@
-import { Fragment, useId, useState } from "react";
+import { useId, useState } from "react";
 import { formatPercentNumber, formatScore } from "@/lib/format";
 
 export type YearResult = {
@@ -81,7 +81,7 @@ export function YearBars({
   const barWidth = Math.min(22, groupWidth * 0.22);
   const barGap = Math.min(5, groupWidth * 0.06);
   const totalBarWidth = series.length * barWidth + (series.length - 1) * barGap;
-  const ticks = [max, max / 2, 0];
+  const ticks = [max, max * 0.75, max / 2, max * 0.25, 0];
   const activeResult = results.find((result) => result.year === activeYear) ?? null;
   const tooltipId = activeResult ? chartId + "-year-tooltip-" + activeResult.year : undefined;
   const toggleActiveYear = (year: number) => {
@@ -106,7 +106,7 @@ export function YearBars({
           </span>
         ))}
         <span className="text-muted">
-          Prosent{results.some(({ score }) => score === null) && " · – betyr ingen tall"} · velg et år for å se verdiene
+          Prosent{results.some(({ score }) => score === null) && " · – betyr ingen tall"}
         </span>
       </figcaption>
 
@@ -131,6 +131,22 @@ export function YearBars({
         <text aria-hidden="true" x={left} y="26" fill="#657487" fontSize="11">Prosent</text>
 
         {results.map((result, index) => {
+          if (activeYear !== result.year) return null;
+          return (
+            <rect
+              key={result.year}
+              aria-hidden="true"
+              x={xFor(index) - groupWidth * 0.42}
+              y={top - 8}
+              width={groupWidth * 0.84}
+              height={height + 44}
+              rx="8"
+              fill="#e0f1ff"
+            />
+          );
+        })}
+
+        {results.map((result, index) => {
           const startX = xFor(index) - totalBarWidth / 2;
           return (
             <g key={result.year} aria-hidden="true">
@@ -141,27 +157,15 @@ export function YearBars({
                 const barX = startX + seriesIndex * (barWidth + barGap);
                 const barY = bottom - barHeight;
                 return (
-                  <Fragment key={item.name}>
-                    <rect
-                      x={barX}
-                      y={barY}
-                      width={barWidth}
-                      height={Math.max(barHeight, value > 0 ? 2 : 0)}
-                      rx="4"
-                      className={"fill-current " + item.colorClass}
-                    />
-                    <text
-                      data-testid="bar-value"
-                      x={barX + barWidth / 2}
-                      y={Math.max(top - 5, barY - 4)}
-                      textAnchor="middle"
-                      fill="#1f2c3d"
-                      fontSize={series.length === 3 ? 8.5 : 9}
-                      fontWeight="600"
-                    >
-                      {formatPercentNumber(value)}%
-                    </text>
-                  </Fragment>
+                  <rect
+                    key={item.name}
+                    x={barX}
+                    y={barY}
+                    width={barWidth}
+                    height={Math.max(barHeight, value > 0 ? 2 : 0)}
+                    rx="4"
+                    className={"fill-current " + item.colorClass}
+                  />
                 );
               })}
             </g>
