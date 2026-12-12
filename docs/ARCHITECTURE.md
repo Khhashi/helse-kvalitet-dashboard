@@ -66,7 +66,7 @@ flowchart TB
         Overview[HospitalOverview<br/>klient]
         List[ResultList<br/>navn, tall og stolpe]
         Detail[HospitalDetail<br/>server]
-        Trend[YearTrend<br/>linjer og verdipanel]
+        Bars[YearBars<br/>stolper og verdipanel]
     end
 
     JSON --> DataTs
@@ -75,7 +75,7 @@ flowchart TB
     Home --> Overview
     Page --> Detail
     Overview --> List
-    Detail --> Trend
+    Detail --> Bars
     Overview --> Filters
     Overview --> View
     List --> Stats
@@ -109,7 +109,7 @@ flowchart TB
 2. Valget skrives til URL-en, og `HospitalOverview` leser visningen derfra.
 3. Funksjonene i `lib/filters.ts` og `lib/stats.ts` filtrerer, sorterer og regner ut snitt.
 4. Listen oppdateres umiddelbart uten nye kall til en server.
-5. På detaljsiden skrives valgt sammenligningssykehus til `?compare=...`; linjegrafene viser begge foretakene og landssnittet per år, og verdiene vises i et fast panel under grafen.
+5. På detaljsiden skrives valgt sammenligningssykehus til `?compare=...`; stolpediagrammene viser begge foretakene og landssnittet per år, og verdiene vises i et fast panel under grafen.
 
 `dynamicParams = false` gjør at ukjente helseforetak i URL-en gir 404 i stedet for en tom side.
 
@@ -178,10 +178,10 @@ Metadataene angir også `score_direction`: lavere score er ønskelig for reinnle
 - *Alternativ:* Lagre valgene bare i komponenttilstand.
 - *Hvorfor:* Brukeren kan oppdatere eller dele detaljsiden uten at sammenligningsvalget forsvinner.
 
-**ADR-8: Linjegrafer uten et stort grafbibliotek**
-- *Valg:* SVG tegner én linje per valgt sykehus og landssnittet. Et fast panel under grafen viser verdiene for valgt år.
-- *Alternativ:* Stolpediagram eller punkter med usikkerhetsintervall.
-- *Hvorfor:* Målet er å vise utviklingen år for år. Linjene gjør retningen enklere å følge, mens det faste verdipanelet slipper å flytte seg over grafen eller dekke tallene.
+**ADR-8: Stolpediagrammer uten et stort grafbibliotek**
+- *Valg:* SVG tegner grupperte stolper for valgt sykehus, sammenligningssykehuset og landssnittet. Et fast panel under grafen viser verdiene for valgt år.
+- *Alternativ:* Linjediagram eller punkter med usikkerhetsintervall.
+- *Hvorfor:* Separate stolper gjør det enkelt å sammenligne sykehusene og landssnittet for hvert år. Det faste verdipanelet flytter seg ikke over grafen eller dekker tallene.
 
 **ADR-9: Content Security Policy uten nonce**
 - *Valg:* Bare eget domene er tillatt, men med `'unsafe-inline'` for skript og stil.
