@@ -70,18 +70,17 @@ export function YearBars({
   ];
 
   const max = chartMaximum(results);
-  const left = 42;
-  const right = 394;
-  const top = 100;
-  const bottom = 210;
-  const height = bottom - top;
-  const groupWidth = (right - left) / Math.max(results.length, 1);
-  const xFor = (index: number) => left + groupWidth * (index + 0.5);
-  const yFor = (value: number) => bottom - (value / max) * height;
-  const barWidth = Math.min(22, groupWidth * 0.22);
-  const barGap = Math.min(5, groupWidth * 0.06);
-  const totalBarWidth = series.length * barWidth + (series.length - 1) * barGap;
-  const ticks = [max, max / 2, 0];
+  const left = 104;
+  const right = 366;
+  const top = 48;
+  const yearBandHeight = 46;
+  const bottom = top + Math.max(results.length, 1) * yearBandHeight;
+  const chartHeight = bottom + 38;
+  const xFor = (value: number) => left + (value / max) * (right - left);
+  const yForYear = (yearIndex: number, seriesIndex: number) =>
+    top + yearIndex * yearBandHeight + yearBandHeight / 2 +
+    (seriesIndex - (series.length - 1) / 2) * 16;
+  const ticks = [0, max / 4, max / 2, (max * 3) / 4, max];
   const activeResult = results.find((result) => result.year === activeYear) ?? null;
   const tooltipId = activeResult ? chartId + "-year-tooltip-" + activeResult.year : undefined;
   const toggleActiveYear = (year: number) => {
@@ -114,15 +113,15 @@ export function YearBars({
         role="group"
         aria-label={title + ", resultater per år"}
         className="block h-auto w-full overflow-visible"
-        viewBox="0 0 400 250"
+        viewBox={`0 0 400 ${chartHeight}`}
         preserveAspectRatio="none"
       >
         {ticks.map((tick) => {
-          const y = yFor(tick);
+          const x = xFor(tick);
           return (
             <g key={tick}>
-              <line aria-hidden="true" x1={left} x2={right} y1={y} y2={y} stroke="#e5edf4" strokeWidth="1" />
-              <text aria-hidden="true" x={left - 8} y={y + 4} textAnchor="end" fill="#657487" fontSize="11">
+              <line aria-hidden="true" x1={x} x2={x} y1={top} y2={bottom} stroke="#e5edf4" strokeWidth="1" />
+              <text aria-hidden="true" x={x} y={bottom + 22} textAnchor="middle" fill="#657487" fontSize="11">
                 {formatPercentNumber(tick)}
               </text>
             </g>
@@ -130,33 +129,31 @@ export function YearBars({
         })}
         <text aria-hidden="true" x={left} y="26" fill="#657487" fontSize="11">Prosent</text>
 
-        {results.map((result, index) => {
-          const startX = xFor(index) - totalBarWidth / 2;
+        {results.map((result, yearIndex) => {
+          const yearCenter = top + yearIndex * yearBandHeight + yearBandHeight / 2;
           return (
             <g key={result.year} aria-hidden="true">
               {series.map((item, seriesIndex) => {
                 const value = item.value(result);
                 if (value === null) return null;
-                const barHeight = (value / max) * height;
-                const barX = startX + seriesIndex * (barWidth + barGap);
-                const barY = bottom - barHeight;
+                const pointX = xFor(value);
+                const pointY = yForYear(yearIndex, seriesIndex);
+                const labelOnLeft = pointX > right - 54;
                 return (
                   <Fragment key={item.name}>
-                    <rect
-                      x={barX}
-                      y={barY}
-                      width={barWidth}
-                      height={Math.max(barHeight, value > 0 ? 2 : 0)}
-                      rx="4"
+                    <circle
+                      cx={pointX}
+                      cy={pointY}
+                      r="5"
                       className={"fill-current " + item.colorClass}
                     />
                     <text
-                      data-testid="bar-value"
-                      x={barX + barWidth / 2}
-                      y={barY - 8 - seriesIndex * 24}
-                      textAnchor="middle"
+                      data-testid="dot-value"
+                      x={pointX + (labelOnLeft ? -9 : 9)}
+                      y={pointY + 4}
+                      textAnchor={labelOnLeft ? "end" : "start"}
                       className={"fill-current " + item.colorClass}
-                      fontSize={22}
+                      fontSize="13"
                       fontWeight="700"
                     >
                       {formatPercentNumber(value)}%
@@ -168,57 +165,60 @@ export function YearBars({
           );
         })}
 
-        {results.map((result, index) => (
-          <g
-            key={result.year}
-            role="button"
-            tabIndex={0}
-            aria-label={
-              result.year + ": " +
-              series.map((item) => item.name + " " + scoreText(item.value(result))).join(", ")
-            }
-            aria-describedby={activeYear === result.year ? tooltipId : undefined}
-            className="cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-            onPointerEnter={(event) => {
-              if (event.pointerType === "mouse") setActiveYear(result.year);
-            }}
-            onPointerDown={(event) => {
-              if (event.pointerType !== "mouse") toggleActiveYear(result.year);
-            }}
-            onFocus={() => setActiveYear(result.year)}
-            onBlur={() => setActiveYear(null)}
-            onClick={(event) => {
-              if (event.detail === 0) setActiveYear(result.year);
-            }}
-            onKeyDown={(event) => {
-              if (event.key === "Enter" || event.key === " ") {
-                event.preventDefault();
-                setActiveYear(result.year);
+        {results.map((result, index) => {
+          const rowTop = top + index * yearBandHeight;
+          return (
+            <g
+              key={result.year}
+              role="button"
+              tabIndex={0}
+              aria-label={
+                result.year + ": " +
+                series.map((item) => item.name + " " + scoreText(item.value(result))).join(", ")
               }
-            }}
-          >
-            <rect
-              aria-hidden="true"
-              x={xFor(index) - groupWidth * 0.45}
-              y={top}
-              width={groupWidth * 0.9}
-              height={height + 34}
-              fill="transparent"
-              pointerEvents="all"
-            />
-            <text
-              aria-hidden="true"
-              x={xFor(index)}
-              y={bottom + 25}
-              textAnchor="middle"
-              fill="#20324a"
-              fontSize="11"
-              fontWeight="500"
+              aria-describedby={activeYear === result.year ? tooltipId : undefined}
+              className="cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              onPointerEnter={(event) => {
+                if (event.pointerType === "mouse") setActiveYear(result.year);
+              }}
+              onPointerDown={(event) => {
+                if (event.pointerType !== "mouse") toggleActiveYear(result.year);
+              }}
+              onFocus={() => setActiveYear(result.year)}
+              onBlur={() => setActiveYear(null)}
+              onClick={(event) => {
+                if (event.detail === 0) setActiveYear(result.year);
+              }}
+              onKeyDown={(event) => {
+                if (event.key === "Enter" || event.key === " ") {
+                  event.preventDefault();
+                  setActiveYear(result.year);
+                }
+              }}
             >
-              {result.year}
-            </text>
-          </g>
-        ))}
+              <rect
+                aria-hidden="true"
+                x="0"
+                y={rowTop}
+                width="400"
+                height={yearBandHeight}
+                fill="transparent"
+                pointerEvents="all"
+              />
+              <text
+                aria-hidden="true"
+                x="16"
+                y={rowTop + yearBandHeight / 2 + 4}
+                textAnchor="start"
+                fill="#20324a"
+                fontSize="12"
+                fontWeight="600"
+              >
+                {result.year}
+              </text>
+            </g>
+          );
+        })}
       </svg>
 
       <div className="mt-3 min-h-28">
