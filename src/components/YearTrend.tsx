@@ -219,12 +219,12 @@ export function YearTrend({
             onFocus={() => setActiveYear(result.year)}
             onBlur={() => setActiveYear(null)}
             onClick={(event) => {
-              if (event.detail === 0) toggleActiveYear(result.year);
+              if (event.detail === 0) setActiveYear(result.year);
             }}
             onKeyDown={(event) => {
               if (event.key === "Enter" || event.key === " ") {
                 event.preventDefault();
-                toggleActiveYear(result.year);
+                setActiveYear(result.year);
               }
             }}
           >
