@@ -49,7 +49,7 @@ async function readScores(page: Page) {
 test("viser alle sykehus, også på den smaleste mobilen", async ({ page, isMobile }) => {
   await page.goto("/");
   if (!isMobile) {
-    const heading = page.getByRole("heading", { name: "Resultater over tid" });
+    const heading = page.getByRole("heading", { name: "Kvalitetsdata for helseforetak" });
     await expect(heading).toHaveCSS("white-space", "nowrap");
     expect(await heading.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
   }
