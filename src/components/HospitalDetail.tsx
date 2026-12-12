@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { YearBars } from "@/components/YearBars";
+import { YearTrend } from "@/components/YearTrend";
 import { ComparisonMark, comparisonLabels } from "@/components/ComparisonMark";
 import { filterByIndicator, filterByYear } from "@/lib/filters";
 import { formatInterval, formatScore } from "@/lib/format";
@@ -98,7 +98,7 @@ export function HospitalDetail({
           </div>
           <p className="mt-2 text-xs leading-relaxed text-muted">
             {comparisonName
-              ? `Stolpene sammenligner ${getShortName(hospitalName)} og ${getShortName(comparisonName)}. Pek på et år for å se landssnittet.`
+              ? `Grafene sammenligner ${getShortName(hospitalName)} og ${getShortName(comparisonName)}. Landssnittet vises også.`
               : "Velg et sykehus for å se resultatene ved siden av hverandre."}
           </p>
         </div>
@@ -111,13 +111,16 @@ export function HospitalDetail({
             .filter((row) => row.unit_name === hospitalName)
             .sort((a, b) => b.year - a.year);
           const comparisonRows = comparisonName
-            ? indicatorRows.filter((row) => row.unit_name === comparisonName)
+            ? indicatorRows
+                .filter((row) => row.unit_name === comparisonName)
+                .sort((a, b) => b.year - a.year)
             : [];
           const averages = years.map((year) => ({
             year,
             average: weightedAverage(filterByYear(indicatorRows, year)),
           }));
           const latest = rows[0];
+          const comparisonLatest = comparisonRows[0];
           const latestAverage = averages.find((item) => item.year === latest?.year)?.average ?? 0;
           const comparison =
             latest && compareToAverage(latest, latestAverage, indicator.score_direction);
@@ -132,13 +135,43 @@ export function HospitalDetail({
               ) : (
                 <>
                   <h2 className="text-xl font-semibold text-brand">{indicator.plain_title}</h2>
-                  <p className="mt-4 mb-8 leading-snug lg:min-h-20">
-                    <strong className="mb-1 block text-5xl font-semibold tracking-tighter text-accent">
-                      {formatScore(latest.score)}
-                    </strong>
-                    {indicator.plain_result} i {latest.year}
-                  </p>
-                  <YearBars
+                  <div className="mt-4 mb-8 lg:min-h-20">
+                    {comparisonName ? (
+                      <div className="grid grid-cols-2 gap-2">
+                        {[
+                          { name: hospitalName, row: latest },
+                          { name: comparisonName, row: comparisonLatest },
+                        ].map(({ name, row }) => (
+                          <div key={name} className="min-w-0 rounded-2xl bg-ground p-3">
+                            <span className="block truncate text-xs font-semibold text-muted">
+                              {getShortName(name)}
+                            </span>
+                            {row ? (
+                              <>
+                                <strong className="mt-1 block text-4xl font-semibold tracking-tighter text-accent">
+                                  {formatScore(row.score)}
+                                </strong>
+                                <span className="text-xs text-muted">i {row.year}</span>
+                              </>
+                            ) : (
+                              <span className="mt-2 block text-sm text-muted">Ingen tall</span>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="leading-snug">
+                        <strong className="mb-1 block text-5xl font-semibold tracking-tighter text-accent">
+                          {formatScore(latest.score)}
+                        </strong>
+                        {indicator.plain_result} i {latest.year}
+                      </p>
+                    )}
+                    {comparisonName && (
+                      <p className="mt-2 text-xs leading-relaxed text-muted">{indicator.plain_result}</p>
+                    )}
+                  </div>
+                  <YearTrend
                     title={indicator.plain_title}
                     hospitalName={getShortName(hospitalName)}
                     comparisonName={comparisonName ? getShortName(comparisonName) : undefined}

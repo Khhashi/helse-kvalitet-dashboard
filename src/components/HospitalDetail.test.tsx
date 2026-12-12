@@ -34,7 +34,7 @@ describe("HospitalDetail", () => {
   it("gjør diagramtall tilgjengelige før et år velges", () => {
     const markup = render("Helgeland HF");
     expect(markup).toContain('aria-label="2025: Helgelandssykehuset 1,0 %, Landssnitt 4,7 %"');
-    expect(markup).toContain("Pek, trykk eller fokuser på et år for å se tallene.");
+    expect(markup).toContain("Pek, trykk eller fokuser på et år. Verdiene vises her uten å dekke grafen.");
     expect(markup).toContain("Landssnitt");
     expect(markup).not.toContain('role="tooltip"');
   });
@@ -42,7 +42,10 @@ describe("HospitalDetail", () => {
   it("sammenligner valgt sykehus med den valgte konkurrenten og landssnittet", () => {
     const markup = render("Helgeland HF", "Møre og Romsdal HF");
     expect(markup).toContain("Sammenlign med");
-    expect(markup).toContain("Møre og Romsdal");
+    expect(markup).toContain(">Helgelandssykehuset</span>");
+    expect(markup).toContain(">Møre og Romsdal</span>");
+    expect(markup).toContain(">1,0 %</strong>");
+    expect(markup).toContain(">1,7 %</strong>");
     expect(markup).toContain("Møre og Romsdal HF");
     expect(markup).toContain("Landssnitt");
     expect(markup).toContain("Møre og Romsdal 1,7 %");

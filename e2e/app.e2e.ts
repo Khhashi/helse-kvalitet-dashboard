@@ -399,18 +399,30 @@ test("detaljsiden er tilgjengelig, også med alle tallene åpne", async ({ page 
   await expectNoSidewaysScroll(page);
 });
 
-test("viser landssnittet som egen stolpe og tooltip i alle detaljgrafer", async ({ page }) => {
+test("viser begge siste resultatene og faste verdier i alle detaljgrafer", async ({ page }) => {
   await page.goto("/hospital/Bergen%20HF");
   await page.getByLabel("Sammenlign med").selectOption({ value: "Møre og Romsdal HF" });
   const graphs = page.locator("figure");
   await expect(graphs).toHaveCount(3);
+  await expect(page.getByText("2,2 %", { exact: true }).first()).toBeVisible();
+  await expect(page.getByText("1,7 %", { exact: true })).toBeVisible();
 
   for (const graph of await graphs.all()) {
     await expect(graph.getByRole("button").first()).toHaveAccessibleName(/Landssnitt/);
   }
 
+  await graphs.nth(0).getByRole("button", { name: /^2022:/ }).click();
+  const panel = graphs.nth(0).getByRole("tooltip");
+  const firstPosition = await panel.boundingBox();
+  await graphs.nth(0).getByRole("button", { name: /^2025:/ }).click();
+  const nextPosition = await panel.boundingBox();
+  expect(firstPosition).not.toBeNull();
+  expect(nextPosition).not.toBeNull();
+  expect(nextPosition!.x).toBe(firstPosition!.x);
+  expect(nextPosition!.y).toBe(firstPosition!.y);
+
   await graphs.nth(0).getByRole("button", { name: /^2024:/ }).click();
-  await expect(page.getByRole("tooltip")).toContainText("5,1 %");
+  await expect(panel).toContainText("5,1 %");
   await graphs.nth(1).getByRole("button", { name: /^2023:/ }).click();
   await expect(page.getByRole("tooltip")).toContainText("Smerter");
   await expect(page.getByRole("tooltip")).toContainText("16,0 %");
@@ -428,8 +440,8 @@ test("viser diagramtall når et år velges", async ({ page }) => {
   await expect(tooltip).toBeVisible();
   await expect(tooltip).toContainText("Bergen");
   await expect(tooltip).toContainText("Landssnitt");
-  await expect(page.getByText("Stolpene sammenligner UNN og Bergen.")).toBeVisible();
-  await expect(page.getByText("Pek, trykk eller fokuser på et år for å se tallene.").first()).toBeVisible();
+  await expect(page.getByText("Grafene sammenligner UNN og Bergen. Landssnittet vises også.")).toBeVisible();
+  await expect(page.getByText("Pek, trykk eller fokuser på et år. Verdiene vises her uten å dekke grafen.").first()).toBeVisible();
   await expectAccessible(page);
 });
 
