@@ -72,7 +72,7 @@ export function YearBars({
   const max = chartMaximum(results);
   const left = 42;
   const right = 394;
-  const top = 56;
+  const top = 84;
   const bottom = 210;
   const height = bottom - top;
   const groupWidth = (right - left) / Math.max(results.length, 1);
@@ -153,11 +153,11 @@ export function YearBars({
                     <text
                       data-testid="bar-value"
                       x={barX + barWidth / 2}
-                      y={Math.max(top - 5, barY - 4)}
+                      y={top - 8 - (series.length - 1 - seriesIndex) * 14}
                       textAnchor="middle"
                       fill="#1f2c3d"
-                      fontSize={series.length === 3 ? 8.5 : 9}
-                      fontWeight="600"
+                      fontSize={16}
+                      fontWeight="700"
                     >
                       {formatPercentNumber(value)}%
                     </text>
