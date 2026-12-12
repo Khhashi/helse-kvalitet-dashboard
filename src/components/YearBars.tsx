@@ -72,8 +72,8 @@ export function YearBars({
   const max = chartMaximum(results);
   const left = 42;
   const right = 394;
-  const top = 142;
-  const bottom = 238;
+  const top = 100;
+  const bottom = 210;
   const height = bottom - top;
   const groupWidth = (right - left) / Math.max(results.length, 1);
   const xFor = (index: number) => left + groupWidth * (index + 0.5);
@@ -114,7 +114,7 @@ export function YearBars({
         role="group"
         aria-label={title + ", resultater per år"}
         className="block h-auto w-full overflow-visible"
-        viewBox="0 0 400 282"
+        viewBox="0 0 400 250"
         preserveAspectRatio="none"
       >
         {ticks.map((tick) => {
@@ -153,9 +153,9 @@ export function YearBars({
                     <text
                       data-testid="bar-value"
                       x={barX + barWidth / 2}
-                      y={top - 12 - (series.length - 1 - seriesIndex) * 30}
+                      y={barY - 8 - seriesIndex * 24}
                       textAnchor="middle"
-                      fill="#1f2c3d"
+                      className={"fill-current " + item.colorClass}
                       fontSize={22}
                       fontWeight="700"
                     >
