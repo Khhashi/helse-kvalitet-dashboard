@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { Fragment, useId, useState } from "react";
 import { formatPercentNumber, formatScore } from "@/lib/format";
 
 export type YearResult = {
@@ -72,7 +72,7 @@ export function YearBars({
   const max = chartMaximum(results);
   const left = 42;
   const right = 394;
-  const top = 40;
+  const top = 56;
   const bottom = 210;
   const height = bottom - top;
   const groupWidth = (right - left) / Math.max(results.length, 1);
@@ -138,16 +138,30 @@ export function YearBars({
                 const value = item.value(result);
                 if (value === null) return null;
                 const barHeight = (value / max) * height;
+                const barX = startX + seriesIndex * (barWidth + barGap);
+                const barY = bottom - barHeight;
                 return (
-                  <rect
-                    key={item.name}
-                    x={startX + seriesIndex * (barWidth + barGap)}
-                    y={bottom - barHeight}
-                    width={barWidth}
-                    height={Math.max(barHeight, value > 0 ? 2 : 0)}
-                    rx="4"
-                    className={"fill-current " + item.colorClass}
-                  />
+                  <Fragment key={item.name}>
+                    <rect
+                      x={barX}
+                      y={barY}
+                      width={barWidth}
+                      height={Math.max(barHeight, value > 0 ? 2 : 0)}
+                      rx="4"
+                      className={"fill-current " + item.colorClass}
+                    />
+                    <text
+                      data-testid="bar-value"
+                      x={barX + barWidth / 2}
+                      y={Math.max(top - 5, barY - 4)}
+                      textAnchor="middle"
+                      fill="#1f2c3d"
+                      fontSize={series.length === 3 ? 8.5 : 9}
+                      fontWeight="600"
+                    >
+                      {formatPercentNumber(value)}%
+                    </text>
+                  </Fragment>
                 );
               })}
             </g>

@@ -82,6 +82,15 @@ test("søker på navn, filtrerer på år og åpner et sykehus", async ({ page })
   await expect(page.getByRole("combobox", { name: "År" })).toHaveValue("2023");
 });
 
+test("zoomer kartet til byen når søket gir ett treff", async ({ page }) => {
+  await page.goto("/");
+  const map = page.getByTestId("kart");
+
+  await page.getByLabel("Søk etter sykehus eller by").fill("bergen");
+  await expect(rows(page)).toHaveCount(1);
+  await expect.poll(() => map.getAttribute("style")).toContain("scale(1.6)");
+});
+
 test("sorterer på resultat, med det beste først", async ({ page }) => {
   await page.goto("/");
   let scores = await readScores(page);
@@ -270,11 +279,28 @@ test("kartet og tallene står stille i bildet når man sammenligner", async ({ p
   await page.goto("/");
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
   const map = page.getByTestId("kart");
-  const before = await map.getAttribute("style");
+  const before = await map.evaluate((element) => (element as HTMLElement).style.transform);
   for (const name of ["Bergen HF", "Østfold HF"]) await clickMap(page, name);
   await expect(comparisonRows(page)).toHaveCount(2);
-  expect(await map.getAttribute("style")).toBe(before);
+  // Hover zooms into a city, so leave the map before checking its resting view.
+  await page.mouse.move(10, 10);
+  await expect.poll(() => map.evaluate((element) => (element as HTMLElement).style.transform)).toBe(before);
   await expect(page.getByRole("region", { name: "Sammenligning av valgte helseforetak" })).toContainText("Bergen");
+});
+
+test("zoomer kartet inn når man peker på en by", async ({ page, isMobile }) => {
+  test.skip(isMobile, "Zoom styres av musepeker");
+  await page.goto("/");
+  const map = page.getByTestId("kart");
+  const bergen = page
+    .getByRole("group", { name: "Sammenlign helseforetak på kartet" })
+    .getByRole("button", { name: /Legg til Bergen, Bergen/ })
+    .first();
+
+  await bergen.hover();
+  await expect.poll(async () => map.getAttribute("style")).toContain("scale(1.6)");
+  await page.mouse.move(10, 10);
+  await expect.poll(async () => map.getAttribute("style")).toContain("scale(1)");
 });
 
 test("kartet går tilbake til oversikten når søket ikke lenger har treff", async ({ page }) => {
@@ -406,6 +432,7 @@ test("viser begge siste resultatene og faste verdier i alle detaljgrafer", async
   await expect(graphs).toHaveCount(3);
   await expect(page.getByText("2,2 %", { exact: true }).first()).toBeVisible();
   await expect(page.getByText("1,7 %", { exact: true })).toBeVisible();
+  await expect(page.getByTestId("bar-value").first()).toHaveText(/%$/);
 
   for (const graph of await graphs.all()) {
     await expect(graph.getByRole("button").first()).toHaveAccessibleName(/Landssnitt/);
