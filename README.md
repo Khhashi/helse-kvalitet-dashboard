@@ -35,7 +35,7 @@ Se dashboardet i bevegelse på nett og mobil. Klikk på en forhåndsvisning for 
 - Se resultater for blødning, smerter og symptomfrihet
 - Søk etter helseforetak eller sted, velg år og sorter resultatene
 - Bruk avkrysningsboksen i tabellen eller kartmarkøren for å sammenligne et helseforetak
-- Trykk på sykehusnavnet for å åpne detaljsiden med årsgrafer
+- Trykk på sykehusnavnet for å åpne detaljsiden med linjegrafer for utviklingen per år
 - Del en valgt visning med en lenke
 - Se snittet for alle helseforetak som sammenligningsgrunnlag
 - På mobil vises valgte sammenligninger som kort uten horisontal rulling
@@ -43,10 +43,10 @@ Se dashboardet i bevegelse på nett og mobil. Klikk på en forhåndsvisning for 
 
 **Detaljer**
 - Se utviklingen år for år for hvert helseforetak
-- Velg et annet helseforetak på detaljsiden og sammenlign begge med landssnittet per år
-- Landssnittet vises som egen stolpe, også når to helseforetak sammenlignes
-- Pek, trykk eller fokuser på en årsgruppe for å se alle verdiene for året
-- Trykk på den aktive årsgruppen igjen for å lukke tallene på berøringsskjerm
+- Velg et annet helseforetak på detaljsiden og se begge siste prosentresultatene side om side
+- Linjene viser begge helseforetakene og landssnittet per år
+- Pek, trykk eller fokuser på et år for å se verdiene i et fast panel under grafen
+- Trykk på det aktive året igjen for å lukke verdiene på berøringsskjerm
 - Se usikkerhet og antall pasienter bak resultatene
 - Forskjeller fra snittet markeres bare når resultatet gir grunnlag for det
 
