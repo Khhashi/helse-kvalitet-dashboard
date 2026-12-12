@@ -161,7 +161,13 @@ test("sammenligner helseforetak med avkrysningsbokser i tabellen", async ({ page
   await expect(unn).toBeChecked();
   await rows(page).getByRole("checkbox", { name: "Sammenlign Bergen" }).check();
   await expect(comparison).toContainText("Bergen");
-  await expect(comparison.getByRole("columnheader", { name: "Resultat" })).toBeVisible();
+  if (isMobile) {
+    await expect(
+      comparison.getByTestId("comparison-cards").getByText("Resultat", { exact: true }).first(),
+    ).toBeVisible();
+  } else {
+    await expect(comparison.getByRole("columnheader", { name: "Resultat" })).toBeVisible();
+  }
   await expect(page).toHaveURL(/sykehus=/);
   await expectAccessible(page);
   if (isMobile) await expectNoSidewaysScroll(page);
@@ -185,10 +191,19 @@ test("fjerner ett helseforetak og gir Vis alle plass på mobil", async ({ page, 
   await rows(page).getByRole("checkbox", { name: "Sammenlign Bergen" }).check();
   await expect(comparisonRows(page)).toHaveCount(2);
 
-  await comparisonRows(page)
-    .filter({ hasText: "UNN" })
-    .getByRole("button", { name: "Fjern UNN fra sammenligningen" })
-    .click();
+  if (isMobile) {
+    await page
+      .getByTestId("comparison-cards")
+      .locator("article")
+      .filter({ hasText: "UNN" })
+      .getByRole("button", { name: "Fjern UNN fra sammenligningen" })
+      .click();
+  } else {
+    await comparisonRows(page)
+      .filter({ hasText: "UNN" })
+      .getByRole("button", { name: "Fjern UNN fra sammenligningen" })
+      .click();
+  }
   await expect(comparisonRows(page)).toHaveCount(1);
   await expect(comparison).not.toContainText("UNN");
   await expect(comparison).toContainText("Bergen");
