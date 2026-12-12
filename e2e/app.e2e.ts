@@ -427,7 +427,7 @@ test("detaljsiden er tilgjengelig, også med alle tallene åpne", async ({ page 
 
 test("viser begge siste resultatene og faste verdier i alle detaljgrafer", async ({ page }) => {
   await page.goto("/hospital/Bergen%20HF");
-  await page.getByLabel("Sammenlign med").selectOption({ value: "Møre og Romsdal HF" });
+  await page.getByLabel("Vis også tall for").selectOption({ value: "Møre og Romsdal HF" });
   const graphs = page.locator("figure");
   await expect(graphs).toHaveCount(3);
   await expect(page.getByText("2,2 %", { exact: true }).first()).toBeVisible();
@@ -460,25 +460,25 @@ test("viser begge siste resultatene og faste verdier i alle detaljgrafer", async
 
 test("bevarer valgt sammenligningssykehus når man refresher og åpner detaljsiden igjen", async ({ page }) => {
   await page.goto("/hospital/Bergen%20HF");
-  await page.getByLabel("Sammenlign med").selectOption({ value: "Møre og Romsdal HF" });
+  await page.getByLabel("Vis også tall for").selectOption({ value: "Møre og Romsdal HF" });
   await page.reload();
-  await expect(page.getByLabel("Sammenlign med")).toHaveValue("Møre og Romsdal HF");
+  await expect(page.getByLabel("Vis også tall for")).toHaveValue("Møre og Romsdal HF");
 
   await page.getByRole("link", { name: "Til oversikten" }).click();
   await rows(page).getByRole("link", { name: /Bergen/ }).click();
-  await expect(page.getByLabel("Sammenlign med")).toHaveValue("Møre og Romsdal HF");
+  await expect(page.getByLabel("Vis også tall for")).toHaveValue("Møre og Romsdal HF");
 });
 
 test("viser diagramtall når et år velges", async ({ page }) => {
   await page.goto("/hospital/UNN%20HF");
-  await page.getByLabel("Sammenlign med").selectOption({ value: "Bergen HF" });
+  await page.getByLabel("Vis også tall for").selectOption({ value: "Bergen HF" });
   const year = page.getByRole("button", { name: /^2025: UNN/ }).first();
   await year.click();
   const tooltip = page.getByRole("tooltip").first();
   await expect(tooltip).toBeVisible();
   await expect(tooltip).toContainText("Bergen");
   await expect(tooltip).toContainText("Landssnitt");
-  await expect(page.getByText("Grafene sammenligner UNN og Bergen. Landssnittet vises også.")).toBeVisible();
+  await expect(page.getByText("Grafene viser tall for UNN og Bergen. Landssnittet vises også.")).toBeVisible();
   await expect(page.getByText("Pek, trykk eller fokuser på et år. Verdiene vises her uten å dekke grafen.").first()).toBeVisible();
   await expectAccessible(page);
 });
