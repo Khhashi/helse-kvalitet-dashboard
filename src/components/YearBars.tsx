@@ -138,7 +138,7 @@ export function YearBars({
             {item.name}
           </span>
         ))}
-        <span className="text-muted">
+        <span className="w-full text-muted">
           Prosent{results.some(({ score }) => score === null) && " · – betyr ingen tall"} · velg et år for å se verdiene
         </span>
       </figcaption>
