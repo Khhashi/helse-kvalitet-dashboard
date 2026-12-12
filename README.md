@@ -35,6 +35,7 @@ Se dashboardet i bevegelse på nett og mobil. Klikk på en forhåndsvisning for 
 - Se resultater for blødning, smerter og symptomfrihet
 - Søk etter helseforetak eller sted, velg år og sorter resultatene
 - Bruk avkrysningsboksen i tabellen eller kartmarkøren for å sammenligne et helseforetak
+- Søk etter en by eller et helseforetak med ett treff, eller pek på kartet, for å zoome inn
 - Trykk på sykehusnavnet for å åpne detaljsiden med grupperte stolpediagrammer for utviklingen per år
 - Del en valgt visning med en lenke
 - Se snittet for alle helseforetak som sammenligningsgrunnlag

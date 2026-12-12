@@ -1,4 +1,4 @@
-import { Fragment } from "react";
+import { Fragment, useState } from "react";
 import { ComparisonMark, comparisonLabels } from "@/components/ComparisonMark";
 import norway from "@/data/norway.json";
 import { getShortName } from "@/lib/hospitals";
@@ -42,8 +42,9 @@ function Pin({ comparison }: { comparison: Comparison }) {
 
 /** Kartmarkørene kan velges med mus, berøring eller tastatur. */
 export function NorwayMap({ comparisons, selected, focused, followFocus, onSelect }: Props) {
+  const [hoveredUnitName, setHoveredUnitName] = useState<string | null>(null);
   const unitNames = Object.keys(comparisons);
-  const mapFocus = followFocus || selected.length === 0 ? focused : null;
+  const mapFocus = hoveredUnitName ?? (followFocus || selected.length === 0 ? focused : null);
   const { x: left, y: top, scale } = getMapView(mapFocus);
 
   return (
@@ -51,6 +52,9 @@ export function NorwayMap({ comparisons, selected, focused, followFocus, onSelec
       role="group"
       aria-label="Sammenlign helseforetak på kartet"
       className="-mx-5 -mb-5 overflow-hidden rounded-b-4xl px-5 pt-4 pb-5 sm:-mx-6 sm:-mb-6 sm:px-6 sm:pb-6"
+      onPointerLeave={(event) => {
+        if (event.pointerType === "mouse") setHoveredUnitName(null);
+      }}
     >
       <div
         data-testid="kart"
@@ -66,7 +70,7 @@ export function NorwayMap({ comparisons, selected, focused, followFocus, onSelec
         {unitNames.map((unitName) => {
           const { town, x, y, side, dx = 0, dy = 0, isCrowded } = places[unitName];
           const name = getShortName(unitName);
-          const isFocused = unitName === focused;
+          const isFocused = unitName === mapFocus;
           const isSelected = selected.includes(unitName);
           // Sør i landet er det best plass over markøren.
           const isSouth = y > 500;
@@ -76,12 +80,18 @@ export function NorwayMap({ comparisons, selected, focused, followFocus, onSelec
                 // Treffflaten beholder størrelsen når kartet zoomer.
                 style={{ ...toPosition(x, y), scale: 1 / scale }}
                 className={`absolute z-30 grid size-11 -translate-1/2 place-items-center ${motion} ${isFocused ? "z-40" : ""}`}
+                onPointerEnter={(event) => {
+                  if (event.pointerType === "mouse") setHoveredUnitName(unitName);
+                }}
               >
                 <button
                   type="button"
                   aria-pressed={isSelected}
                   aria-label={`${isSelected ? "Fjern" : "Legg til"} ${name}, ${town}, ${comparisonLabels[comparisons[unitName]]} i sammenligningen`}
                   onClick={() => onSelect(unitName)}
+                  onPointerEnter={(event) => {
+                    if (event.pointerType === "mouse") setHoveredUnitName(unitName);
+                  }}
                   className="absolute inset-0 grid cursor-pointer place-items-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                 >
                   {isFocused ? (
@@ -114,6 +124,9 @@ export function NorwayMap({ comparisons, selected, focused, followFocus, onSelec
                   aria-pressed={isSelected}
                   aria-label={`${town}. ${isSelected ? "Fjern" : "Legg til"} ${name} ${isSelected ? "fra" : "i"} sammenligningen`}
                   onClick={() => onSelect(unitName)}
+                  onPointerEnter={(event) => {
+                    if (event.pointerType === "mouse") setHoveredUnitName(unitName);
+                  }}
                   style={{ ...toPosition(x + dx, y + dy), scale: 1 / scale }}
                   className={`absolute -translate-y-1/2 cursor-pointer rounded-full text-xs leading-none font-medium whitespace-nowrap hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent xl:text-sm xl:leading-none ${motion} ${
                     side === "left" ? "origin-right -translate-x-full pr-4" : "origin-left pl-4"
