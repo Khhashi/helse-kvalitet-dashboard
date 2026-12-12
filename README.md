@@ -50,6 +50,7 @@ Se dashboardet i bevegelse på nett og mobil. Klikk på en forhåndsvisning for 
 - Still spørsmål om tallene direkte fra dashboardet
 - KI-kall går gjennom en sikret serverrute og Vercel AI Gateway
 - Faste svar fra datasettet brukes som reserve for spørsmålene de dekker
+- Hvis KI-tjenesten ikke svarer, vises en oppsummering fra tallene og du kan prøve spørsmålet igjen
 
 ## Teknologi
 
