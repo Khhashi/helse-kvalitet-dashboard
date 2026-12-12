@@ -5,7 +5,7 @@ import { getShortName } from "@/lib/hospitals";
 import { getMapView, places } from "@/lib/places";
 import type { Comparison } from "@/lib/stats";
 
-const motion = "motion-safe:transition-all motion-safe:duration-500 motion-safe:ease-out";
+const motion = "motion-safe:transition-[left,top,scale,transform] motion-safe:duration-500 motion-safe:ease-out";
 
 type Props = {
   /** Bare helseforetak med tall for valgt år vises på kartet. */

@@ -43,6 +43,7 @@ export function HospitalOverview({ allData, indicators, years, unitNames }: Prop
   const comparisons = compareAll(yearRows, indicator.score_direction);
   const selectedRows = yearRows.filter((row) => view.selected.includes(row.unit_name));
   const visibleRows = filterByName(yearRows, search);
+  const matchesAcrossData = search.trim() ? filterByName(allData, search) : [];
 
   // Kartet følger raden man peker på, eller det ene treffet i et søk.
   const onlyMatch = search && visibleRows.length === 1 ? visibleRows[0].unit_name : null;
@@ -151,6 +152,9 @@ export function HospitalOverview({ allData, indicators, years, unitNames }: Prop
           />
         </label>
       </div>
+      <div className="mt-3 flex justify-end sm:contents">
+        <Assistant onAsk={ask} />
+      </div>
 
       {/* Fast høyde og ingen automatisk rulling, så kartet står stille når tabellen blir kortere. */}
       <div className="mt-4 grid gap-4 [overflow-anchor:none] lg:min-h-264 lg:grid-cols-2">
@@ -179,7 +183,11 @@ export function HospitalOverview({ allData, indicators, years, unitNames }: Prop
                 ? `${view.selected.length} valgt. Velg flere eller se sammenligningen under.`
                 : visibleRows.length > 0
                   ? "Velg boksen for å sammenligne. Trykk på sykehusnavnet for tall og grafer."
-                  : "Ingen treff. Prøv et annet navn."}
+                  : matchesAcrossData.length > 0
+                    ? `Ingen tall for «${search.trim()}» for ${indicator.plain_title} i ${view.year}. Prøv et annet år eller resultat.`
+                    : search.trim()
+                      ? `Ingen treff for «${search.trim()}». Prøv et annet navn.`
+                      : `Ingen tall for ${indicator.plain_title} i ${view.year}.`}
             </p>
             {view.selected.length > 0 && (
               <button
@@ -202,12 +210,55 @@ export function HospitalOverview({ allData, indicators, years, unitNames }: Prop
                   Nasjonalt snitt: {average === null ? "ingen tall" : formatScore(average)} · {indicator.plain_title}
                 </p>
               </div>
+              <div data-testid="comparison-cards" className="mt-3 grid gap-3 md:hidden">
+                {view.selected.map((unitName) => {
+                  const row = selectedRows.find((item) => item.unit_name === unitName);
+                  const comparison = comparisons[unitName];
+
+                  return (
+                    <article key={unitName} className="rounded-2xl bg-white p-4">
+                      <div className="flex items-start justify-between gap-3">
+                        <h3 className="font-semibold text-brand">{getShortName(unitName)}</h3>
+                        <button
+                          type="button"
+                          aria-label={`Fjern ${getShortName(unitName)} fra sammenligningen`}
+                          onClick={() => toggle(unitName)}
+                          className="min-h-9 shrink-0 cursor-pointer rounded-full border border-line px-3 text-xs font-medium text-brand hover:bg-brand-soft focus-visible:outline-2 focus-visible:outline-accent"
+                        >
+                          Fjern
+                        </button>
+                      </div>
+                      {!row ? (
+                        <p className="mt-3 text-sm text-muted">Ingen tall for {view.year}</p>
+                      ) : (
+                        <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
+                          <div>
+                            <dt className="text-muted">Resultat</dt>
+                            <dd className="font-semibold">{formatScore(row.score)}</dd>
+                          </div>
+                          <div>
+                            <dt className="text-muted">Pasienter</dt>
+                            <dd>{row.patients}</dd>
+                          </div>
+                          <div className="col-span-2">
+                            <dt className="text-muted">Mot snittet</dt>
+                            <dd className="mt-1 flex items-center gap-2">
+                              <ComparisonMark comparison={comparison} />
+                              {comparisonLabels[comparison]}
+                            </dd>
+                          </div>
+                        </dl>
+                      )}
+                    </article>
+                  );
+                })}
+              </div>
               <div
+                data-testid="comparison-table"
                 tabIndex={0}
-                aria-label="Sammenligning av valgte helseforetak"
-                className="mt-3 overflow-x-auto focus-visible:rounded-lg focus-visible:outline-2 focus-visible:outline-accent"
+                className="mt-3 hidden overflow-x-auto focus-visible:rounded-lg focus-visible:outline-2 focus-visible:outline-accent md:block"
               >
-                <table className="w-full min-w-[520px] text-left text-sm">
+                <table className="w-full text-left text-sm">
                   <thead className="text-muted">
                     <tr className="border-b border-line">
                       <th scope="col" className="py-2 pr-4 font-medium">Helseforetak</th>
@@ -282,7 +333,6 @@ export function HospitalOverview({ allData, indicators, years, unitNames }: Prop
           )}
         </div>
       </div>
-      <Assistant onAsk={ask} />
     </div>
   );
 }

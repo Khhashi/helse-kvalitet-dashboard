@@ -62,6 +62,9 @@ export function YearBars({
       value: (result: YearResult) => comparisonName ? result.comparisonScore ?? null : result.average,
     },
   ];
+  const toggleActiveYear = (year: number) => {
+    setActiveYear((current) => current === year ? null : year);
+  };
   const activeIndex = results.findIndex((result) => result.year === activeYear);
   const activeResult = results[activeIndex];
   const tooltipId = activeResult ? chartId + "-year-tooltip-" + activeResult.year : undefined;
@@ -139,12 +142,22 @@ export function YearBars({
                       tabIndex={0}
                       aria-label={label}
                       aria-describedby={activeYear === result.year ? tooltipId : undefined}
-                      onMouseEnter={() => setActiveYear(result.year)}
+                      onPointerEnter={(event) => {
+                        if (event.pointerType === "mouse") setActiveYear(result.year);
+                      }}
+                      onPointerDown={(event) => {
+                        if (event.pointerType !== "mouse") toggleActiveYear(result.year);
+                      }}
                       onFocus={() => setActiveYear(result.year)}
                       onBlur={() => setActiveYear(null)}
-                      onClick={() => setActiveYear(result.year)}
+                      onClick={(event) => {
+                        if (event.detail === 0) toggleActiveYear(result.year);
+                      }}
                       onKeyDown={(event) => {
-                        if (event.key === "Enter" || event.key === " ") setActiveYear(result.year);
+                        if (event.key === "Enter" || event.key === " ") {
+                          event.preventDefault();
+                          toggleActiveYear(result.year);
+                        }
                       }}
                     />
                   );

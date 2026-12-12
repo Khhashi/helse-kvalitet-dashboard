@@ -98,7 +98,7 @@ export function HospitalDetail({
           </div>
           <p className="mt-2 text-xs leading-relaxed text-muted">
             {comparisonName
-              ? `Linjene sammenligner ${getShortName(hospitalName)} og ${getShortName(comparisonName)}. Pek på et år for å se landssnittet.`
+              ? `Stolpene sammenligner ${getShortName(hospitalName)} og ${getShortName(comparisonName)}. Pek på et år for å se landssnittet.`
               : "Velg et sykehus for å se resultatene ved siden av hverandre."}
           </p>
         </div>
