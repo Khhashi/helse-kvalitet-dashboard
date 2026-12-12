@@ -12,7 +12,8 @@ function chartMaximum(results: YearResult[], comparisonName?: string): number {
   const max = Math.max(
     ...results.flatMap(({ score, comparisonScore, average }) => [
       score ?? 0,
-      (comparisonName ? comparisonScore : average) ?? 0,
+      comparisonScore ?? 0,
+      average ?? 0,
     ]),
   );
   if (!max) return 0.1;
@@ -50,18 +51,36 @@ export function YearBars({
   const yFor = (value: number | null) => bottom - ((value ?? 0) / max) * height;
   const ticks = [max, max / 2, 0];
   const secondSeriesName = comparisonName ?? "Landssnitt";
-  const series = [
-    {
-      name: hospitalName,
-      colorClass: "text-chart-hospital stroke-chart-hospital",
-      value: (result: YearResult) => result.score,
-    },
-    {
-      name: secondSeriesName,
-      colorClass: "text-chart-average stroke-chart-average",
-      value: (result: YearResult) => comparisonName ? result.comparisonScore ?? null : result.average,
-    },
-  ];
+  const series = comparisonName
+    ? [
+        {
+          name: hospitalName,
+          colorClass: "text-chart-hospital stroke-chart-hospital",
+          value: (result: YearResult) => result.score,
+        },
+        {
+          name: comparisonName,
+          colorClass: "text-accent stroke-accent",
+          value: (result: YearResult) => result.comparisonScore ?? null,
+        },
+        {
+          name: "Landssnitt",
+          colorClass: "text-chart-average stroke-chart-average",
+          value: (result: YearResult) => result.average,
+        },
+      ]
+    : [
+        {
+          name: hospitalName,
+          colorClass: "text-chart-hospital stroke-chart-hospital",
+          value: (result: YearResult) => result.score,
+        },
+        {
+          name: secondSeriesName,
+          colorClass: "text-chart-average stroke-chart-average",
+          value: (result: YearResult) => result.average,
+        },
+      ];
   const toggleActiveYear = (year: number) => {
     setActiveYear((current) => current === year ? null : year);
   };
@@ -83,7 +102,7 @@ export function YearBars({
         ))}
         <span className="text-muted">
           Prosent{results.some(({ score }) => score === null) && ". – betyr ingen tall"}
-          {comparisonName && ". Landssnitt vises i verktøytipset."}
+          {comparisonName && ". Landssnitt vises som egen stolpe."}
         </span>
       </figcaption>
       <div
@@ -113,20 +132,43 @@ export function YearBars({
           })}
           <text aria-hidden="true" x={left} y="28" fill="#657487" fontSize="11">Prosent</text>
           {results.map((result, index) => {
-            const barWidth = series.length > 1 ? 22 : 30;
-            const gap = series.length > 1 ? 6 : 0;
+            const barWidth = series.length === 3 ? 15 : series.length > 1 ? 22 : 30;
+            const gap = series.length === 3 ? 4 : series.length > 1 ? 6 : 0;
             const totalWidth = series.length * barWidth + (series.length - 1) * gap;
             const startX = xFor(index) - totalWidth / 2;
 
             return (
-              <g key={result.year}>
+              <g
+                key={result.year}
+                role="button"
+                tabIndex={0}
+                aria-label={`${result.year}: ${series.map((item) => `${item.name} ${scoreText(item.value(result))}`).join(", ")}`}
+                aria-describedby={activeYear === result.year ? tooltipId : undefined}
+                className="cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                onPointerEnter={(event) => {
+                  if (event.pointerType === "mouse") setActiveYear(result.year);
+                }}
+                onPointerDown={(event) => {
+                  if (event.pointerType !== "mouse") toggleActiveYear(result.year);
+                }}
+                onFocus={() => setActiveYear(result.year)}
+                onBlur={() => setActiveYear(null)}
+                onClick={(event) => {
+                  if (event.detail === 0) toggleActiveYear(result.year);
+                }}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    toggleActiveYear(result.year);
+                  }
+                }}
+              >
                 {series.map((item, seriesIndex) => {
                   const value = item.value(result);
                   if (value === null) return null;
                   const barHeight = (value / max) * height;
                   const x = startX + seriesIndex * (barWidth + gap);
                   const y = bottom - barHeight;
-                  const label = `${result.year}: ${item.name} ${scoreText(value)}`;
 
                   return (
                     <rect
@@ -136,32 +178,21 @@ export function YearBars({
                       width={barWidth}
                       height={Math.max(barHeight, 2)}
                       rx="5"
-                      className={`${item.colorClass} fill-current cursor-pointer focus:outline-none`}
+                      className={`${item.colorClass} fill-current`}
                       fill="currentColor"
-                      role="button"
-                      tabIndex={0}
-                      aria-label={label}
-                      aria-describedby={activeYear === result.year ? tooltipId : undefined}
-                      onPointerEnter={(event) => {
-                        if (event.pointerType === "mouse") setActiveYear(result.year);
-                      }}
-                      onPointerDown={(event) => {
-                        if (event.pointerType !== "mouse") toggleActiveYear(result.year);
-                      }}
-                      onFocus={() => setActiveYear(result.year)}
-                      onBlur={() => setActiveYear(null)}
-                      onClick={(event) => {
-                        if (event.detail === 0) toggleActiveYear(result.year);
-                      }}
-                      onKeyDown={(event) => {
-                        if (event.key === "Enter" || event.key === " ") {
-                          event.preventDefault();
-                          toggleActiveYear(result.year);
-                        }
-                      }}
+                      aria-hidden="true"
                     />
                   );
                 })}
+                <rect
+                  aria-hidden="true"
+                  x={xFor(index) - groupWidth * 0.45}
+                  y={top}
+                  width={groupWidth * 0.9}
+                  height={height}
+                  fill="transparent"
+                  pointerEvents="all"
+                />
                 <text aria-hidden="true" x={xFor(index)} y={bottom + 24} textAnchor="middle" fill="#20324a" fontSize="11" fontWeight="500">
                   {result.year}
                 </text>
