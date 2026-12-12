@@ -411,8 +411,18 @@ test("viser begge siste resultatene og faste verdier i alle detaljgrafer", async
     await expect(graph.getByRole("button").first()).toHaveAccessibleName(/Landssnitt/);
   }
 
+  await graphs.nth(0).getByRole("button", { name: /^2022:/ }).click();
+  const panel = graphs.nth(0).getByRole("tooltip");
+  const firstPosition = await panel.boundingBox();
+  await graphs.nth(0).getByRole("button", { name: /^2025:/ }).click();
+  const nextPosition = await panel.boundingBox();
+  expect(firstPosition).not.toBeNull();
+  expect(nextPosition).not.toBeNull();
+  expect(nextPosition!.x).toBe(firstPosition!.x);
+  expect(nextPosition!.y).toBe(firstPosition!.y);
+
   await graphs.nth(0).getByRole("button", { name: /^2024:/ }).click();
-  await expect(page.getByRole("tooltip")).toContainText("5,1 %");
+  await expect(panel).toContainText("5,1 %");
   await graphs.nth(1).getByRole("button", { name: /^2023:/ }).click();
   await expect(page.getByRole("tooltip")).toContainText("Smerter");
   await expect(page.getByRole("tooltip")).toContainText("16,0 %");
