@@ -33,7 +33,7 @@ describe("HospitalDetail", () => {
 
   it("gjør diagramtall tilgjengelige før et år velges", () => {
     const markup = render("Helgeland HF");
-    expect(markup).toContain('aria-label="2025: Helgelandssykehuset 1,0 %"');
+    expect(markup).toContain('aria-label="2025: Helgelandssykehuset 1,0 %, Landssnitt 4,7 %"');
     expect(markup).toContain("Pek, trykk eller fokuser på et år for å se tallene.");
     expect(markup).toContain("Landssnitt");
     expect(markup).not.toContain('role="tooltip"');

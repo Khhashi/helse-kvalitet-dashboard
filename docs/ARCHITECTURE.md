@@ -109,7 +109,7 @@ flowchart TB
 2. Valget skrives til URL-en, og `HospitalOverview` leser visningen derfra.
 3. Funksjonene i `lib/filters.ts` og `lib/stats.ts` filtrerer, sorterer og regner ut snitt.
 4. Listen oppdateres umiddelbart uten nye kall til en server.
-5. På detaljsiden skrives valgt sammenligningssykehus til `?compare=...`; grafene viser to helseforetak og landssnittet.
+5. På detaljsiden skrives valgt sammenligningssykehus til `?compare=...`; grafene viser resultatet for begge foretakene og landssnittet som stolper for hvert år.
 
 `dynamicParams = false` gjør at ukjente helseforetak i URL-en gir 404 i stedet for en tom side.
 
@@ -179,9 +179,9 @@ Metadataene angir også `score_direction`: lavere score er ønskelig for reinnle
 - *Hvorfor:* Brukeren kan oppdatere eller dele detaljsiden uten at sammenligningsvalget forsvinner.
 
 **ADR-8: Grafer uten et stort grafbibliotek**
-- *Valg:* SVG tegner skala, rutenett og landssnitt; stolpene viser sykehusenes tall.
+- *Valg:* SVG tegner skala, rutenett og stolper for hvert sykehus og landssnittet.
 - *Alternativ:* Linjegraf eller punkter med usikkerhetsintervall.
-- *Hvorfor:* Stolpene starter på 0, så små forskjeller ikke ser større ut. SVG gir presise akser og sammenligningslinje uten å legge til et grafbibliotek.
+- *Hvorfor:* Stolpene starter på 0, så små forskjeller ikke ser større ut. Alle tre verdiene er synlige når to sykehus sammenlignes, og én årsgruppe åpner tallene for det året uten et grafbibliotek.
 
 **ADR-9: Content Security Policy uten nonce**
 - *Valg:* Bare eget domene er tillatt, men med `'unsafe-inline'` for skript og stil.

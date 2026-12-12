@@ -399,6 +399,26 @@ test("detaljsiden er tilgjengelig, også med alle tallene åpne", async ({ page 
   await expectNoSidewaysScroll(page);
 });
 
+test("viser landssnittet som egen stolpe og tooltip i alle detaljgrafer", async ({ page }) => {
+  await page.goto("/hospital/Bergen%20HF");
+  await page.getByLabel("Sammenlign med").selectOption({ value: "Møre og Romsdal HF" });
+  const graphs = page.locator("figure");
+  await expect(graphs).toHaveCount(3);
+
+  for (const graph of await graphs.all()) {
+    await expect(graph.getByRole("button").first()).toHaveAccessibleName(/Landssnitt/);
+  }
+
+  await graphs.nth(0).getByRole("button", { name: /^2024:/ }).click();
+  await expect(page.getByRole("tooltip")).toContainText("5,1 %");
+  await graphs.nth(1).getByRole("button", { name: /^2023:/ }).click();
+  await expect(page.getByRole("tooltip")).toContainText("Smerter");
+  await expect(page.getByRole("tooltip")).toContainText("16,0 %");
+  await graphs.nth(2).getByRole("button", { name: /^2025:/ }).click();
+  await expect(page.getByRole("tooltip")).toContainText("Kvitt plagene");
+  await expect(page.getByRole("tooltip")).toContainText("92,2 %");
+});
+
 test("viser diagramtall når et år velges", async ({ page }) => {
   await page.goto("/hospital/UNN%20HF");
   await page.getByLabel("Sammenlign med").selectOption({ value: "Bergen HF" });
