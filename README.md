@@ -1,4 +1,4 @@
-<img src="docs/media/logo.svg" width="72" alt="Logoen til Helsekvalitet: tre stolper i ulike blåfarger" />
+<img src="docs/media/logo.svg" width="72" alt="Helsekvalitet-logo med tre blå stolper" />
 
 # Helsekvalitet
 
@@ -11,59 +11,58 @@
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-06B6D4?logo=tailwindcss&logoColor=white)
 ![Playwright](https://img.shields.io/badge/Playwright-2EAD33)
 
-Et dashboard for kvalitetsdata fra Tonsilleregisteret. Sammenlign helseforetak i hele landet i en søkbar tabell og på et interaktivt kart, og åpne en egen side for utviklingen ved hvert helseforetak. Bygget med Next.js, React og TypeScript.
+Helsekvalitet viser kvalitetsdata fra Tonsilleregisteret. Her kan du sammenligne helseforetak i en tabell og på et kart. Du kan også åpne en side med tall for hvert helseforetak. Appen er laget med Next.js, React og TypeScript.
 
-**[Live demo ↗](https://helse-kvalitet-dashboard.vercel.app)** | **[Utgivelse v0.1.0](https://github.com/Khhashi/helse-kvalitet-dashboard/releases/tag/v0.1.0)** | **[Arkitektur](docs/ARCHITECTURE.md)** | **[Sikkerhet](SECURITY.md)** | **[Bidrag](CONTRIBUTING.md)**
+**[Live demo ↗](https://helse-kvalitet-dashboard.vercel.app)** | **[Utgivelse v0.1.0](https://github.com/Khhashi/helse-kvalitet-dashboard/releases/tag/v0.1.0)** | **[Arkitektur](docs/ARCHITECTURE.md)** | **[Sikkerhet](SECURITY.md)** | **[Bidra](CONTRIBUTING.md)**
 
-## Grensesnitt
+## Se dashboardet
 
-Se dashboardet i bevegelse på nett og mobil. Klikk på en forhåndsvisning for å åpne hele MP4-videoen.
+Forhåndsvisningene viser dashboardet på stor skjerm og mobil. Klikk på et bilde for å åpne hele MP4-videoen.
 
 <table>
   <tr><th width="50%">Nett</th><th width="50%">Mobil</th></tr>
   <tr>
-    <td align="center"><a href="docs/media/visning-nett.mp4"><img src="docs/media/visning-nett-preview.gif" alt="Animasjon av dashboardet på stor skjerm. Klikk for å åpne MP4-videoen" width="100%" /></a></td>
-    <td align="center"><a href="docs/media/visning-mobil.mp4"><img src="docs/media/visning-mobil-preview.gif" alt="Animasjon av dashboardet på mobil. Klikk for å åpne MP4-videoen" width="240" /></a></td>
+    <td align="center"><a href="docs/media/visning-nett.mp4"><img src="docs/media/visning-nett-preview.gif" alt="Dashboardet på stor skjerm. Klikk for hele videoen." width="100%" /></a></td>
+    <td align="center"><a href="docs/media/visning-mobil.mp4"><img src="docs/media/visning-mobil-preview.gif" alt="Dashboardet på mobil. Klikk for hele videoen." width="240" /></a></td>
   </tr>
 </table>
 
-[Åpne live-demoen](https://helse-kvalitet-dashboard.vercel.app) for å prøve dashboardet selv.
+[Åpne live-demoen](https://helse-kvalitet-dashboard.vercel.app) for å prøve dashboardet.
 
-## Funksjoner
+## Dette kan du gjøre
 
 **Sammenlign helseforetak**
-- Se resultater for blødning, smerter og symptomfrihet
-- Søk etter helseforetak eller sted, velg år og sorter resultatene
-- Bruk avkrysningsboksen i tabellen eller kartmarkøren for å sammenligne et helseforetak
-- Søk etter en by eller et helseforetak med ett treff, eller pek på kartet, for å zoome inn
-- Trykk på sykehusnavnet for å åpne detaljsiden med grupperte stolpediagrammer for utviklingen per år
-- Del en valgt visning med en lenke
-- Se snittet for alle helseforetak som sammenligningsgrunnlag
-- På mobil vises valgte sammenligninger som kort uten horisontal rulling
-- Søket forklarer når et helseforetak mangler tall for valgt år eller resultat
+- Se tall for blødning, smerter og symptomfrihet.
+- Søk etter et helseforetak eller sted. Velg år og sorter listen.
+- Velg foretak i tabellen eller på kartet for å sammenligne dem.
+- Søk etter en by eller et foretak for å zoome inn på kartet.
+- Åpne et foretak for å se stolpediagrammer med tall for hvert år.
+- Del valgene dine med en lenke.
+- Sammenlign med snittet for alle foretak.
+- På mobil vises sammenligninger som kort, uten sideveis rulling.
+- Få beskjed hvis det mangler tall for valgt år eller resultat.
 
-**Detaljer**
-- Se utviklingen år for år for hvert helseforetak
-- Velg et annet helseforetak på detaljsiden og se begge siste prosentresultatene side om side
-- Stolpene viser valgt helseforetak, sammenligningssykehuset og landssnittet per år
-- Pek, trykk eller fokuser på et år for å se verdiene i et fast panel under grafen
-- Trykk på det aktive året igjen for å lukke verdiene på berøringsskjerm
-- Se usikkerhet og antall pasienter bak resultatene
-- Forskjeller fra snittet markeres bare når resultatet gir grunnlag for det
+**Se detaljer**
+- Se hvordan tallene har endret seg fra år til år.
+- Velg et annet foretak og se de siste resultatene ved siden av hverandre.
+- Sammenlign foretakene med landssnittet.
+- Velg et år for å se tallene i panelet under grafen.
+- Se usikkerheten i tallene og hvor mange pasienter de bygger på.
+- Forskjeller fra snittet vises bare når tallene gir grunnlag for det.
 
 **Spør KI**
-- Still spørsmål om tallene direkte fra dashboardet
-- KI-kall går gjennom en sikret serverrute og Vercel AI Gateway
-- Faste svar fra datasettet brukes som reserve for spørsmålene de dekker
-- Hvis KI-tjenesten ikke svarer, vises en oppsummering fra tallene og du kan prøve spørsmålet igjen
+- Still spørsmål om tallene i dashboardet.
+- Spørsmål sendes via en sikret server til Vercel AI Gateway.
+- Noen spørsmål får et fast svar fra datasettet.
+- Hvis KI-tjenesten er nede, viser appen en kort oppsummering av tallene. Du kan prøve igjen.
 
 ## Teknologi
 
-Next.js 16, React 19, TypeScript · Tailwind CSS · Vitest, Playwright, axe · GitHub Actions, CodeQL, Dependabot · Vercel · Anthropic SDK
+Next.js 16, React 19 og TypeScript · Tailwind CSS · Vitest, Playwright og axe · GitHub Actions, CodeQL og Dependabot · Vercel · Anthropic SDK
 
-## Kjør lokalt
+## Kjør appen på din maskin
 
-Krever Node.js 22.
+Du trenger Node.js 22.
 
 ```bash
 npm ci
@@ -72,38 +71,37 @@ npm run dev
 
 Åpne `http://localhost:3000`.
 
-### Tester
+### Kjør testene
 
 ```bash
-npm test                              # enhets- og komponenttester
+npm test
 npm run lint
-
-npx playwright install chromium       # bare første gang
-npm run build && npm run e2e          # nettlesertester
+npx playwright install chromium
+npm run build && npm run e2e
 ```
 
-GitHub Actions kjører sjekkene på pull requests. Vercel lager en forhåndsvisning for hver pull request og publiserer `main` automatisk.
+Du trenger bare å installere Chromium første gang du kjører nettlesertestene.
 
-## Sikkerhet og arkitektur
+GitHub Actions kjører sjekkene på hver pull request. Vercel lager en testversjon for hver pull request og publiserer appen fra `main`.
 
-- **Ingen persondata i datasettet** – Dashboardet viser samlede tall per helseforetak
-- **Sikret KI-rute** – KI-kall går via serveren og Vercel AI Gateway, ikke fra nettleseren
-- **Content-Security-Policy** – Nettleseren laster bare innhold fra eget domene
-- **Validering** – Data sjekkes når siden bygges, og valg fra lenken må være kjente verdier
-- **Automatiske sjekker** – CodeQL leter etter sårbarheter, og alvorlige sårbare produksjonspakker stopper CI
-- **Låste actions** – GitHub Actions er låst til eksakte commits
+## Sikkerhet og bruk av tall
 
-Les mer i [sikkerhetspolicyen](SECURITY.md).
+- Datasettet inneholder samlede tall per helseforetak, ikke opplysninger om enkeltpasienter.
+- KI-spørsmål sendes via serveren og Vercel AI Gateway.
+- Nettleseren laster bare innhold fra appens eget domene.
+- Data sjekkes når appen bygges. Lenker kan bare velge kjente foretak.
+- CodeQL ser etter sikkerhetsfeil. CI stopper ved alvorlig sårbare pakker.
+- GitHub Actions bruker faste versjoner.
 
-Se [arkitekturdokumentet](docs/ARCHITECTURE.md) for dataflyt, beregninger og designbeslutninger.
+Les [sikkerhetspolicyen](SECURITY.md) og [arkitekturdokumentet](docs/ARCHITECTURE.md) for flere detaljer.
 
-## Ressurser
+## Dokumentasjon
 
-- **[Arkitektur](docs/ARCHITECTURE.md)** – Oppbygning, dataflyt og valg
-- **[Bidragsguide](CONTRIBUTING.md)** – Hvordan bidra til prosjektet
-- **[Sikkerhetspolicy](SECURITY.md)** – Rapporter sårbarheter
-- **[Endringslogg](CHANGELOG.md)** – Hva som er nytt
-- **[Retningslinjer for god oppførsel](CODE_OF_CONDUCT.md)** – Hvordan vi behandler hverandre
-- **[MIT-lisens på norsk](LICENSE)** ([engelsk original](LICENSE.en.md)) – for koden. Dataene tilhører kilden
+- [Arkitektur](docs/ARCHITECTURE.md): hvordan appen viser og regner ut tall
+- [Bidra til Helsekvalitet](CONTRIBUTING.md)
+- [Sikkerhetspolicy](SECURITY.md)
+- [Endringslogg](CHANGELOG.md)
+- [Retningslinjer for god oppførsel](CODE_OF_CONDUCT.md)
+- [MIT-lisens på norsk](LICENSE) ([engelsk original](LICENSE.en.md))
 
-Data: Tonsilleregisteret, publisert av [SKDE](https://www.skde.no/). Dette er et uavhengig prosjekt, ikke laget av eller for SKDE eller Helse Nord. Tallene skal ikke brukes til beslutninger om enkeltpasienter.
+Dataene kommer fra Tonsilleregisteret og er publisert av [SKDE](https://www.skde.no/). Dette er et uavhengig prosjekt. Det er ikke laget av eller for SKDE eller Helse Nord. Ikke bruk tallene til å ta valg om behandling for enkeltpasienter.
