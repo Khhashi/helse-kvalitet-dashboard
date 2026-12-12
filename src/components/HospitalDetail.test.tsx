@@ -44,11 +44,13 @@ describe("HospitalDetail", () => {
     expect(markup).toContain("Vis også tall for");
     expect(markup).toContain(">Helgelandssykehuset</span>");
     expect(markup).toContain(">Møre og Romsdal</span>");
-    expect(markup).toContain(">1,0 %</strong>");
-    expect(markup).toContain(">1,7 %</strong>");
+    expect(markup).toContain(">1,9 %</strong>");
+    expect(markup).toContain(">2,7 %</strong>");
+    expect(markup).toContain("Gjennomsnitt 2022–2025");
     expect(markup).toContain("Møre og Romsdal HF");
     expect(markup).toContain("Landssnitt");
     expect(markup).toContain("Møre og Romsdal 1,7 %");
+    expect(markup).toContain("2025: Helgelandssykehuset 1,0 %, Møre og Romsdal 1,7 %, Landssnitt 4,7 %");
     expect(markup).not.toMatch(/>1,7<\/text>/);
   });
 

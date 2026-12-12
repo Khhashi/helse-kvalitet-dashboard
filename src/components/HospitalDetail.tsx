@@ -126,7 +126,9 @@ export function HospitalDetail({
             average: weightedAverage(filterByYear(indicatorRows, year)),
           }));
           const latest = rows[0];
-          const comparisonLatest = comparisonRows[0];
+          const periodAverage = weightedAverage(rows);
+          const comparisonPeriodAverage = weightedAverage(comparisonRows);
+          const periodLabel = `${Math.min(...years)}–${Math.max(...years)}`;
           const latestAverage = averages.find((item) => item.year === latest?.year)?.average ?? 0;
           const comparison =
             latest && compareToAverage(latest, latestAverage, indicator.score_direction);
@@ -145,9 +147,16 @@ export function HospitalDetail({
                     {comparisonName ? (
                       <div className="grid grid-cols-2 gap-2">
                         {[
-                          { name: hospitalName, row: latest },
-                          { name: comparisonName, row: comparisonLatest },
-                        ].map(({ name, row }) => (
+                          {
+                            name: hospitalName,
+                            score: periodAverage,
+                            year: latest.year,
+                          },
+                          {
+                            name: comparisonName,
+                            score: comparisonPeriodAverage,
+                          },
+                        ].map(({ name, score }) => (
                           <div key={name} className={`min-w-0 rounded-2xl p-3 ring-1 ${
                               name === comparisonName
                                 ? "bg-chart-comparison/5 ring-chart-comparison/20"
@@ -158,14 +167,14 @@ export function HospitalDetail({
                             }`}>
                               {getShortName(name)}
                             </span>
-                            {row ? (
+                            {score !== null ? (
                               <>
                                 <strong className={`mt-1 block text-4xl font-semibold tracking-tighter ${
                                   name === comparisonName ? "text-chart-comparison" : "text-chart-hospital"
                                 }`}>
-                                  {formatScore(row.score)}
+                                  {formatScore(score)}
                                 </strong>
-                                <span className="text-xs text-muted">i {row.year}</span>
+                                <span className="text-xs text-muted">Gjennomsnitt {periodLabel}</span>
                               </>
                             ) : (
                               <span className="mt-2 block text-sm text-muted">Ingen tall</span>
