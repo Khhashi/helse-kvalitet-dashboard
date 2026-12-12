@@ -130,7 +130,6 @@ export function YearBars({
         <text aria-hidden="true" x={left} y="26" fill="#657487" fontSize="11">Prosent</text>
 
         {results.map((result, yearIndex) => {
-          const yearCenter = top + yearIndex * yearBandHeight + yearBandHeight / 2;
           return (
             <g key={result.year} aria-hidden="true">
               {series.map((item, seriesIndex) => {
