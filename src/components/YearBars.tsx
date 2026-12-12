@@ -30,6 +30,15 @@ function chartMaximum(results: YearResult[]): number {
   return Math.min(1, Math.ceil(percentage / 10) * 0.1);
 }
 
+function chartMinimum(results: YearResult[], maximum: number): number {
+  if (maximum < 0.8) return 0;
+  const values = results.flatMap(({ score, comparisonScore, average }) =>
+    [score, comparisonScore, average].filter((value): value is number => value !== null && value !== undefined),
+  );
+  const minimum = Math.min(...values);
+  return Math.max(0, Math.floor(minimum * 20) / 20 - 0.05);
+}
+
 function scoreText(score: number | null): string {
   return score === null ? "ingen tall" : formatScore(score);
 }
@@ -70,6 +79,7 @@ export function YearBars({
   ];
 
   const max = chartMaximum(results);
+  const min = chartMinimum(results, max);
   const left = 38;
   const right = 292;
   const labelX = 310;
@@ -78,8 +88,8 @@ export function YearBars({
   const height = bottom - top;
   const yearCount = Math.max(results.length - 1, 1);
   const xFor = (index: number) => left + ((right - left) * index) / yearCount;
-  const yFor = (value: number) => bottom - (value / max) * height;
-  const ticks = [max, max * 0.75, max / 2, max * 0.25, 0];
+  const yFor = (value: number) => bottom - ((value - min) / (max - min)) * height;
+  const ticks = Array.from({ length: 5 }, (_, index) => max - ((max - min) * index) / 4);
   const linePoints = (item: Series) =>
     results
       .map((result, index) => {
@@ -139,7 +149,7 @@ export function YearBars({
           </span>
         ))}
         <span className="w-full text-muted">
-          Prosent{results.some(({ score }) => score === null) && " · – betyr ingen tall"} · velg et år for å se verdiene
+          Prosent{min > 0 && ` · visning fra ${formatPercentNumber(min)} %`}{results.some(({ score }) => score === null) && " · – betyr ingen tall"} · velg et år for å se verdiene
         </span>
       </figcaption>
 
