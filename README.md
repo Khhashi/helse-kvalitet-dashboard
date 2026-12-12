@@ -103,7 +103,7 @@ Se [arkitekturdokumentet](docs/ARCHITECTURE.md) for dataflyt, beregninger og des
 - **[Bidragsguide](CONTRIBUTING.md)** – Hvordan bidra til prosjektet
 - **[Sikkerhetspolicy](SECURITY.md)** – Rapporter sårbarheter
 - **[Endringslogg](CHANGELOG.md)** – Hva som er nytt
-- **[Regler for oppførsel](CODE_OF_CONDUCT.md)** – Hvordan vi behandler hverandre
-- **[Lisens](LICENSE)** – MIT for koden. Dataene tilhører kilden
+- **[Retningslinjer for god oppførsel](CODE_OF_CONDUCT.md)** – Hvordan vi behandler hverandre
+- **[MIT-lisens på norsk](LICENSE.no.md)** ([engelsk original](LICENSE)) – for koden. Dataene tilhører kilden
 
 Data: Tonsilleregisteret, publisert av [SKDE](https://www.skde.no/). Dette er et uavhengig prosjekt, ikke laget av eller for SKDE eller Helse Nord. Tallene skal ikke brukes til beslutninger om enkeltpasienter.
