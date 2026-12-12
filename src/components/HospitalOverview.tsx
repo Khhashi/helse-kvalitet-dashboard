@@ -180,7 +180,7 @@ export function HospitalOverview({ allData, indicators, years, unitNames }: Prop
           <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-5 gap-y-3 px-2 sm:px-3">
             <p role="status" className="min-w-0 flex-1 basis-full sm:basis-auto">
               {view.selected.length > 0
-                ? `${view.selected.length} valgt. Velg flere eller se sammenligningen under.`
+                ? `${view.selected.length} valgt. Velg flere eller se kvalitetsdataene under.`
                 : visibleRows.length > 0
                   ? "Velg boksen for å sammenligne. Trykk på sykehusnavnet for tall og grafer."
                   : matchesAcrossData.length > 0
@@ -201,11 +201,11 @@ export function HospitalOverview({ allData, indicators, years, unitNames }: Prop
           </div>
           {view.selected.length > 0 && (
             <section
-              aria-label="Sammenligning av valgte helseforetak"
+              aria-label="Kvalitetsdata for valgte foretak"
               className="mx-2 mt-4 mb-4 rounded-3xl bg-ground p-4 sm:mx-3 sm:p-5"
             >
               <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                <h2 className="font-semibold text-brand">Sammenligning i {view.year}</h2>
+                <h2 className="font-semibold text-brand">Kvalitetsdata for foretak i {view.year}</h2>
                 <p className="text-sm text-muted">
                   Nasjonalt snitt: {average === null ? "ingen tall" : formatScore(average)} · {indicator.plain_title}
                 </p>
