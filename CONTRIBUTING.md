@@ -4,7 +4,7 @@ Takk for at du vil bidra!
 
 ## Kom i gang
 
-Krever Node.js 22.
+Du trenger Node.js 22.
 
 ```bash
 git clone https://github.com/Khhashi/helse-kvalitet-dashboard.git
@@ -15,10 +15,10 @@ npm run dev
 
 ## Arbeidsflyt
 
-1. Opprett en issue med en tydelig «Definition of Done».
+1. Opprett en issue med en tydelig beskrivelse av hva som skal være ferdig.
 2. Lag en egen branch fra `main`.
 3. Gjør endringen, og legg til tester for ny funksjonalitet.
-4. Kjør sjekkene:
+4. Kjør kontrollene:
    ```bash
    npm run lint
    npx tsc --noEmit
@@ -31,19 +31,19 @@ En pull request merges når CI er grønn.
 
 ## Kode og tekst
 
-- Skriv klarspråk. Siden skal kunne forstås uten kunnskap om statistikk.
-- Legg beregninger i `src/lib`, så de kan testes uten nettleser.
-- Bruk fargene i `src/app/globals.css`.
-- Ikke kall noe «bedre» eller «svakere» uten at usikkerheten er regnet med.
+- Skriv klarspråk. Siden skal kunne forstås uten forkunnskaper om statistikk.
+- Legg beregninger i `src/lib`, slik at de kan testes uten nettleser.
+- Bruk fargene som er definert i `src/app/globals.css`.
+- Ikke kall et resultat «bedre» eller «svakere» uten å ta hensyn til usikkerheten.
 
 ## Commit-meldinger
 
-Start med typen: `feat`, `fix`, `docs`, `ci`, `test` eller `chore`.
+Start meldingen med én av typene: `feat`, `fix`, `docs`, `ci`, `test` eller `chore`. Skriv resten av meldingen på norsk.
 
 ```
-feat: show one year at a time
+feat: vis ett år om gangen
 ```
 
 ## Sikkerhet
 
-Se [sikkerhetspolicyen](SECURITY.md). Ikke beskriv sårbarheter i en offentlig issue.
+Les [sikkerhetspolicyen](SECURITY.md). Ikke beskriv sårbarheter i en offentlig issue.
