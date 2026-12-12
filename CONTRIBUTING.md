@@ -27,7 +27,7 @@ npm run dev
    ```
 5. Åpne en pull request som viser til issuen. Hold den gjerne under 300 linjer.
 
-En pull request merges når CI er grønn.
+En pull request kan slås sammen når CI er grønn.
 
 ## Kode og tekst
 
