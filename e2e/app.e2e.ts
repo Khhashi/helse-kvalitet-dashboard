@@ -273,6 +273,9 @@ test("kartet og tallene står stille i bildet når man sammenligner", async ({ p
   const before = await map.getAttribute("style");
   for (const name of ["Bergen HF", "Østfold HF"]) await clickMap(page, name);
   await expect(comparisonRows(page)).toHaveCount(2);
+  // Hover zooms into a city, so leave the map before checking its resting view.
+  await page.mouse.move(10, 10);
+  await expect.poll(() => map.getAttribute("style")).toContain("scale(1)");
   expect(await map.getAttribute("style")).toBe(before);
   await expect(page.getByRole("region", { name: "Sammenligning av valgte helseforetak" })).toContainText("Bergen");
 });
