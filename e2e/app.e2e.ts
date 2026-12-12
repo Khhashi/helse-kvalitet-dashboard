@@ -82,6 +82,15 @@ test("søker på navn, filtrerer på år og åpner et sykehus", async ({ page })
   await expect(page.getByRole("combobox", { name: "År" })).toHaveValue("2023");
 });
 
+test("zoomer kartet til byen når søket gir ett treff", async ({ page }) => {
+  await page.goto("/");
+  const map = page.getByTestId("kart");
+
+  await page.getByLabel("Søk etter sykehus eller by").fill("bergen");
+  await expect(rows(page)).toHaveCount(1);
+  await expect.poll(() => map.getAttribute("style")).toContain("scale(1.6)");
+});
+
 test("sorterer på resultat, med det beste først", async ({ page }) => {
   await page.goto("/");
   let scores = await readScores(page);
