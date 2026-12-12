@@ -432,7 +432,7 @@ test("viser begge siste resultatene og faste verdier i alle detaljgrafer", async
   await expect(graphs).toHaveCount(3);
   await expect(page.getByText("2,2 %", { exact: true }).first()).toBeVisible();
   await expect(page.getByText("1,7 %", { exact: true })).toBeVisible();
-  await expect(graphs.nth(0).locator("svg line")).toHaveCount(5);
+  await expect(graphs.nth(0).locator('svg line[x1="38"][x2="292"]')).toHaveCount(5);
 
   for (const graph of await graphs.all()) {
     await expect(graph.getByRole("button").first()).toHaveAccessibleName(/Landssnitt/);
