@@ -11,12 +11,8 @@ export type YearResult = {
 type Series = {
   name: string;
   colorClass: string;
-  dashed: boolean;
-  marker: "circle" | "square";
   value: (result: YearResult) => number | null;
 };
-
-type Point = { x: number; y: number };
 
 function chartMaximum(results: YearResult[]): number {
   const max = Math.max(
@@ -38,30 +34,7 @@ function scoreText(score: number | null): string {
   return score === null ? "ingen tall" : formatScore(score);
 }
 
-function lineSegments(
-  results: YearResult[],
-  value: Series["value"],
-  xFor: (index: number) => number,
-  yFor: (value: number) => number,
-): Point[][] {
-  const segments: Point[][] = [];
-  let segment: Point[] = [];
-
-  results.forEach((result, index) => {
-    const score = value(result);
-    if (score === null) {
-      if (segment.length) segments.push(segment);
-      segment = [];
-      return;
-    }
-    segment.push({ x: xFor(index), y: yFor(score) });
-  });
-
-  if (segment.length) segments.push(segment);
-  return segments;
-}
-
-export function YearTrend({
+export function YearBars({
   title,
   hospitalName,
   comparisonName,
@@ -77,27 +50,21 @@ export function YearTrend({
   const series: Series[] = [
     {
       name: hospitalName,
-      colorClass: "text-chart-hospital stroke-chart-hospital",
-      dashed: false,
-      marker: "circle",
+      colorClass: "text-chart-hospital",
       value: (result) => result.score,
     },
     ...(comparisonName
       ? [
           {
             name: comparisonName,
-            colorClass: "text-chart-comparison stroke-chart-comparison",
-            dashed: false,
-            marker: "square" as const,
+            colorClass: "text-chart-comparison",
             value: (result: YearResult) => result.comparisonScore ?? null,
           },
         ]
       : []),
     {
       name: "Landssnitt",
-      colorClass: "text-chart-average stroke-chart-average",
-      dashed: true,
-      marker: "circle",
+      colorClass: "text-chart-average",
       value: (result) => result.average,
     },
   ];
@@ -111,6 +78,9 @@ export function YearTrend({
   const groupWidth = (right - left) / Math.max(results.length, 1);
   const xFor = (index: number) => left + groupWidth * (index + 0.5);
   const yFor = (value: number) => bottom - (value / max) * height;
+  const barWidth = Math.min(22, groupWidth * 0.22);
+  const barGap = Math.min(5, groupWidth * 0.06);
+  const totalBarWidth = series.length * barWidth + (series.length - 1) * barGap;
   const ticks = [max, max / 2, 0];
   const activeResult = results.find((result) => result.year === activeYear) ?? null;
   const tooltipId = activeResult ? chartId + "-year-tooltip-" + activeResult.year : undefined;
@@ -131,23 +101,7 @@ export function YearTrend({
       <figcaption className="mb-2 flex flex-wrap gap-x-4 gap-y-2 text-xs font-medium sm:text-sm">
         {series.map((item) => (
           <span key={item.name} className="flex items-center gap-2">
-            <svg aria-hidden="true" viewBox="0 0 18 10" className="h-2.5 w-[18px] shrink-0">
-              <line
-                x1="1"
-                x2="17"
-                y1="5"
-                y2="5"
-                className={item.colorClass}
-                strokeWidth="3"
-                strokeLinecap="round"
-                strokeDasharray={item.dashed ? "4 3" : undefined}
-              />
-              {item.marker === "square" ? (
-                <rect x="6.5" y="2.5" width="5" height="5" rx="1" fill="white" className={item.colorClass} strokeWidth="2" />
-              ) : (
-                <circle cx="9" cy="5" r="2.5" fill="white" className={item.colorClass} strokeWidth="2" />
-              )}
-            </svg>
+            <span aria-hidden="true" className={"size-3 shrink-0 rounded-sm bg-current " + item.colorClass} />
             {item.name}
           </span>
         ))}
@@ -158,7 +112,7 @@ export function YearTrend({
 
       <svg
         role="group"
-        aria-label={title + ", utvikling per år"}
+        aria-label={title + ", resultater per år"}
         className="block h-auto w-full overflow-visible"
         viewBox="0 0 400 250"
         preserveAspectRatio="none"
@@ -176,51 +130,29 @@ export function YearTrend({
         })}
         <text aria-hidden="true" x={left} y="26" fill="#657487" fontSize="11">Prosent</text>
 
-        {series.map((item) =>
-          lineSegments(results, item.value, xFor, yFor).map((segment, segmentIndex) => (
-            <polyline
-              key={item.name + "-" + segmentIndex}
-              aria-hidden="true"
-              points={segment.map((point) => point.x + "," + point.y).join(" ")}
-              fill="none"
-              className={item.colorClass}
-              strokeWidth={item.name === hospitalName ? 3.5 : 3}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeDasharray={item.dashed ? "6 5" : undefined}
-            />
-          )),
-        )}
-
-        {series.map((item) => (
-          <g key={item.name + "-points"} aria-hidden="true">
-            {results.map((result, index) => {
-              const value = item.value(result);
-              if (value === null) return null;
-              return item.marker === "square" ? (
-                <rect
-                  key={result.year}
-                  x={xFor(index) - 4.5}
-                  y={yFor(value) - 4.5}
-                  width="9"
-                  height="9"
-                  rx="1.5"
-                  className={"fill-white " + item.colorClass}
-                  strokeWidth="3"
-                />
-              ) : (
-                <circle
-                  key={result.year}
-                  cx={xFor(index)}
-                  cy={yFor(value)}
-                  r="4.5"
-                  className={"fill-white " + item.colorClass}
-                  strokeWidth="3"
-                />
-              );
-            })}
-          </g>
-        ))}
+        {results.map((result, index) => {
+          const startX = xFor(index) - totalBarWidth / 2;
+          return (
+            <g key={result.year} aria-hidden="true">
+              {series.map((item, seriesIndex) => {
+                const value = item.value(result);
+                if (value === null) return null;
+                const barHeight = (value / max) * height;
+                return (
+                  <rect
+                    key={item.name}
+                    x={startX + seriesIndex * (barWidth + barGap)}
+                    y={bottom - barHeight}
+                    width={barWidth}
+                    height={Math.max(barHeight, value > 0 ? 2 : 0)}
+                    rx="4"
+                    className={"fill-current " + item.colorClass}
+                  />
+                );
+              })}
+            </g>
+          );
+        })}
 
         {results.map((result, index) => (
           <g
@@ -253,10 +185,10 @@ export function YearTrend({
           >
             <rect
               aria-hidden="true"
-              x={xFor(index) - groupWidth / 2}
+              x={xFor(index) - groupWidth * 0.45}
               y={top}
-              width={groupWidth}
-              height={height}
+              width={groupWidth * 0.9}
+              height={height + 34}
               fill="transparent"
               pointerEvents="all"
             />

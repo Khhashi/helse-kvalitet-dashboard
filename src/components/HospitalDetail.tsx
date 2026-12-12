@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { YearTrend } from "@/components/YearTrend";
+import { YearBars } from "@/components/YearBars";
 import { ComparisonMark, comparisonLabels } from "@/components/ComparisonMark";
 import { filterByIndicator, filterByYear } from "@/lib/filters";
 import { formatInterval, formatScore } from "@/lib/format";
@@ -185,7 +185,7 @@ export function HospitalDetail({
                       <p className="mt-2 text-xs leading-relaxed text-muted">{indicator.plain_result}</p>
                     )}
                   </div>
-                  <YearTrend
+                  <YearBars
                     title={indicator.plain_title}
                     hospitalName={getShortName(hospitalName)}
                     comparisonName={comparisonName ? getShortName(comparisonName) : undefined}
