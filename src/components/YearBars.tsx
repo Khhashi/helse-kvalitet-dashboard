@@ -70,8 +70,9 @@ export function YearBars({
   ];
 
   const max = chartMaximum(results);
-  const left = 46;
-  const right = 394;
+  const left = 38;
+  const right = 304;
+  const labelX = 314;
   const top = 30;
   const bottom = 208;
   const height = bottom - top;
@@ -87,6 +88,33 @@ export function YearBars({
       })
       .filter((point): point is string => point !== null)
       .join(" ");
+  const lastResult = results[results.length - 1];
+  const endLabels: Array<{ item: Series; value: number; pointY: number; labelY: number }> =
+    lastResult
+      ? series.flatMap((item) => {
+          const value = item.value(lastResult);
+          return value === null ? [] : [{ item, value, pointY: yFor(value), labelY: yFor(value) }];
+        })
+      : [];
+  endLabels.sort((first, second) => first.pointY - second.pointY);
+  const labelMinY = top + 10;
+  const labelMaxY = bottom - 4;
+  const labelGap = 14;
+  endLabels.forEach((label, index) => {
+    label.labelY = Math.max(labelMinY, Math.min(label.pointY, labelMaxY));
+    if (index > 0) {
+      label.labelY = Math.max(label.labelY, endLabels[index - 1].labelY + labelGap);
+    }
+  });
+  if (endLabels.length > 0 && endLabels[endLabels.length - 1].labelY > labelMaxY) {
+    endLabels[endLabels.length - 1].labelY = labelMaxY;
+    for (let index = endLabels.length - 2; index >= 0; index -= 1) {
+      endLabels[index].labelY = Math.min(
+        endLabels[index].labelY,
+        endLabels[index + 1].labelY - labelGap,
+      );
+    }
+  }
   const activeResult = results.find((result) => result.year === activeYear) ?? null;
   const tooltipId = activeResult ? chartId + "-year-tooltip-" + activeResult.year : undefined;
   const toggleActiveYear = (year: number) => {
@@ -103,7 +131,7 @@ export function YearBars({
         if (event.key === "Escape") setActiveYear(null);
       }}
     >
-      <figcaption className="mb-2 flex flex-wrap gap-x-4 gap-y-2 text-xs font-medium sm:text-sm">
+      <figcaption className="mb-2 flex flex-wrap gap-x-3 gap-y-1 text-xs font-medium">
         {series.map((item) => (
           <span key={item.name} className="flex items-center gap-2">
             <span aria-hidden="true" className={"h-0.5 w-5 shrink-0 rounded-full bg-current " + item.colorClass} />
@@ -180,10 +208,37 @@ export function YearBars({
           </g>
         ))}
 
+        {endLabels.map(({ item, value, pointY, labelY }) => (
+          <g key={item.name} aria-hidden="true">
+            {Math.abs(pointY - labelY) > 2 && (
+              <line
+                x1={right}
+                y1={pointY}
+                x2={labelX - 4}
+                y2={labelY}
+                stroke="currentColor"
+                strokeWidth="1"
+                opacity="0.6"
+                className={item.colorClass}
+              />
+            )}
+            <text
+              x={labelX}
+              y={labelY + 4}
+              textAnchor="start"
+              className={"fill-current " + item.colorClass}
+              fontSize="12"
+              fontWeight="700"
+            >
+              {formatPercentNumber(value)}%
+            </text>
+          </g>
+        ))}
+
         {results.map((result, index) => {
           const centerX = xFor(index);
           const leftEdge = index === 0 ? left : (xFor(index - 1) + centerX) / 2;
-          const rightEdge = index === results.length - 1 ? right : (centerX + xFor(index + 1)) / 2;
+          const rightEdge = index === results.length - 1 ? 398 : (centerX + xFor(index + 1)) / 2;
           return (
             <g
               key={result.year}
