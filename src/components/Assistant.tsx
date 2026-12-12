@@ -66,7 +66,7 @@ export function Assistant({ onAsk }: { onAsk: (question: string) => Answer }) {
         ref={openRef}
         type="button"
         onClick={() => setIsOpen(true)}
-        className="min-h-12 cursor-pointer rounded-full bg-brand px-6 font-medium text-white shadow-xl shadow-brand/25 hover:bg-accent sm:fixed sm:right-4 sm:bottom-4 sm:z-40 sm:min-h-14"
+        className="min-h-12 cursor-pointer rounded-full bg-brand px-6 font-medium text-white shadow-xl shadow-brand/25 hover:bg-accent lg:fixed lg:right-4 lg:bottom-4 lg:z-40 lg:min-h-14"
       >
         Spør KI
       </button>
