@@ -38,11 +38,14 @@ Se dashboardet i bevegelse på nett og mobil. Klikk på en forhåndsvisning for 
 - Trykk på sykehusnavnet for å åpne detaljsiden med årsgrafer
 - Del en valgt visning med en lenke
 - Se snittet for alle helseforetak som sammenligningsgrunnlag
+- På mobil vises valgte sammenligninger som kort uten horisontal rulling
+- Søket forklarer når et helseforetak mangler tall for valgt år eller resultat
 
 **Detaljer**
 - Se utviklingen år for år for hvert helseforetak
 - Velg et annet helseforetak på detaljsiden og sammenlign begge med landssnittet
 - Hold pekeren over grafen for å se verdier for et bestemt år
+- Trykk på den aktive stolpen igjen for å lukke tallene på berøringsskjerm
 - Se usikkerhet og antall pasienter bak resultatene
 - Forskjeller fra snittet markeres bare når resultatet gir grunnlag for det
 
