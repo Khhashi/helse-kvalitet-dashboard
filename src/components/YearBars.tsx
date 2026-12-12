@@ -1,4 +1,4 @@
-import { Fragment, useId, useState } from "react";
+import { useId, useState } from "react";
 import { formatPercentNumber, formatScore } from "@/lib/format";
 
 export type YearResult = {
