@@ -88,7 +88,7 @@ export function YearTrend({
             name: comparisonName,
             colorClass: "text-chart-comparison stroke-chart-comparison",
             dashed: false,
-            marker: "square",
+            marker: "square" as const,
             value: (result: YearResult) => result.comparisonScore ?? null,
           },
         ]
