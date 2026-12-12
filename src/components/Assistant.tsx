@@ -66,7 +66,7 @@ export function Assistant({ onAsk }: { onAsk: (question: string) => Answer }) {
         ref={openRef}
         type="button"
         onClick={() => setIsOpen(true)}
-        className="fixed right-4 bottom-4 z-40 min-h-14 cursor-pointer rounded-full bg-brand px-6 font-medium text-white shadow-xl shadow-brand/25 hover:bg-accent"
+        className="min-h-12 cursor-pointer rounded-full bg-brand px-6 font-medium text-white shadow-xl shadow-brand/25 hover:bg-accent lg:fixed lg:right-4 lg:bottom-4 lg:z-40 lg:min-h-14"
       >
         Spør KI
       </button>
@@ -77,7 +77,7 @@ export function Assistant({ onAsk }: { onAsk: (question: string) => Answer }) {
     <section
       aria-label="Spør KI"
       onKeyDown={(event) => event.key === "Escape" && close()}
-      className="fixed inset-x-3 bottom-3 z-40 flex max-h-[min(30rem,70dvh)] flex-col rounded-4xl bg-white p-4 shadow-2xl shadow-brand/25 sm:right-4 sm:left-auto sm:w-96"
+      className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 flex max-h-[min(30rem,70dvh)] flex-col rounded-4xl bg-white p-4 shadow-2xl shadow-brand/25 sm:right-4 sm:left-auto sm:w-96"
     >
       <div className="flex items-center justify-between pl-2">
         <h2 className="text-lg font-semibold text-brand">Spør KI</h2>
