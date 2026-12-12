@@ -70,7 +70,7 @@ export function HospitalOverview({ allData, indicators, years, unitNames }: Prop
       <div className="grid gap-x-6 gap-y-3 px-1 pt-6 pb-2 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end lg:pt-12 lg:pb-4">
         <div className="lg:col-span-2">
           <h1 className="text-[min(2.6rem,11.5vw)] leading-none font-semibold tracking-tighter text-brand sm:text-6xl lg:whitespace-nowrap lg:text-5xl xl:text-6xl">
-            Sammenlign sykehusenes resultater
+            Resultater over tid
           </h1>
           <p className="mt-3 max-w-xl text-base leading-relaxed text-muted sm:text-lg">
             Se tall for blødning, smerter og symptomfrihet etter mandeloperasjon.
