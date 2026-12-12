@@ -70,7 +70,7 @@ export function HospitalOverview({ allData, indicators, years, unitNames }: Prop
       <div className="grid gap-x-6 gap-y-3 px-1 pt-6 pb-2 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end lg:pt-12 lg:pb-4">
         <div className="lg:col-span-2">
           <h1 className="text-[min(2.6rem,11.5vw)] leading-none font-semibold tracking-tighter text-brand sm:text-6xl lg:whitespace-nowrap lg:text-5xl xl:text-6xl">
-            Resultater over tid
+            Kvalitetsdata for helseforetak
           </h1>
           <p className="mt-3 max-w-xl text-base leading-relaxed text-muted sm:text-lg">
             Se tall for blødning, smerter og symptomfrihet etter mandeloperasjon.
@@ -182,7 +182,7 @@ export function HospitalOverview({ allData, indicators, years, unitNames }: Prop
               {view.selected.length > 0
                 ? `${view.selected.length} valgt. Velg flere eller se kvalitetsdataene under.`
                 : visibleRows.length > 0
-                  ? "Velg boksen for å sammenligne. Trykk på sykehusnavnet for tall og grafer."
+                  ? "Velg foretakene i lista for å se kvalitetsdataene under. Trykk på et sykehusnavn for tall og grafer."
                   : matchesAcrossData.length > 0
                     ? `Ingen tall for «${search.trim()}» for ${indicator.plain_title} i ${view.year}. Prøv et annet år eller resultat.`
                     : search.trim()
