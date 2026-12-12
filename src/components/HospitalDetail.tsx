@@ -102,7 +102,7 @@ export function HospitalDetail({
               ▾
             </span>
           </div>
-          <p className="mt-2 text-xs leading-relaxed text-muted">
+          <p className="mt-2 min-h-14 text-xs leading-relaxed text-muted lg:min-h-9">
             {comparisonName
               ? `Grafene sammenligner ${getShortName(hospitalName)} og ${getShortName(comparisonName)}. Landssnittet vises også.`
               : "Velg et sykehus for å se resultatene ved siden av hverandre."}
@@ -110,7 +110,7 @@ export function HospitalDetail({
         </div>
       </div>
 
-      <div className="grid items-start gap-4 lg:grid-cols-3">
+      <div className="grid items-stretch gap-4 lg:grid-cols-3">
         {indicators.map((indicator) => {
           const indicatorRows = filterByIndicator(allData, indicator.indicator_id);
           const rows = indicatorRows
@@ -134,14 +134,14 @@ export function HospitalDetail({
           return (
             <section
               key={indicator.indicator_id}
-              className="min-w-0 rounded-4xl bg-white p-5 sm:p-7"
+              className="flex min-w-0 flex-col rounded-4xl bg-white p-5 sm:p-7"
             >
               {!latest || !comparison ? (
                 <h2 className="text-xl font-semibold">Ingen tall: {indicator.plain_title}</h2>
               ) : (
                 <>
                   <h2 className="text-xl font-semibold text-brand">{indicator.plain_title}</h2>
-                  <div className="mt-4 mb-8 lg:min-h-20">
+                  <div className="mt-4 mb-8 min-h-36">
                     {comparisonName ? (
                       <div className="grid grid-cols-2 gap-2">
                         {[
