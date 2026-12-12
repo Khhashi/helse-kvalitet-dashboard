@@ -117,7 +117,9 @@ export function YearTrend({
   return (
     <figure
       className="min-w-0"
-      onMouseLeave={() => setActiveYear(null)}
+      onPointerLeave={(event) => {
+        if (event.pointerType === "mouse") setActiveYear(null);
+      }}
       onKeyDown={(event) => {
         if (event.key === "Escape") setActiveYear(null);
       }}
