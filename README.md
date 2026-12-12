@@ -44,7 +44,7 @@ Forhåndsvisningene viser dashboardet på stor skjerm og mobil. Klikk på et bil
 
 **Se detaljer**
 - Se hvordan tallene har endret seg fra år til år.
-- Velg et annet foretak og se de siste resultatene ved siden av hverandre.
+- Velg et annet foretak og se gjennomsnittet for hele perioden ved siden av hverandre.
 - Se foretakenes tall opp mot landssnittet.
 - Velg et år for å se tallene i panelet under grafen.
 - Se usikkerheten i tallene og hvor mange pasienter de bygger på.
