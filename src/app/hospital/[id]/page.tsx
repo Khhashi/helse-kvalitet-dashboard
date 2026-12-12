@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { cookies } from "next/headers";
 import { HospitalDetail } from "@/components/HospitalDetail";
 import { getAllData, getAvailableYears, getHospitalNames, getIndicators } from "@/lib/data";
 import { getFullName } from "@/lib/hospitals";
@@ -24,7 +25,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function HospitalDetailPage({ params, searchParams }: Props) {
-  const [{ id }, search] = await Promise.all([params, searchParams]);
+  const [{ id }, search, cookieStore] = await Promise.all([params, searchParams, cookies()]);
   const hospitalName = decodeURIComponent(id);
   const hospitalNames = getHospitalNames();
   if (!hospitalNames.includes(hospitalName)) notFound();
@@ -35,7 +36,15 @@ export default async function HospitalDetailPage({ params, searchParams }: Props
     typeof requestedReturnTo === "string" && requestedReturnTo.startsWith("/?")
       ? requestedReturnTo
       : "/";
-  const requestedComparison = search.compare;
+  const comparisonCookieName = "helse_compare_" + encodeURIComponent(hospitalName).replace(/%/g, "_");
+  const savedComparison = cookieStore.get(comparisonCookieName)?.value;
+  let decodedSavedComparison: string | undefined;
+  try {
+    decodedSavedComparison = savedComparison ? decodeURIComponent(savedComparison) : undefined;
+  } catch {
+    decodedSavedComparison = undefined;
+  }
+  const requestedComparison = typeof search.compare === "string" ? search.compare : decodedSavedComparison;
   const comparisonName =
     typeof requestedComparison === "string" &&
     requestedComparison !== hospitalName &&
