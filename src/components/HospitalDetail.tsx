@@ -30,12 +30,18 @@ export function HospitalDetail({
   returnTo,
 }: Props) {
   const [comparisonName, setComparisonName] = useState(initialComparisonName ?? "");
+  const comparisonCookieName = "helse_compare_" + encodeURIComponent(hospitalName).replace(/%/g, "_");
 
   function updateComparison(nextName: string) {
     setComparisonName(nextName);
     const url = new URL(window.location.href);
-    if (nextName) url.searchParams.set("compare", nextName);
-    else url.searchParams.delete("compare");
+    if (nextName) {
+      url.searchParams.set("compare", nextName);
+      document.cookie = `${comparisonCookieName}=${encodeURIComponent(nextName)}; Path=/; Max-Age=31536000; SameSite=Lax`;
+    } else {
+      url.searchParams.delete("compare");
+      document.cookie = `${comparisonCookieName}=; Path=/; Max-Age=0; SameSite=Lax`;
+    }
     window.history.replaceState(null, "", url);
   }
 
@@ -142,13 +148,21 @@ export function HospitalDetail({
                           { name: hospitalName, row: latest },
                           { name: comparisonName, row: comparisonLatest },
                         ].map(({ name, row }) => (
-                          <div key={name} className="min-w-0 rounded-2xl bg-ground p-3">
-                            <span className="block truncate text-xs font-semibold text-muted">
+                          <div key={name} className={`min-w-0 rounded-2xl p-3 ring-1 ${
+                              name === comparisonName
+                                ? "bg-chart-comparison/5 ring-chart-comparison/20"
+                                : "bg-brand/5 ring-brand/20"
+                            }`}>
+                            <span className={`block truncate text-xs font-semibold ${
+                              name === comparisonName ? "text-chart-comparison" : "text-brand"
+                            }`}>
                               {getShortName(name)}
                             </span>
                             {row ? (
                               <>
-                                <strong className="mt-1 block text-4xl font-semibold tracking-tighter text-accent">
+                                <strong className={`mt-1 block text-4xl font-semibold tracking-tighter ${
+                                  name === comparisonName ? "text-chart-comparison" : "text-chart-hospital"
+                                }`}>
                                   {formatScore(row.score)}
                                 </strong>
                                 <span className="text-xs text-muted">i {row.year}</span>
@@ -161,7 +175,7 @@ export function HospitalDetail({
                       </div>
                     ) : (
                       <p className="leading-snug">
-                        <strong className="mb-1 block text-5xl font-semibold tracking-tighter text-accent">
+                        <strong className="mb-1 block text-5xl font-semibold tracking-tighter text-chart-hospital">
                           {formatScore(latest.score)}
                         </strong>
                         {indicator.plain_result} i {latest.year}

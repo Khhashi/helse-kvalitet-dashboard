@@ -431,6 +431,17 @@ test("viser begge siste resultatene og faste verdier i alle detaljgrafer", async
   await expect(page.getByRole("tooltip")).toContainText("92,2 %");
 });
 
+test("bevarer valgt sammenligningssykehus når man refresher og åpner detaljsiden igjen", async ({ page }) => {
+  await page.goto("/hospital/Bergen%20HF");
+  await page.getByLabel("Sammenlign med").selectOption({ value: "Møre og Romsdal HF" });
+  await page.reload();
+  await expect(page.getByLabel("Sammenlign med")).toHaveValue("Møre og Romsdal HF");
+
+  await page.getByRole("link", { name: "Til oversikten" }).click();
+  await rows(page).getByRole("link", { name: /Bergen/ }).click();
+  await expect(page.getByLabel("Sammenlign med")).toHaveValue("Møre og Romsdal HF");
+});
+
 test("viser diagramtall når et år velges", async ({ page }) => {
   await page.goto("/hospital/UNN%20HF");
   await page.getByLabel("Sammenlign med").selectOption({ value: "Bergen HF" });
