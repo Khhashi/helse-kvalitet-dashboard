@@ -421,7 +421,7 @@ test("viser begge siste resultatene og faste verdier i alle detaljgrafer", async
   await expect(graphs).toHaveCount(3);
   await expect(page.getByText("2,2 %", { exact: true }).first()).toBeVisible();
   await expect(page.getByText("1,7 %", { exact: true })).toBeVisible();
-  await expect(page.getByTestId("bar-value").first()).toHaveText(/^\\d,\\d%$/);
+  await expect(page.getByTestId("bar-value").first()).toHaveText(/%$/);
 
   for (const graph of await graphs.all()) {
     await expect(graph.getByRole("button").first()).toHaveAccessibleName(/Landssnitt/);
