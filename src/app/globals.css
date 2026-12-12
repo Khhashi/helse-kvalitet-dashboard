@@ -4,7 +4,7 @@
 @theme {
   --font-sans: "Schibsted Grotesk Variable", system-ui, sans-serif;
   /* Helse Nord og nasjonalt profilprogram (003087, 6cace4, bfced6, cb333b), SKDE (2354ae, e0f1ff,
-     f2f9ff) og nøytrale tekstfarger fra Designsystemet (1f2c3d, 545e6b). */
+     f2f9ff) og nøytrale tekstfarger fra Designsystemet (1f2c3d, 545e6b). Diagramserier: 003087, 1b62c0, 9bb9cc. */
   --color-brand: #003087;
   --color-accent: #2354ae;
   --color-sky: #6cace4;
@@ -16,7 +16,7 @@
   --color-worse: #cb333b;
   --color-average: #bfced6;
   --color-chart-hospital: #003087;
-  --color-chart-comparison: #6cace4;
+  --color-chart-comparison: #1b62c0;
   --color-chart-average: #9bb9cc;
   --drop-shadow-map: 0 6px 14px rgb(0 48 135 / 0.12);
   --animate-pin: pin 350ms ease-out;
