@@ -12,6 +12,7 @@ type Series = {
   name: string;
   colorClass: string;
   dashed: boolean;
+  marker: "circle" | "square";
   value: (result: YearResult) => number | null;
 };
 
@@ -78,14 +79,16 @@ export function YearTrend({
       name: hospitalName,
       colorClass: "text-chart-hospital stroke-chart-hospital",
       dashed: false,
+      marker: "circle",
       value: (result) => result.score,
     },
     ...(comparisonName
       ? [
           {
             name: comparisonName,
-            colorClass: "text-accent stroke-accent",
+            colorClass: "text-chart-comparison stroke-chart-comparison",
             dashed: false,
+            marker: "square",
             value: (result: YearResult) => result.comparisonScore ?? null,
           },
         ]
@@ -94,6 +97,7 @@ export function YearTrend({
       name: "Landssnitt",
       colorClass: "text-chart-average stroke-chart-average",
       dashed: true,
+      marker: "circle",
       value: (result) => result.average,
     },
   ];
@@ -138,7 +142,11 @@ export function YearTrend({
                 strokeLinecap="round"
                 strokeDasharray={item.dashed ? "4 3" : undefined}
               />
-              <circle cx="9" cy="5" r="2.5" fill="white" className={item.colorClass} strokeWidth="2" />
+              {item.marker === "square" ? (
+                <rect x="6.5" y="2.5" width="5" height="5" rx="1" fill="white" className={item.colorClass} strokeWidth="2" />
+              ) : (
+                <circle cx="9" cy="5" r="2.5" fill="white" className={item.colorClass} strokeWidth="2" />
+              )}
             </svg>
             {item.name}
           </span>
@@ -189,7 +197,18 @@ export function YearTrend({
             {results.map((result, index) => {
               const value = item.value(result);
               if (value === null) return null;
-              return (
+              return item.marker === "square" ? (
+                <rect
+                  key={result.year}
+                  x={xFor(index) - 4.5}
+                  y={yFor(value) - 4.5}
+                  width="9"
+                  height="9"
+                  rx="1.5"
+                  className={"fill-white " + item.colorClass}
+                  strokeWidth="3"
+                />
+              ) : (
                 <circle
                   key={result.year}
                   cx={xFor(index)}
