@@ -1,8 +1,8 @@
-# Helse-kvalitet-dashboard – Arkitektur
+# Hvordan Helsekvalitet er bygget
 
-Dette dokumentet beskriver hvordan dashboardet er bygget, og hvorfor. Det er ment for utviklere som vil forstå systemet før de leser koden.
+Dette dokumentet viser hvordan tallene går fra datafilene til sidene i appen. Det forklarer også beregninger, tester, sikkerhet og valg som er gjort.
 
-## 1. Kontekst og mål
+## 1. Hva appen skal løse
 
 Dashboardet viser kvalitetsdata fra Tonsilleregisteret. Siden starter med Helse Nord, kan utvides til hele landet og viser utviklingen over flere år.
 
@@ -16,7 +16,7 @@ Dashboardet viser kvalitetsdata fra Tonsilleregisteret. Siden starter med Helse 
 - Innlogging og brukerdata.
 - Automatisk henting av nye tall fra registeret.
 
-## 2. Krav
+## 2. Dette skal appen kunne gjøre
 
 | Type | Krav |
 |---|---|
@@ -27,13 +27,13 @@ Dashboardet viser kvalitetsdata fra Tonsilleregisteret. Siden starter med Helse 
 | Funksjonelt | Del en visning med en lenke |
 | Funksjonelt | Vis en melding når valget ikke har tall |
 | Funksjonelt | Detaljside per helseforetak med utvikling, usikkerhet og antall pasienter |
-| Ikke-funksjonelt | Alle sider bygges på forhånd (statisk) |
-| Ikke-funksjonelt | Typesikre data med TypeScript |
-| Ikke-funksjonelt | Forståelig uten kunnskap om statistikk |
-| Ikke-funksjonelt | CI kjører lint, typesjekk, tester, bygg og sårbarhetssjekk på hver pull request |
-| Ikke-funksjonelt | Ingen ressurser fra andre domener |
+| Teknisk krav | Alle sider bygges på forhånd (statisk) |
+| Teknisk krav | Typesikre data med TypeScript |
+| Teknisk krav | Forståelig uten kunnskap om statistikk |
+| Teknisk krav | CI kjører lint, typesjekk, tester, bygg og sårbarhetssjekk på hver pull request |
+| Teknisk krav | Ingen ressurser fra andre domener |
 
-## 3. Systemkontekst
+## 3. Appen og datakilden
 
 ```mermaid
 flowchart LR
@@ -44,7 +44,7 @@ flowchart LR
 
 Det finnes ingen server som kjører ved hver forespørsel. Vercel bygger appen når `main` endres og leverer ferdige HTML-sider fra CDN.
 
-## 4. Komponenter og lag
+## 4. Delene i appen
 
 ```mermaid
 flowchart TB
@@ -97,7 +97,7 @@ flowchart TB
 | **components/** | Oversikten og detaljsidene bruker klientinteraksjon for filtre, sammenligning og verktøytips. Dataene leveres fra sidene og API-et gjør ikke nettverkskall for grafene |
 | **types/** | Felles datatyper |
 
-## 5. Dataflyt
+## 5. Slik går data gjennom appen
 
 **Ved bygging**
 1. `lib/data.ts` importerer JSON-filene.
@@ -113,7 +113,7 @@ flowchart TB
 
 `dynamicParams = false` gjør at ukjente helseforetak i URL-en gir 404 i stedet for en tom side.
 
-## 6. Datamodell
+## 6. Data som brukes
 
 ```mermaid
 erDiagram
@@ -141,7 +141,7 @@ Hvert datapunkt er ett resultat for ett helseforetak, én indikator og ett år. 
 
 Metadataene angir også `score_direction`: lavere score er ønskelig for reinnleggelse og kontakt på grunn av smerter, mens høyere score er ønskelig for symptomfrihet. Listen viser alltid det beste resultatet øverst.
 
-## 7. Designbeslutninger
+## 7. Hvorfor appen er bygget slik
 
 **ADR-1: Åpne registerdata i JSON, uten egen database**
 - *Valg:* Registerdata og metadata ligger som JSON-filer i prosjektet. Sidene rendres fra de dataene.
@@ -188,7 +188,7 @@ Metadataene angir også `score_direction`: lavere score er ønskelig for reinnle
 - *Alternativ:* Nonce per forespørsel.
 - *Hvorfor:* Nonce krever dynamisk rendering for alle sider. Siden har ingen innlogging eller brukerdata, så en enkel policy gir færre driftskrav.
 
-## 8. Testing, CI og sikkerhet
+## 8. Tester, automatiske sjekker og sikkerhet
 
 - **Enhetstester:** Vitest tester filtrering, sortering, datavalidering, snitt, usikkerhet, tallformat og visningen i URL-en.
 - **Komponenttester:** Vitest tester rekkefølgen, merkingen, tomtilstand og detaljsider der noen år mangler tall.
@@ -197,7 +197,7 @@ Metadataene angir også `score_direction`: lavere score er ønskelig for reinnle
 - **CD:** Vercel lager en forhåndsvisning av hver pull request og publiserer `main` automatisk.
 - **Sikkerhet:** CodeQL skanner TypeScript og workflows. Dependabot oppdaterer npm-pakker og Actions ukentlig. Actions er låst til eksakte commits, så en flyttet tagg ikke kan endre det som kjører. Workflowene har bare lesetilgang, bortsett fra at CodeQL kan laste opp funn.
 
-## 9. Begrensninger og videre arbeid
+## 9. Dette mangler eller kan bli bedre
 
 - **Manuell dataoppdatering:** Nye tall krever at JSON-filene oppdateres og appen bygges på nytt.
 - **Navn i URL:** Detaljsidene bruker helseforetakets navn som ID. En kort, fast ID ville gitt penere og mer stabile lenker.
