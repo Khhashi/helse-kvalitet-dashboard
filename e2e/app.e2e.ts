@@ -318,6 +318,14 @@ test("KI-knappen tar plass i innholdet på smal skjerm", async ({ page }) => {
   expect(mapBox).not.toBeNull();
   expect(launcherBox!.y + launcherBox!.height).toBeLessThanOrEqual(mapBox!.y);
   await expectNoSidewaysScroll(page);
+
+  await page.setViewportSize({ width: 768, height: 900 });
+  await expect(launcher).toHaveCSS("position", "static");
+  const tabletButtonBox = await launcher.boundingBox();
+  const tabletMapBox = await page.getByTestId("kart").boundingBox();
+  expect(tabletButtonBox).not.toBeNull();
+  expect(tabletMapBox).not.toBeNull();
+  expect(tabletButtonBox!.y + tabletButtonBox!.height).toBeLessThanOrEqual(tabletMapBox!.y);
 });
 test("svarer på spørsmål og viser sykehusene i tabellen", async ({ page }) => {
   await page.route("/api/chat", (route) => {
