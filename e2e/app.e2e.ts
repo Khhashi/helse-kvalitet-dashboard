@@ -299,7 +299,7 @@ test("zoomer kartet inn når man peker på en by", async ({ page, isMobile }) =>
 
   await bergen.hover();
   await expect.poll(async () => map.getAttribute("style")).toContain("scale(1.6)");
-  await page.mouse.move(10, 10);
+  await page.getByRole("heading", { name: "Kvalitetsdata for helseforetak" }).hover();
   await expect.poll(async () => map.getAttribute("style")).toContain("scale(1)");
 });
 
@@ -425,18 +425,21 @@ test("detaljsiden er tilgjengelig, også med alle tallene åpne", async ({ page 
   await expectNoSidewaysScroll(page);
 });
 
-test("viser begge siste resultatene og faste verdier i alle detaljgrafer", async ({ page }) => {
+test("viser gjennomsnittet i sammenligningen og beholder årsgrafene", async ({ page }) => {
   await page.goto("/hospital/Bergen%20HF");
   await page.getByLabel("Vis også tall for").selectOption({ value: "Møre og Romsdal HF" });
   const graphs = page.locator("figure");
   await expect(graphs).toHaveCount(3);
-  await expect(page.getByText("2,2 %", { exact: true }).first()).toBeVisible();
-  await expect(page.getByText("1,7 %", { exact: true })).toBeVisible();
+  await expect(page.getByText("4,3 %", { exact: true }).first()).toBeVisible();
+  await expect(page.getByText("2,7 %", { exact: true }).first()).toBeVisible();
+  await expect(page.getByText("Gjennomsnitt 2022–2025").first()).toBeVisible();
   await expect(graphs.nth(0).locator('svg line[x1="38"][x2="292"]')).toHaveCount(5);
 
   for (const graph of await graphs.all()) {
     await expect(graph.getByRole("button").first()).toHaveAccessibleName(/Landssnitt/);
   }
+  await expect(graphs.nth(0).getByRole("button", { name: /^2022:/ })).toBeVisible();
+  await expect(graphs.nth(0).getByRole("button", { name: /^2025:/ })).toBeVisible();
 
   await graphs.nth(0).getByRole("button", { name: /^2022:/ }).click();
   const panel = graphs.nth(0).getByRole("tooltip");
