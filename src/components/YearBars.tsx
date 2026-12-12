@@ -70,17 +70,23 @@ export function YearBars({
   ];
 
   const max = chartMaximum(results);
-  const left = 104;
-  const right = 366;
-  const top = 48;
-  const yearBandHeight = 46;
-  const bottom = top + Math.max(results.length, 1) * yearBandHeight;
-  const chartHeight = bottom + 38;
-  const xFor = (value: number) => left + (value / max) * (right - left);
-  const yForYear = (yearIndex: number, seriesIndex: number) =>
-    top + yearIndex * yearBandHeight + yearBandHeight / 2 +
-    (seriesIndex - (series.length - 1) / 2) * 16;
-  const ticks = [0, max / 4, max / 2, (max * 3) / 4, max];
+  const left = 46;
+  const right = 394;
+  const top = 30;
+  const bottom = 208;
+  const height = bottom - top;
+  const yearCount = Math.max(results.length - 1, 1);
+  const xFor = (index: number) => left + ((right - left) * index) / yearCount;
+  const yFor = (value: number) => bottom - (value / max) * height;
+  const ticks = [max, max / 2, 0];
+  const linePoints = (item: Series) =>
+    results
+      .map((result, index) => {
+        const value = item.value(result);
+        return value === null ? null : xFor(index) + "," + yFor(value);
+      })
+      .filter((point): point is string => point !== null)
+      .join(" ");
   const activeResult = results.find((result) => result.year === activeYear) ?? null;
   const tooltipId = activeResult ? chartId + "-year-tooltip-" + activeResult.year : undefined;
   const toggleActiveYear = (year: number) => {
@@ -100,7 +106,7 @@ export function YearBars({
       <figcaption className="mb-2 flex flex-wrap gap-x-4 gap-y-2 text-xs font-medium sm:text-sm">
         {series.map((item) => (
           <span key={item.name} className="flex items-center gap-2">
-            <span aria-hidden="true" className={"size-3 shrink-0 rounded-sm bg-current " + item.colorClass} />
+            <span aria-hidden="true" className={"h-0.5 w-5 shrink-0 rounded-full bg-current " + item.colorClass} />
             {item.name}
           </span>
         ))}
@@ -113,59 +119,71 @@ export function YearBars({
         role="group"
         aria-label={title + ", resultater per år"}
         className="block h-auto w-full overflow-visible"
-        viewBox={`0 0 400 ${chartHeight}`}
+        viewBox="0 0 400 250"
         preserveAspectRatio="none"
       >
         {ticks.map((tick) => {
-          const x = xFor(tick);
+          const y = yFor(tick);
           return (
             <g key={tick}>
-              <line aria-hidden="true" x1={x} x2={x} y1={top} y2={bottom} stroke="#e5edf4" strokeWidth="1" />
-              <text aria-hidden="true" x={x} y={bottom + 22} textAnchor="middle" fill="#657487" fontSize="11">
+              <line aria-hidden="true" x1={left} x2={right} y1={y} y2={y} stroke="#e5edf4" strokeWidth="1" />
+              <text aria-hidden="true" x={left - 8} y={y + 4} textAnchor="end" fill="#657487" fontSize="11">
                 {formatPercentNumber(tick)}
               </text>
             </g>
           );
         })}
-        <text aria-hidden="true" x={left} y="26" fill="#657487" fontSize="11">Prosent</text>
+        <text aria-hidden="true" x={left} y="18" fill="#657487" fontSize="11">Prosent</text>
 
-        {results.map((result, yearIndex) => {
-          return (
-            <g key={result.year} aria-hidden="true">
-              {series.map((item, seriesIndex) => {
-                const value = item.value(result);
-                if (value === null) return null;
-                const pointX = xFor(value);
-                const pointY = yForYear(yearIndex, seriesIndex);
-                const labelOnLeft = pointX > right - 54;
-                return (
-                  <Fragment key={item.name}>
-                    <circle
-                      cx={pointX}
-                      cy={pointY}
-                      r="5"
-                      className={"fill-current " + item.colorClass}
-                    />
-                    <text
-                      data-testid="dot-value"
-                      x={pointX + (labelOnLeft ? -9 : 9)}
-                      y={pointY + 4}
-                      textAnchor={labelOnLeft ? "end" : "start"}
-                      className={"fill-current " + item.colorClass}
-                      fontSize="13"
-                      fontWeight="700"
-                    >
-                      {formatPercentNumber(value)}%
-                    </text>
-                  </Fragment>
-                );
-              })}
-            </g>
-          );
-        })}
+        {activeYear !== null && (
+          <line
+            aria-hidden="true"
+            x1={xFor(results.findIndex((result) => result.year === activeYear))}
+            x2={xFor(results.findIndex((result) => result.year === activeYear))}
+            y1={top}
+            y2={bottom}
+            stroke="#9aaabd"
+            strokeWidth="1"
+            strokeDasharray="4 4"
+          />
+        )}
+
+        {series.map((item) => (
+          <g key={item.name} aria-hidden="true">
+            {results.filter((result) => item.value(result) !== null).length > 1 && (
+              <polyline
+                points={linePoints(item)}
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="3"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className={item.colorClass}
+              />
+            )}
+            {results.map((result, index) => {
+              const value = item.value(result);
+              if (value === null) return null;
+              return (
+                <circle
+                  key={result.year}
+                  cx={xFor(index)}
+                  cy={yFor(value)}
+                  r={activeYear === result.year ? 6 : 4.5}
+                  fill="currentColor"
+                  stroke="white"
+                  strokeWidth="2"
+                  className={item.colorClass}
+                />
+              );
+            })}
+          </g>
+        ))}
 
         {results.map((result, index) => {
-          const rowTop = top + index * yearBandHeight;
+          const centerX = xFor(index);
+          const leftEdge = index === 0 ? left : (xFor(index - 1) + centerX) / 2;
+          const rightEdge = index === results.length - 1 ? right : (centerX + xFor(index + 1)) / 2;
           return (
             <g
               key={result.year}
@@ -197,21 +215,21 @@ export function YearBars({
             >
               <rect
                 aria-hidden="true"
-                x="0"
-                y={rowTop}
-                width="400"
-                height={yearBandHeight}
+                x={leftEdge}
+                y={top}
+                width={Math.max(rightEdge - leftEdge, 1)}
+                height={height + 32}
                 fill="transparent"
                 pointerEvents="all"
               />
               <text
                 aria-hidden="true"
-                x="16"
-                y={rowTop + yearBandHeight / 2 + 4}
-                textAnchor="start"
+                x={centerX}
+                y={bottom + 25}
+                textAnchor="middle"
                 fill="#20324a"
-                fontSize="12"
-                fontWeight="600"
+                fontSize="11"
+                fontWeight="500"
               >
                 {result.year}
               </text>
