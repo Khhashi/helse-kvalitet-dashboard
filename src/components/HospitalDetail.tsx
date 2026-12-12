@@ -110,7 +110,7 @@ export function HospitalDetail({
         </div>
       </div>
 
-      <div className="grid items-stretch gap-4 lg:grid-cols-3">
+      <div className="grid items-stretch gap-6 lg:grid-cols-3">
         {indicators.map((indicator) => {
           const indicatorRows = filterByIndicator(allData, indicator.indicator_id);
           const rows = indicatorRows
