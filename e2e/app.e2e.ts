@@ -39,7 +39,7 @@ const rows = (page: Page) =>
   page.getByRole("table", { name: "Resultater for helseforetak" }).locator("tbody tr");
 
 const comparisonRows = (page: Page) =>
-  page.getByRole("region", { name: "Sammenligning av valgte helseforetak" }).locator("tbody tr");
+  page.getByRole("region", { name: "Kvalitetsdata for valgte foretak" }).locator("tbody tr");
 
 async function readScores(page: Page) {
   const texts = await rows(page).locator("td:nth-child(2)").allTextContents();
@@ -163,7 +163,7 @@ test("sammenligner sykehus ved å trykke på kartet", async ({ page }) => {
 
 test("sammenligner helseforetak med avkrysningsbokser i tabellen", async ({ page, isMobile }) => {
   await page.goto("/");
-  const comparison = page.getByRole("region", { name: "Sammenligning av valgte helseforetak" });
+  const comparison = page.getByRole("region", { name: "Kvalitetsdata for valgte foretak" });
   const unn = rows(page).getByRole("checkbox", { name: "Sammenlign UNN" });
   await unn.check();
   await expect(comparison).toContainText("UNN");
@@ -195,7 +195,7 @@ test("sammenligner helseforetak med avkrysningsbokser i tabellen", async ({ page
 
 test("fjerner ett helseforetak og gir Vis alle plass på mobil", async ({ page, isMobile }) => {
   await page.goto("/");
-  const comparison = page.getByRole("region", { name: "Sammenligning av valgte helseforetak" });
+  const comparison = page.getByRole("region", { name: "Kvalitetsdata for valgte foretak" });
   await rows(page).getByRole("checkbox", { name: "Sammenlign UNN" }).check();
   await rows(page).getByRole("checkbox", { name: "Sammenlign Bergen" }).check();
   await expect(comparisonRows(page)).toHaveCount(2);
@@ -257,7 +257,7 @@ test("valg av helseforetak fungerer med tastatur", async ({ page }) => {
   await select.press("Space");
   await expect(select).toBeChecked();
   await select.press("Space");
-  await expect(page.getByRole("region", { name: "Sammenligning av valgte helseforetak" })).toHaveCount(0);
+  await expect(page.getByRole("region", { name: "Kvalitetsdata for valgte foretak" })).toHaveCount(0);
 });
 
 test("kartmarkører kan velges med tastatur, mens tomt kart ikke velger et sykehus", async ({ page }) => {
@@ -285,7 +285,7 @@ test("kartet og tallene står stille i bildet når man sammenligner", async ({ p
   // Hover zooms into a city, so leave the map before checking its resting view.
   await page.mouse.move(10, 10);
   await expect.poll(() => map.evaluate((element) => (element as HTMLElement).style.transform)).toBe(before);
-  await expect(page.getByRole("region", { name: "Sammenligning av valgte helseforetak" })).toContainText("Bergen");
+  await expect(page.getByRole("region", { name: "Kvalitetsdata for valgte foretak" })).toContainText("Bergen");
 });
 
 test("zoomer kartet inn når man peker på en by", async ({ page, isMobile }) => {
