@@ -18,7 +18,13 @@ export function createGatewayClient(authToken: string): Anthropic {
 /** Typen feil uten feiltekst, så loggen og statussjekken aldri viser spørsmål eller nøkler. */
 export function describeError(error: unknown): string {
   if (error instanceof Anthropic.APIError) {
-    return `${error.status ?? "uten status"} ${error.constructor.name}`;
+    // Bare faste koder fra gatewayen, som «access_denied». Aldri meldingsteksten.
+    const body = error.error as
+      { error?: { type?: unknown; param?: { name?: unknown } } } | undefined;
+    const codes = [body?.error?.type, body?.error?.param?.name].filter(
+      (code): code is string => typeof code === "string" && /^[\w-]{1,60}$/.test(code),
+    );
+    return [error.status ?? "uten status", ...codes].join(" ");
   }
   return error instanceof Error ? error.name : "ukjent";
 }
