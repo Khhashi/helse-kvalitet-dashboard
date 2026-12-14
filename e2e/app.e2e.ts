@@ -498,6 +498,34 @@ test("bevarer valgt sammenligningssykehus når man refresher og åpner detaljsid
   await expect(page.getByLabel("Vis også tall for")).toHaveValue("Møre og Romsdal HF");
 });
 
+test("detaljsiden står stille når man velger et sykehus å sammenligne med", async ({
+  page,
+  isMobile,
+}) => {
+  await page.goto("/hospital/Helgeland%20HF");
+  const positions = () =>
+    page.locator("main section").evaluateAll((sections) =>
+      sections.map((section) => {
+        const top = (selector: string) =>
+          Math.round(section.querySelector(selector)!.getBoundingClientRect().top + window.scrollY);
+        return [top("figure svg[role=group]"), top("details summary")];
+      }),
+    );
+  const before = await positions();
+  // På stor skjerm står kortene side om side, med grafen og «Se alle år og tall» på samme høyde.
+  if (!isMobile) {
+    expect(new Set(before.map((position) => position.join()))).toHaveProperty("size", 1);
+  }
+
+  for (const name of ["Nord-Trøndelag HF", "Oslo universitetssykehus HF"]) {
+    await page.getByLabel("Vis også tall for").selectOption(name);
+    await expect(page.getByRole("button", { name: "Fjern valgt foretak" })).toBeVisible();
+    expect(await positions()).toEqual(before);
+  }
+  await page.getByRole("button", { name: "Fjern valgt foretak" }).click();
+  expect(await positions()).toEqual(before);
+});
+
 test("viser diagramtall når et år velges", async ({ page }) => {
   await page.goto("/hospital/UNN%20HF");
   await page.getByLabel("Vis også tall for").selectOption({ value: "Bergen HF" });

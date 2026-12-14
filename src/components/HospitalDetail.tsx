@@ -105,7 +105,7 @@ export function HospitalDetail({
               <path d="m5 7 5 5 5-5" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           </div>
-          <p className="mt-2 min-h-14 text-sm leading-relaxed text-muted lg:min-h-10">
+          <p className="mt-2 min-h-[3lh] text-sm leading-relaxed text-muted">
             {comparisonName
               ? `Grafene viser tall for ${getShortName(hospitalName)} og ${getShortName(comparisonName)}. Landssnittet vises også.`
               : "Velg et sykehus for å se tallene ved siden av hverandre."}
@@ -131,6 +131,8 @@ export function HospitalDetail({
           const latest = rows[0];
           const periodAverage = weightedAverage(rows);
           const comparisonPeriodAverage = weightedAverage(comparisonRows);
+          // Uten valgt sykehus brukes navnet bare til å holde plassen i den usynlige varianten.
+          const shownComparison = comparisonName || hospitalName;
           const periodLabel = `${Math.min(...years)}–${Math.max(...years)}`;
           const latestAverage = averages.find((item) => item.year === latest?.year)?.average ?? 0;
           const comparison =
@@ -139,41 +141,55 @@ export function HospitalDetail({
           return (
             <section
               key={indicator.indicator_id}
-              className="flex min-w-0 flex-col rounded-4xl bg-white p-5 sm:p-7"
+              // Subgrid: overskrift, tall, graf og «Se alle år» står på samme høyde i alle tre kortene.
+              className="flex min-w-0 flex-col rounded-4xl bg-white p-5 sm:p-7 lg:row-span-4 lg:grid lg:grid-rows-subgrid lg:gap-y-0"
             >
               {!latest || !comparison ? (
                 <h2 className="text-xl font-semibold">Ingen tall: {indicator.plain_title}</h2>
               ) : (
                 <>
                   <h2 className="text-2xl font-semibold text-brand">{indicator.plain_title}</h2>
-                  <div className="mt-4 mb-8 min-h-36">
-                    {comparisonName ? (
+                  {/*
+                    Begge variantene ligger i samme rute. Den som ikke vises, holder plassen sin, så
+                    grafen og resten av kortet står stille når man velger et sykehus å sammenligne med.
+                  */}
+                  <div className="mt-4 mb-8 grid">
+                    <div className={`[grid-area:1/1] ${comparisonName ? "invisible" : ""}`}>
+                      <p className="text-lg leading-snug">
+                        <strong className="mb-1 block text-5xl font-semibold tracking-tighter text-chart-hospital">
+                          {formatScore(latest.score)}
+                        </strong>
+                        {indicator.plain_result} i {latest.year}
+                      </p>
+                    </div>
+                    <div className={`[grid-area:1/1] ${comparisonName ? "" : "invisible"}`}>
                       <div className="grid grid-cols-2 gap-2">
                         {[
                           {
                             name: hospitalName,
                             score: periodAverage,
-                            year: latest.year,
+                            isComparison: false,
                           },
                           {
-                            name: comparisonName,
-                            score: comparisonPeriodAverage,
+                            name: shownComparison,
+                            score: comparisonName ? comparisonPeriodAverage : periodAverage,
+                            isComparison: true,
                           },
-                        ].map(({ name, score }) => (
-                          <div key={name} className={`min-w-0 rounded-2xl p-3 ring-1 ${
-                              name === comparisonName
+                        ].map(({ name, score, isComparison }) => (
+                          <div key={String(isComparison)} className={`min-w-0 rounded-2xl p-3 ring-1 ${
+                              isComparison
                                 ? "bg-chart-comparison/5 ring-chart-comparison/20"
                                 : "bg-brand/5 ring-brand/20"
                             }`}>
                             <span className={`block truncate text-sm font-semibold ${
-                              name === comparisonName ? "text-chart-comparison" : "text-brand"
+                              isComparison ? "text-chart-comparison" : "text-brand"
                             }`}>
                               {getShortName(name)}
                             </span>
                             {score !== null ? (
                               <>
                                 <strong className={`mt-1 block text-4xl font-semibold tracking-tighter ${
-                                  name === comparisonName ? "text-chart-comparison" : "text-chart-hospital"
+                                  isComparison ? "text-chart-comparison" : "text-chart-hospital"
                                 }`}>
                                   {formatScore(score)}
                                 </strong>
@@ -185,17 +201,8 @@ export function HospitalDetail({
                           </div>
                         ))}
                       </div>
-                    ) : (
-                      <p className="text-lg leading-snug">
-                        <strong className="mb-1 block text-5xl font-semibold tracking-tighter text-chart-hospital">
-                          {formatScore(latest.score)}
-                        </strong>
-                        {indicator.plain_result} i {latest.year}
-                      </p>
-                    )}
-                    {comparisonName && (
                       <p className="mt-2 text-sm leading-relaxed text-muted">{indicator.plain_result}</p>
-                    )}
+                    </div>
                   </div>
                   <YearBars
                     title={indicator.plain_title}
