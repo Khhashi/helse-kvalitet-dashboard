@@ -17,7 +17,10 @@ async function expectNoSidewaysScroll(page: Page) {
 /** Velger et sykehus fra markørene eller navnene på kartet. */
 async function clickMap(page: Page, unitName: string) {
   const map = page.getByRole("group", { name: "Sammenlign helseforetak på kartet" });
-  await map.getByRole("button", { name: new RegExp(places[unitName].town) }).first().click();
+  await map
+    .getByRole("button", { name: new RegExp(places[unitName].town) })
+    .first()
+    .click();
 }
 
 // Fanger også ressurser som Content Security Policy blokkerer.
@@ -51,7 +54,9 @@ test("viser alle sykehus, også på den smaleste mobilen", async ({ page, isMobi
   if (!isMobile) {
     const heading = page.getByRole("heading", { name: "Kvalitetsdata for helseforetak" });
     await expect(heading).toHaveCSS("white-space", "nowrap");
-    expect(await heading.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
+    expect(await heading.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(
+      true,
+    );
   }
   await expect(rows(page)).toHaveCount(18);
   await expectAccessible(page);
@@ -131,13 +136,18 @@ test("bevarer filter, søk, sortering og sammenligning når siden refresher", as
   await page.reload();
   await expect(page.getByLabel("Søk etter sykehus eller by")).toHaveValue("bergen");
   await expect(page.getByRole("combobox", { name: "År" })).toHaveValue("2023");
-  await expect(page.getByRole("button", { name: "Kvitt plagene" })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("button", { name: "Kvitt plagene" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
   await expect(rows(page)).toHaveCount(1);
   await expect(comparisonRows(page)).toHaveCount(1);
   await expect(comparisonRows(page)).toContainText("Bergen");
   expect(new URL(page.url()).searchParams.get("sortering")).toBe("darligst");
 
-  await rows(page).getByRole("link", { name: /Bergen/ }).click();
+  await rows(page)
+    .getByRole("link", { name: /Bergen/ })
+    .click();
   await expect(page).toHaveURL(/\/hospital\/Bergen/);
   await page.getByRole("link", { name: "Til oversikten" }).click();
   await expect(page.getByLabel("Søk etter sykehus eller by")).toHaveValue("bergen");
@@ -257,10 +267,14 @@ test("valg av helseforetak fungerer med tastatur", async ({ page }) => {
   await select.press("Space");
   await expect(select).toBeChecked();
   await select.press("Space");
-  await expect(page.getByRole("region", { name: "Kvalitetsdata for valgte foretak" })).toHaveCount(0);
+  await expect(page.getByRole("region", { name: "Kvalitetsdata for valgte foretak" })).toHaveCount(
+    0,
+  );
 });
 
-test("kartmarkører kan velges med tastatur, mens tomt kart ikke velger et sykehus", async ({ page }) => {
+test("kartmarkører kan velges med tastatur, mens tomt kart ikke velger et sykehus", async ({
+  page,
+}) => {
   await page.goto("/");
   const mapGroup = page.getByRole("group", { name: "Sammenlign helseforetak på kartet" });
   const marker = mapGroup.getByRole("button", { name: /UNN, Tromsø/ }).first();
@@ -284,8 +298,12 @@ test("kartet og tallene står stille i bildet når man sammenligner", async ({ p
   await expect(comparisonRows(page)).toHaveCount(2);
   // Hover zooms into a city, so leave the map before checking its resting view.
   await page.mouse.move(10, 10);
-  await expect.poll(() => map.evaluate((element) => (element as HTMLElement).style.transform)).toBe(before);
-  await expect(page.getByRole("region", { name: "Kvalitetsdata for valgte foretak" })).toContainText("Bergen");
+  await expect
+    .poll(() => map.evaluate((element) => (element as HTMLElement).style.transform))
+    .toBe(before);
+  await expect(
+    page.getByRole("region", { name: "Kvalitetsdata for valgte foretak" }),
+  ).toContainText("Bergen");
 });
 
 test("zoomer kartet inn når man peker på en by", async ({ page, isMobile }) => {
@@ -348,10 +366,10 @@ test("kartet glir til sykehuset man peker på eller søker opp", async ({ page }
   await expect.poll(mapWidth).toBe(16);
 });
 
-test("KI-knappen tar plass i innholdet på smal skjerm", async ({ page }) => {
+test("Spør om tallene-knappen tar plass i innholdet på smal skjerm", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 700 });
   await page.goto("/");
-  const launcher = page.getByRole("button", { name: "Spør KI" });
+  const launcher = page.getByRole("button", { name: "Spør om tallene" });
   await expect(launcher).toHaveCSS("position", "static");
   const launcherBox = await launcher.boundingBox();
   const mapBox = await page.getByTestId("kart").boundingBox();
@@ -369,17 +387,19 @@ test("KI-knappen tar plass i innholdet på smal skjerm", async ({ page }) => {
   expect(tabletButtonBox!.y + tabletButtonBox!.height).toBeLessThanOrEqual(tabletMapBox!.y);
 });
 test("svarer på spørsmål og viser sykehusene i tabellen", async ({ page }) => {
-  await page.route("/api/chat", (route) => {
-    const { messages } = route.request().postDataJSON();
-    return route.fulfill({ json: { text: `Svar på: ${messages.at(-1).content} <b>` } });
+  // Ingen spørsmål skal sendes til serveren.
+  const posts: string[] = [];
+  page.on("request", (request) => {
+    if (request.method() === "POST") posts.push(request.url());
   });
   await page.goto("/");
-  await page.getByRole("button", { name: "Spør KI" }).click();
+  await page.getByRole("button", { name: "Spør om tallene" }).click();
   await expect(page.getByLabel("Skriv et spørsmål")).toBeFocused();
   await expectAccessible(page);
 
   await page.getByRole("button", { name: "Sammenlign UNN og Bergen" }).click();
-  await expect(page.getByRole("log")).toContainText("Svar på: Sammenlign UNN og Bergen <b>");
+  await expect(page.getByRole("log")).toContainText("Blødning i 2025: andelen som");
+  await expect(page.getByRole("log").getByRole("listitem")).toHaveCount(2);
   await expect(comparisonRows(page)).toHaveCount(2);
 
   await page.getByLabel("Skriv et spørsmål").fill("Jeg blør, hva gjør jeg?");
@@ -388,30 +408,14 @@ test("svarer på spørsmål og viser sykehusene i tabellen", async ({ page }) =>
   await expectAccessible(page);
   await expectNoSidewaysScroll(page);
 
-  await page.keyboard.press("Escape");
-  await expect(page.getByRole("button", { name: "Spør KI" })).toBeFocused();
-});
-
-test("svarer fra tallene når KI-en er borte", async ({ page }) => {
-  let attempts = 0;
-  await page.route("/api/chat", (route) => {
-    attempts += 1;
-    return attempts === 1
-      ? route.fulfill({ status: 503, json: { error: "KI-tjenesten er midlertidig utilgjengelig." } })
-      : route.fulfill({ json: { text: "KI-svar etter nytt forsøk." } });
-  });
-  await page.goto("/");
-  await page.getByRole("button", { name: "Spør KI" }).click();
   await page.getByLabel("Skriv et spørsmål").fill("Smerter i Tromsø i 2024");
   await page.keyboard.press("Enter");
-  await expect(page.getByRole("log")).not.toContainText("KI-en kunne ikke svare");
-  await expect(page.getByRole("log")).toContainText("Dette fant jeg i tallene");
   await expect(page.getByRole("log")).toContainText("UNN: 23,7");
-  await expect(page.getByRole("button", { name: "Prøv spørsmålet igjen" })).toBeVisible();
-  await page.getByRole("button", { name: "Prøv spørsmålet igjen" }).click();
-  await expect(page.getByRole("log")).toContainText("KI-svar etter nytt forsøk.");
-  expect(attempts).toBe(2);
   await expect(page.getByRole("combobox", { name: "År" })).toHaveValue("2024");
+  expect(posts).toEqual([]);
+
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("button", { name: "Spør om tallene" })).toBeFocused();
 });
 
 test("detaljsiden er tilgjengelig, også med alle tallene åpne", async ({ page }) => {
@@ -441,34 +445,53 @@ test("viser gjennomsnittet i sammenligningen og beholder årsgrafene", async ({ 
   await expect(graphs.nth(0).getByRole("button", { name: /^2022:/ })).toBeVisible();
   await expect(graphs.nth(0).getByRole("button", { name: /^2025:/ })).toBeVisible();
 
-  await graphs.nth(0).getByRole("button", { name: /^2022:/ }).click();
+  await graphs
+    .nth(0)
+    .getByRole("button", { name: /^2022:/ })
+    .click();
   const panel = graphs.nth(0).getByRole("tooltip");
   const firstPosition = await panel.boundingBox();
-  await graphs.nth(0).getByRole("button", { name: /^2025:/ }).click();
+  await graphs
+    .nth(0)
+    .getByRole("button", { name: /^2025:/ })
+    .click();
   const nextPosition = await panel.boundingBox();
   expect(firstPosition).not.toBeNull();
   expect(nextPosition).not.toBeNull();
   expect(nextPosition!.x).toBe(firstPosition!.x);
   expect(nextPosition!.y).toBe(firstPosition!.y);
 
-  await graphs.nth(0).getByRole("button", { name: /^2024:/ }).click();
+  await graphs
+    .nth(0)
+    .getByRole("button", { name: /^2024:/ })
+    .click();
   await expect(panel).toContainText("5,1 %");
-  await graphs.nth(1).getByRole("button", { name: /^2023:/ }).click();
+  await graphs
+    .nth(1)
+    .getByRole("button", { name: /^2023:/ })
+    .click();
   await expect(page.getByRole("tooltip")).toContainText("Smerter");
   await expect(page.getByRole("tooltip")).toContainText("16,0 %");
-  await graphs.nth(2).getByRole("button", { name: /^2025:/ }).click();
+  await graphs
+    .nth(2)
+    .getByRole("button", { name: /^2025:/ })
+    .click();
   await expect(page.getByRole("tooltip")).toContainText("Kvitt plagene");
   await expect(page.getByRole("tooltip")).toContainText("92,2 %");
 });
 
-test("bevarer valgt sammenligningssykehus når man refresher og åpner detaljsiden igjen", async ({ page }) => {
+test("bevarer valgt sammenligningssykehus når man refresher og åpner detaljsiden igjen", async ({
+  page,
+}) => {
   await page.goto("/hospital/Bergen%20HF");
   await page.getByLabel("Vis også tall for").selectOption({ value: "Møre og Romsdal HF" });
   await page.reload();
   await expect(page.getByLabel("Vis også tall for")).toHaveValue("Møre og Romsdal HF");
 
   await page.getByRole("link", { name: "Til oversikten" }).click();
-  await rows(page).getByRole("link", { name: /Bergen/ }).click();
+  await rows(page)
+    .getByRole("link", { name: /Bergen/ })
+    .click();
   await expect(page.getByLabel("Vis også tall for")).toHaveValue("Møre og Romsdal HF");
 });
 
@@ -481,8 +504,14 @@ test("viser diagramtall når et år velges", async ({ page }) => {
   await expect(tooltip).toBeVisible();
   await expect(tooltip).toContainText("Bergen");
   await expect(tooltip).toContainText("Landssnitt");
-  await expect(page.getByText("Grafene viser tall for UNN og Bergen. Landssnittet vises også.")).toBeVisible();
-  await expect(page.getByText("Pek, trykk eller fokuser på et år. Verdiene vises her uten å dekke grafen.").first()).toBeVisible();
+  await expect(
+    page.getByText("Grafene viser tall for UNN og Bergen. Landssnittet vises også."),
+  ).toBeVisible();
+  await expect(
+    page
+      .getByText("Pek, trykk eller fokuser på et år. Verdiene vises her uten å dekke grafen.")
+      .first(),
+  ).toBeVisible();
   await expectAccessible(page);
 });
 

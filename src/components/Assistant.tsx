@@ -1,15 +1,16 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { askClaude } from "@/lib/askClaude";
 import type { Answer } from "@/lib/assistant";
-import { MAX_QUESTION_LENGTH, trimHistory, type ChatMessage } from "@/lib/chat";
+
+type ChatMessage = { role: "user" | "assistant"; content: string };
+const MAX_QUESTION_LENGTH = 500;
 
 const suggestions = [
   "Hvem er svakere enn snittet?",
   "Hvordan går det med Bergen?",
   "Sammenlign UNN og Bergen",
-  "Hva er mandler, og hvorfor fjernes de?",
+  "Hva er snittet for smerter?",
 ];
 
 const BULLET = /^\s*[-•*]\s+/;
@@ -45,13 +46,11 @@ function MessageText({ text }: { text: string }) {
     );
 }
 
-/** `onAsk` oppdaterer tabellen og kartet, og gir svaret som brukes hvis språkmodellen ikke svarer. */
+/** `onAsk` svarer fra tallene og oppdaterer tabellen og kartet. Ingen spørsmål forlater nettleseren. */
 export function Assistant({ onAsk }: { onAsk: (question: string) => Answer }) {
   const [isOpen, setIsOpen] = useState(false);
   const [question, setQuestion] = useState("");
   const [messages, setMessages] = useState<ChatMessage[]>([]);
-  const [isThinking, setIsThinking] = useState(false);
-  const [failedQuestion, setFailedQuestion] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const openRef = useRef<HTMLButtonElement>(null);
   const logRef = useRef<HTMLDivElement>(null);
@@ -72,30 +71,17 @@ export function Assistant({ onAsk }: { onAsk: (question: string) => Answer }) {
     } else {
       log.scrollTo({ top: log.scrollHeight });
     }
-  }, [messages, isThinking]);
+  }, [messages]);
 
-  async function ask(text: string) {
+  function ask(text: string) {
     const content = text.trim();
-    if (!content || isThinking) return;
-    setFailedQuestion(null);
-    const history: ChatMessage[] = [...messages, { role: "user", content }];
-    const reply = (answer: string) =>
-      setMessages([...history, { role: "assistant", content: answer }]);
-    setMessages(history);
+    if (!content) return;
+    setMessages([
+      ...messages,
+      { role: "user", content },
+      { role: "assistant", content: onAsk(content).text },
+    ]);
     setQuestion("");
-
-    const fallback = onAsk(content);
-    if (fallback.isFixed) return reply(fallback.text);
-
-    setIsThinking(true);
-    try {
-      reply(await askClaude(trimHistory(history)));
-    } catch {
-      setFailedQuestion(content);
-      reply(`KI-en svarte ikke akkurat nå. Dette fant jeg i tallene:\n\n${fallback.text}`);
-    } finally {
-      setIsThinking(false);
-    }
   }
 
   function close() {
@@ -117,13 +103,14 @@ export function Assistant({ onAsk }: { onAsk: (question: string) => Answer }) {
           className="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand text-white lg:bg-white/15"
         >
           <svg viewBox="0 0 20 20" className="size-5 fill-current">
-            <path d="M10 2.5c.4 2.9 1.6 4.6 5 5.5-3.4.9-4.6 2.6-5 5.5-.4-2.9-1.6-4.6-5-5.5 3.4-.9 4.6-2.6 5-5.5Z" />
-            <path d="M15.5 12.5c.2 1.4.8 2.2 2.3 2.6-1.5.4-2.1 1.2-2.3 2.6-.2-1.4-.8-2.2-2.3-2.6 1.5-.4 2.1-1.2 2.3-2.6Z" />
+            <path d="M4 3.5h12A1.5 1.5 0 0 1 17.5 5v7.5A1.5 1.5 0 0 1 16 14H9l-3.6 2.9a.5.5 0 0 1-.8-.4V14H4a1.5 1.5 0 0 1-1.5-1.5V5A1.5 1.5 0 0 1 4 3.5Z" />
           </svg>
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block font-semibold text-brand lg:text-white">Spør KI</span>
-          <span className="block truncate text-sm text-muted lg:hidden">Still et spørsmål om tallene</span>
+          <span className="block font-semibold text-brand lg:text-white">Spør om tallene</span>
+          <span className="block truncate text-sm text-muted lg:hidden">
+            Hvem er best, og hvordan går det?
+          </span>
         </span>
         <svg
           viewBox="0 0 20 20"
@@ -138,12 +125,12 @@ export function Assistant({ onAsk }: { onAsk: (question: string) => Answer }) {
 
   return (
     <section
-      aria-label="Spør KI"
+      aria-label="Spør om tallene"
       onKeyDown={(event) => event.key === "Escape" && close()}
       className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 flex max-h-[min(40rem,80dvh)] flex-col rounded-4xl bg-white p-4 shadow-2xl shadow-brand/25 sm:right-4 sm:left-auto sm:w-[28rem]"
     >
       <div className="flex items-center justify-between pl-2">
-        <h2 className="text-lg font-semibold text-brand">Spør KI</h2>
+        <h2 className="text-lg font-semibold text-brand">Spør om tallene</h2>
         <button
           type="button"
           onClick={close}
@@ -161,8 +148,8 @@ export function Assistant({ onAsk }: { onAsk: (question: string) => Answer }) {
         className="my-2 grid min-h-0 content-start gap-2 overflow-y-auto rounded-2xl p-1"
       >
         <p className="mr-6 rounded-3xl bg-brand-soft px-4 py-3">
-          Hei! Jeg kan svare på spørsmål om resultatene etter mandeloperasjon ved norske sykehus:
-          blødning, smerter og hvor mange som ble kvitt plagene. Du kan også spørre om hva du vil.
+          Hei! Jeg svarer på spørsmål om resultatene etter mandeloperasjon ved norske sykehus:
+          blødning, smerter og hvor mange som ble kvitt plagene, fra 2022 til 2025.
         </p>
         {messages.map((message, index) =>
           message.role === "user" ? (
@@ -181,16 +168,6 @@ export function Assistant({ onAsk }: { onAsk: (question: string) => Answer }) {
               <MessageText text={message.content} />
             </div>
           ),
-        )}
-        {isThinking && <p className="mr-6 rounded-3xl bg-brand-soft px-4 py-3">Tenker …</p>}
-        {failedQuestion && !isThinking && (
-          <button
-            type="button"
-            onClick={() => ask(failedQuestion)}
-            className="min-h-10 justify-self-start rounded-full border border-accent px-4 text-sm font-medium text-brand hover:bg-brand-soft"
-          >
-            Prøv spørsmålet igjen
-          </button>
         )}
         {messages.length === 0 &&
           suggestions.map((suggestion) => (
@@ -224,14 +201,14 @@ export function Assistant({ onAsk }: { onAsk: (question: string) => Answer }) {
         />
         <button
           type="submit"
-          disabled={isThinking}
-          className="min-h-12 cursor-pointer rounded-full bg-brand px-5 font-medium text-white hover:bg-accent disabled:bg-muted"
+          className="min-h-12 cursor-pointer rounded-full bg-brand px-5 font-medium text-white hover:bg-accent"
         >
           Spør
         </button>
       </form>
       <p className="mt-2 px-2 text-sm text-muted">
-        Svar fra KI kan være feil. Ikke skriv navn eller helseopplysninger.
+        Svarene hentes rett fra tallene. Spørsmålene sendes ikke videre. Ikke skriv navn eller
+        helseopplysninger.
       </p>
     </section>
   );
