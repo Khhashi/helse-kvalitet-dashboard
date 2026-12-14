@@ -152,7 +152,7 @@ export function HospitalOverview({ allData, indicators, years, unitNames }: Prop
           />
         </label>
       </div>
-      <div className="mt-3 flex justify-end sm:contents">
+      <div className="mt-3 lg:contents">
         <Assistant onAsk={ask} />
       </div>
 
