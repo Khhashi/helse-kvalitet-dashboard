@@ -66,9 +66,28 @@ export function Assistant({ onAsk }: { onAsk: (question: string) => Answer }) {
         ref={openRef}
         type="button"
         onClick={() => setIsOpen(true)}
-        className="min-h-12 cursor-pointer rounded-full bg-brand px-6 font-medium text-white shadow-xl shadow-brand/25 hover:bg-accent lg:fixed lg:right-4 lg:bottom-4 lg:z-40 lg:min-h-14"
+        className="flex h-14 w-full cursor-pointer items-center gap-3 rounded-full bg-white pr-5 pl-2 text-left shadow-sm transition-colors hover:bg-brand-soft lg:fixed lg:right-4 lg:bottom-4 lg:z-40 lg:w-auto lg:bg-brand lg:pr-6 lg:text-white lg:shadow-xl lg:shadow-brand/25 lg:hover:bg-accent"
       >
-        Spør KI
+        <span
+          aria-hidden="true"
+          className="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand text-white lg:bg-white/15"
+        >
+          <svg viewBox="0 0 20 20" className="size-5 fill-current">
+            <path d="M10 2.5c.4 2.9 1.6 4.6 5 5.5-3.4.9-4.6 2.6-5 5.5-.4-2.9-1.6-4.6-5-5.5 3.4-.9 4.6-2.6 5-5.5Z" />
+            <path d="M15.5 12.5c.2 1.4.8 2.2 2.3 2.6-1.5.4-2.1 1.2-2.3 2.6-.2-1.4-.8-2.2-2.3-2.6 1.5-.4 2.1-1.2 2.3-2.6Z" />
+          </svg>
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block font-semibold text-brand lg:text-white">Spør KI</span>
+          <span className="block truncate text-sm text-muted lg:hidden">Still et spørsmål om tallene</span>
+        </span>
+        <svg
+          viewBox="0 0 20 20"
+          aria-hidden="true"
+          className="size-5 shrink-0 fill-none stroke-brand stroke-2 lg:hidden"
+        >
+          <path d="m8 5 5 5-5 5" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
       </button>
     );
   }
