@@ -1,12 +1,10 @@
-import Anthropic from "@anthropic-ai/sdk";
 import { buildSystemPrompt, parseMessages } from "@/lib/chat";
 import { getAllData, getIndicators } from "@/lib/data";
+import { createGatewayClient, describeError, MODEL } from "@/lib/gateway";
 import { createRateLimit } from "@/lib/rateLimit";
 
 export const maxDuration = 30;
 
-/** Vercel AI Gateway tar imot Claude-kall uten egen nøkkel hos Anthropic. */
-const GATEWAY_URL = "https://ai-gateway.vercel.sh";
 const MAX_BODY_LENGTH = 30_000;
 const isAllowed = createRateLimit(10, 60_000);
 const system = buildSystemPrompt(getAllData(), getIndicators());
@@ -52,15 +50,8 @@ export async function POST(request: Request) {
   if (!messages) return fail(400, "Ugyldig spørsmål.");
 
   try {
-    const client = new Anthropic({
-      apiKey: null,
-      authToken,
-      baseURL: GATEWAY_URL,
-      timeout: 25_000,
-      maxRetries: 0,
-    });
-    const answer = await client.messages.create({
-      model: "anthropic/claude-haiku-5.5",
+    const answer = await createGatewayClient(authToken).messages.create({
+      model: MODEL,
       max_tokens: 1024,
       system: [{ type: "text", text: system, cache_control: { type: "ephemeral" } }],
       messages,
@@ -72,14 +63,7 @@ export async function POST(request: Request) {
     return text ? Response.json({ text }) : fail(502, "Fikk ikke svar.");
   } catch (error) {
     // Logger bare typen feil, aldri spørsmålet eller beviset.
-    console.error(
-      "Claude svarte ikke:",
-      error instanceof Anthropic.APIError
-        ? `${error.status ?? "uten status"} ${error.constructor.name}`
-        : error instanceof Error
-          ? error.name
-          : "ukjent",
-    );
+    console.error("Claude svarte ikke:", describeError(error));
     return fail(502, "Fikk ikke svar.");
   }
 }
