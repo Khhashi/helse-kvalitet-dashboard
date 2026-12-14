@@ -38,6 +38,21 @@ describe("answerQuestion", () => {
     expect(ask("Vis Helse Nord").view?.selected).toHaveLength(4);
   });
 
+  it("svarer for alle tre temaene når spørsmålet ikke nevner tema", () => {
+    const { text } = ask("Hvem er svakere enn snittet?");
+    for (const title of ["Blødning (snitt", "Smerter (snitt", "Kvitt plagene (snitt"]) {
+      expect(text).toContain(title);
+    }
+    expect(text).toMatch(/^- .+: \d+,\d\s%\s\(\d+ pasienter\)$/m);
+    expect(text).toContain("Tallene sier ikke hvorfor");
+  });
+
+  it("tar med de andre resultatene for ett sykehus", () => {
+    const { text } = ask("Hvordan går det med UNN?");
+    expect(text).toContain("Andre resultater i 2025:");
+    expect(text).toMatch(/^- Smerter: /m);
+  });
+
   it("viser utviklingen over tid", () => {
     expect(ask("Utvikling for Finnmark").text).toMatch(/2022: .*2025: 9,4/);
   });

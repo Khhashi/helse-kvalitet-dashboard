@@ -7,9 +7,43 @@ import { MAX_QUESTION_LENGTH, trimHistory, type ChatMessage } from "@/lib/chat";
 
 const suggestions = [
   "Hvem er svakere enn snittet?",
+  "Hvordan går det med Bergen?",
   "Sammenlign UNN og Bergen",
   "Hva er mandler, og hvorfor fjernes de?",
 ];
+
+const BULLET = /^\s*[-•*]\s+/;
+
+/** Viser linjer som begynner med «- » som punktliste og tomme linjer som avsnitt. Bare tekst, aldri HTML. */
+function MessageText({ text }: { text: string }) {
+  // Linjer som hører sammen: enten en punktliste eller vanlig tekst.
+  const groups: { isList: boolean; lines: string[] }[] = [];
+  for (const line of text.split("\n")) {
+    if (line.trim() === "") {
+      groups.push({ isList: false, lines: [] });
+      continue;
+    }
+    const isList = BULLET.test(line);
+    const last = groups.at(-1);
+    if (last && last.isList === isList && last.lines.length > 0) last.lines.push(line);
+    else groups.push({ isList, lines: [line] });
+  }
+  return groups
+    .filter((group) => group.lines.length > 0)
+    .map((group, index) =>
+      group.isList ? (
+        <ul key={index} className="mt-1 list-disc space-y-0.5 pl-5 marker:text-accent first:mt-0">
+          {group.lines.map((line, lineIndex) => (
+            <li key={lineIndex}>{line.replace(BULLET, "")}</li>
+          ))}
+        </ul>
+      ) : (
+        <p key={index} className="mt-3 whitespace-pre-line first:mt-0">
+          {group.lines.join("\n")}
+        </p>
+      ),
+    );
+}
 
 /** `onAsk` oppdaterer tabellen og kartet, og gir svaret som brukes hvis språkmodellen ikke svarer. */
 export function Assistant({ onAsk }: { onAsk: (question: string) => Answer }) {
@@ -27,7 +61,17 @@ export function Assistant({ onAsk }: { onAsk: (question: string) => Answer }) {
   }, [isOpen]);
 
   useEffect(() => {
-    logRef.current?.scrollTo({ top: logRef.current.scrollHeight });
+    const log = logRef.current;
+    if (!log) return;
+    // Når svaret kommer, vises spørsmålet øverst, så man leser svaret fra starten.
+    const questions = log.querySelectorAll<HTMLElement>("[data-role=user]");
+    const lastQuestion = questions[questions.length - 1];
+    const isAnswered = messages.at(-1)?.role === "assistant";
+    if (isAnswered && lastQuestion) {
+      log.scrollTo({ top: lastQuestion.offsetTop - log.offsetTop - 4 });
+    } else {
+      log.scrollTo({ top: log.scrollHeight });
+    }
   }, [messages, isThinking]);
 
   async function ask(text: string) {
@@ -48,7 +92,7 @@ export function Assistant({ onAsk }: { onAsk: (question: string) => Answer }) {
       reply(await askClaude(trimHistory(history)));
     } catch {
       setFailedQuestion(content);
-      reply(`Dette fant jeg i tallene:\n${fallback.text}`);
+      reply(`KI-en svarte ikke akkurat nå. Dette fant jeg i tallene:\n\n${fallback.text}`);
     } finally {
       setIsThinking(false);
     }
@@ -96,7 +140,7 @@ export function Assistant({ onAsk }: { onAsk: (question: string) => Answer }) {
     <section
       aria-label="Spør KI"
       onKeyDown={(event) => event.key === "Escape" && close()}
-      className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 flex max-h-[min(30rem,70dvh)] flex-col rounded-4xl bg-white p-4 shadow-2xl shadow-brand/25 sm:right-4 sm:left-auto sm:w-96"
+      className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 flex max-h-[min(40rem,80dvh)] flex-col rounded-4xl bg-white p-4 shadow-2xl shadow-brand/25 sm:right-4 sm:left-auto sm:w-[28rem]"
     >
       <div className="flex items-center justify-between pl-2">
         <h2 className="text-lg font-semibold text-brand">Spør KI</h2>
@@ -117,20 +161,27 @@ export function Assistant({ onAsk }: { onAsk: (question: string) => Answer }) {
         className="my-2 grid min-h-0 content-start gap-2 overflow-y-auto rounded-2xl p-1"
       >
         <p className="mr-6 rounded-3xl bg-brand-soft px-4 py-3">
-          Hei! Spør om sykehusene, tallene eller hva du vil.
+          Hei! Jeg kan svare på spørsmål om resultatene etter mandeloperasjon ved norske sykehus:
+          blødning, smerter og hvor mange som ble kvitt plagene. Du kan også spørre om hva du vil.
         </p>
-        {messages.map((message, index) => (
-          <p
-            key={index}
-            className={`rounded-3xl px-4 py-3 wrap-anywhere whitespace-pre-line ${
-              message.role === "user"
-                ? "ml-10 justify-self-end bg-brand text-white"
-                : "mr-6 bg-brand-soft"
-            }`}
-          >
-            {message.content}
-          </p>
-        ))}
+        {messages.map((message, index) =>
+          message.role === "user" ? (
+            <p
+              key={index}
+              data-role="user"
+              className="ml-10 justify-self-end rounded-3xl bg-brand px-4 py-3 wrap-anywhere whitespace-pre-line text-white"
+            >
+              {message.content}
+            </p>
+          ) : (
+            <div
+              key={index}
+              className="mr-2 rounded-3xl bg-brand-soft px-4 py-3 leading-relaxed wrap-anywhere"
+            >
+              <MessageText text={message.content} />
+            </div>
+          ),
+        )}
         {isThinking && <p className="mr-6 rounded-3xl bg-brand-soft px-4 py-3">Tenker …</p>}
         {failedQuestion && !isThinking && (
           <button
