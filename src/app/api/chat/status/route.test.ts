@@ -1,10 +1,22 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+const { create } = vi.hoisted(() => ({ create: vi.fn() }));
+vi.mock("@anthropic-ai/sdk", () => ({
+  default: class {
+    static APIError = class extends Error {
+      status = 404;
+    };
+    messages = { create };
+  },
+}));
+
+import Anthropic from "@anthropic-ai/sdk";
 import { GET } from "./route";
 
 let ip = 0;
-const get = (headers: Record<string, string> = {}) =>
+const get = (headers: Record<string, string> = {}, query = "") =>
   GET(
-    new Request("http://localhost/api/chat/status", {
+    new Request(`http://localhost/api/chat/status${query}`, {
       headers: { "x-forwarded-for": `status-${ip}`, ...headers },
     }),
   );
@@ -42,6 +54,21 @@ describe("GET /api/chat/status", () => {
     vi.stubEnv("AI_GATEWAY_API_KEY", "lokal");
     fetchMock.mockRejectedValue(new Error("nede"));
     expect(await (await get()).json()).toEqual({ configured: true, gateway: "ingen kontakt" });
+  });
+
+  it("tester modellen bare når man ber om det, og viser bare typen feil", async () => {
+    create.mockReset().mockResolvedValue({ content: [] });
+    expect(await (await get()).json()).not.toHaveProperty("model");
+    expect(create).not.toHaveBeenCalled();
+    ip += 1;
+    expect(await (await get({}, "?modell=1")).json()).toMatchObject({ model: "ok" });
+    expect(create.mock.lastCall?.[0]).toMatchObject({ max_tokens: 1 });
+    ip += 1;
+    const MockApiError = Anthropic.APIError as unknown as new (message: string) => Error;
+    create.mockRejectedValue(new MockApiError("hemmelig"));
+    const body = await (await get({}, "?modell=1")).text();
+    expect(JSON.parse(body).model).toMatch(/^404 /);
+    expect(body).not.toContain("hemmelig");
   });
 
   it("stopper etter fem sjekker i minuttet", async () => {
