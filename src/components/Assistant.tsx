@@ -10,7 +10,7 @@ const suggestions = [
   "Hvem er svakere enn snittet?",
   "Hvordan går det med Bergen?",
   "Sammenlign UNN og Bergen",
-  "Hva er snittet for smerter?",
+  "Hva er mandler, og hvorfor fjernes de?",
 ];
 
 const BULLET = /^\s*[-•*]\s+/;

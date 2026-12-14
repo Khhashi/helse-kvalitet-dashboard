@@ -85,8 +85,8 @@ function findHospitals(question: string, unitNames: string[]): string[] {
 }
 
 /**
- * Svarer med faste regler på tallene i datasettet. Bestemmer hva kartet viser, og er reserven når
- * språkmodellen ikke svarer.
+ * Svarer med faste regler på tallene i datasettet, og med korte, faste svar på vanlige spørsmål om
+ * operasjonen. Bestemmer også hva tabellen og kartet viser.
  */
 export function answerQuestion(input: string, { allData, indicators, view }: Context): Answer {
   const question = input.trim().toLocaleLowerCase("nb");
@@ -106,6 +106,9 @@ export function answerQuestion(input: string, { allData, indicators, view }: Con
       text: "«Bedre» og «svakere» brukes bare når forskjellen fra snittet trolig ikke er tilfeldig. Har et sykehus få pasienter, kan tallet svinge mye fra år til år.",
     };
   }
+
+  const general = generalAnswer(question);
+  if (general) return { text: general, isFixed: true };
 
   const years = [...new Set(allData.map((row) => row.year))].sort();
   const askedYear = Number(question.match(/\b20\d\d\b/)?.[0]) || null;
@@ -248,6 +251,49 @@ export function answerQuestion(input: string, { allData, indicators, view }: Con
     };
   }
   return {
-    text: "Det fant jeg ikke ut av i tallene. Jeg kan svare om blødning, smerter og hvor mange som ble kvitt plagene, for hvert sykehus og hvert år fra 2022 til 2025. Prøv for eksempel:\n- Hvem er bedre enn snittet på smerter?\n- Hvordan går det med Bergen?\n- Sammenlign UNN og Ahus i 2024",
+    text: "Det fant jeg ikke ut av i tallene. Jeg kan svare om blødning, smerter og hvor mange som ble kvitt plagene, for hvert sykehus og hvert år fra 2022 til 2025. Prøv for eksempel:\n- Hvem er bedre enn snittet på smerter?\n- Hvordan går det med Bergen?\n- Sammenlign UNN og Ahus i 2024\n\nJeg kan også svare kort på hva mandler er, hvorfor de fjernes, og når det kan blø eller gjøre vondt etter operasjonen.",
   };
+}
+
+const NHI = "Les mer: nhi.no/sykdommer/barn/ore-nese-hals/mandler-fjerning-av";
+
+/**
+ * Korte, faste svar på vanlige spørsmål om mandler og operasjonen. Kilder: NHI.no og Tidsskriftet
+ * for Den norske legeforening. Mønstrene er smale, så spørsmål om tallene går videre.
+ */
+const GENERAL_ANSWERS: { pattern: RegExp; text: string }[] = [
+  {
+    pattern:
+      /hvor (kommer|er) tallene|hvor er dataene|hvem lager tallene|hva er (tonsilleregisteret|kilden)/,
+    text: "Tallene kommer fra Tonsilleregisteret, det nasjonale kvalitetsregisteret for mandeloperasjoner, og er publisert av SKDE. De er samlet per helseforetak og viser ikke opplysninger om enkeltpasienter.\n\nIkke bruk tallene til å ta valg om behandling for enkeltpasienter.",
+  },
+  {
+    pattern: /(hva|hvor) (er|sitter|gjør) (hals)?mandl|hva er tonsill|hva betyr tonsillektomi/,
+    text: `Mandlene (tonsillene) er to klumper av lymfevev, én på hver side bak i halsen. De er en del av kroppens immunforsvar. Når de fjernes ved en operasjon, kalles det tonsillektomi.\n\n${NHI}`,
+  },
+  {
+    pattern:
+      /hvorfor (fjerne|fjernes|fjerner|operere|opereres|opererer|tar man ut)|når (fjerner|bør|må) (man|de|en)|hvem (får|trenger) (fjernet|operasjon)/,
+    text: `Mandlene fjernes vanligvis av én av tre grunner:\n- store mandler som gir svelgvansker, snorking eller pustestopp om natten\n- hyppige halsbetennelser som må behandles med antibiotika\n- langvarig (kronisk) betennelse i mandlene\n\nOm lag 8 200 slike operasjoner ble gjort i Norge i 2024. Det er legen som vurderer om operasjon er riktig.\n\n${NHI}`,
+  },
+
+  {
+    pattern:
+      /(når|hvor lenge|hvor lang tid).*(blø|blødning)|(blø|blødning).*(etter operasjonen|hvor lenge)/,
+    text: `Blødning er den vanligste alvorlige komplikasjonen etter fjerning av mandler. Den kommer oftest de første timene etter operasjonen, men kan komme opptil to uker senere, særlig fem til åtte dager etter.\n\nEn blødning etter operasjonen skal alltid tas på alvor. Ring sykehuset med en gang, og ring 113 hvis det blør mye.\n\n«Blødning» i tallene her viser hvor mange som måtte legges inn igjen på grunn av blødning.\n\n${NHI}`,
+  },
+  {
+    pattern:
+      /(hvor lenge|hvor lang tid|når).*(vondt|smert)|(vondt|smert).*(hvor lenge|etter operasjonen)/,
+    text: `Det er vanlig med ubehag og smerter i halsen den første uken etter operasjonen, og ofte i en til to uker.\n\n«Smerter» i tallene her viser hvor mange som tok kontakt med helsevesenet på grunn av smerter.\n\n${NHI}`,
+  },
+];
+
+function generalAnswer(question: string): string | null {
+  const texts = GENERAL_ANSWERS.filter(({ pattern }) => pattern.test(question)).map(({ text }) =>
+    text.replace(`\n\n${NHI}`, ""),
+  );
+  if (texts.length === 0) return null;
+  const usesNhi = texts.some((text) => !text.startsWith("Tallene kommer fra"));
+  return [...texts, ...(usesNhi ? [NHI] : [])].join("\n\n");
 }
