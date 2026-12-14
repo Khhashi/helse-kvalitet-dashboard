@@ -46,7 +46,7 @@ describe("HospitalDetail", () => {
     expect(markup).toContain(">Møre og Romsdal</span>");
     expect(markup).toContain(">1,9 %</strong>");
     expect(markup).toContain(">2,7 %</strong>");
-    expect(markup).toContain("Gjennomsnitt 2022–2025");
+    expect(markup.replace(/<[^>]+>/g, "")).toContain("Gjennomsnitt 2022–2025");
     expect(markup).toContain("Møre og Romsdal HF");
     expect(markup).toContain("Landssnitt");
     expect(markup).toContain("Møre og Romsdal 1,7 %");
