@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { YearBars } from "@/components/YearBars";
 import { ComparisonMark, comparisonLabels } from "@/components/ComparisonMark";
@@ -31,6 +31,30 @@ export function HospitalDetail({
 }: Props) {
   const [comparisonName, setComparisonName] = useState(initialComparisonName ?? "");
   const comparisonCookieName = "helse_compare_" + encodeURIComponent(hospitalName).replace(/%/g, "_");
+
+  useEffect(() => {
+    const storageKey = `helse_open_years:${encodeURIComponent(hospitalName)}`;
+    const panels = [...document.querySelectorAll<HTMLDetailsElement>("[data-year-details]")];
+    let openPanels = new Set<string>();
+    try {
+      const saved = JSON.parse(window.localStorage.getItem(storageKey) || "[]");
+      if (Array.isArray(saved)) openPanels = new Set(saved.filter((value): value is string => typeof value === "string"));
+    } catch {
+      openPanels = new Set();
+    }
+    panels.forEach((panel) => { panel.open = openPanels.has(panel.dataset.yearDetails || ""); });
+    const saveOpenPanels = () => {
+      const open = panels.filter((panel) => panel.open).map((panel) => panel.dataset.yearDetails).filter((value): value is string => Boolean(value));
+      try {
+        if (open.length) window.localStorage.setItem(storageKey, JSON.stringify(open));
+        else window.localStorage.removeItem(storageKey);
+      } catch {
+        // Keep the page usable if browser storage is unavailable.
+      }
+    };
+    panels.forEach((panel) => panel.addEventListener("toggle", saveOpenPanels));
+    return () => panels.forEach((panel) => panel.removeEventListener("toggle", saveOpenPanels));
+  }, [hospitalName]);
 
   function updateComparison(nextName: string) {
     setComparisonName(nextName);
@@ -216,7 +240,7 @@ export function HospitalDetail({
                         comparisonRows.find((row) => row.year === year)?.score ?? null,
                     }))}
                   />
-                  <details className="group mt-4 border-t border-line pt-3">
+                  <details data-year-details={indicator.indicator_id} className="group mt-4 border-t border-line pt-3">
                     <summary className="flex min-h-14 list-none cursor-pointer items-center justify-between gap-3 rounded-2xl bg-brand-soft px-4 py-2 text-brand transition-colors hover:bg-sky focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent [&::-webkit-details-marker]:hidden">
                       <span>
                         <span className="block font-semibold group-open:hidden">Se alle år og tall</span>
