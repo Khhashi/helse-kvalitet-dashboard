@@ -197,19 +197,37 @@ export function answerQuestion(input: string, { allData, indicators, view }: Con
     const names = Object.keys(comparisons).filter((name) => comparisons[name] === wanted);
     // Uten tema i spørsmålet svarer vi for alle tre, så svaret ikke bare gjelder det som vises nå.
     const shown = askedIndicator ? [indicator] : indicators;
+    // Med alle tre temaene vises bare de tydeligste, så svaret ikke blir for langt på mobil.
+    const maxLines = askedIndicator ? Infinity : 3;
+    const counts: string[] = [];
+    let cutTitle: string | null = null;
     const sections = shown.map((item) => {
       const itemRows = filterByYear(filterByIndicator(allData, item.indicator_id), year);
       const itemComparisons = compareAll(itemRows, item.score_direction);
       const matches = itemRows
         .filter((row) => itemComparisons[row.unit_name] === wanted)
         .sort(byScore(item.score_direction));
+      // De svakeste eller beste først.
+      if (wanted === "worse") matches.reverse();
+      counts.push(`${item.plain_title.toLocaleLowerCase("nb")} ${matches.length}`);
       const heading = `${item.plain_title} (snitt ${formatScore(weightedAverage(itemRows) ?? 0)}):`;
-      return matches.length > 0
-        ? `${heading}\n${matches.map((row) => hospitalLine(row)).join("\n")}`
-        : `${heading}\n- Ingen er sikkert ${verdicts[wanted]}.`;
+      if (matches.length === 0) return `${heading}\n- Ingen er sikkert ${verdicts[wanted]}.`;
+      const lines = matches.slice(0, maxLines).map((row) => hospitalLine(row));
+      const rest = matches.length - lines.length;
+      if (rest > 0) {
+        lines.push(`- og ${rest} til`);
+        cutTitle ??= item.plain_title.toLocaleLowerCase("nb");
+      }
+      return `${heading}\n${lines.join("\n")}`;
     });
+    const summary = askedIndicator
+      ? `${topic}: ${counts[0].split(" ").at(-1)} sykehus var ${verdicts[wanted]}.`
+      : `Antall sykehus som var ${verdicts[wanted]} i ${year}: ${counts.join(", ")}.`;
+    const hint = cutTitle
+      ? `Spør om ett tema, for eksempel «${wanted === "worse" ? "svakere" : "bedre"} på ${cutTitle}», for å se hele lista.`
+      : "";
     return {
-      text: [`Disse var ${verdicts[wanted]} i ${year}:`, ...sections, LIMITS_NOTE].join("\n\n"),
+      text: [summary, ...sections, LIMITS_NOTE, hint].filter(Boolean).join("\n\n"),
       view: show(names),
     };
   }

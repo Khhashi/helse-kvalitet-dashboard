@@ -45,6 +45,16 @@ describe("answerQuestion", () => {
     }
     expect(text).toMatch(/^- .+: \d+,\d\s%\s\(\d+ pasienter\)$/m);
     expect(text).toContain("Tallene sier ikke hvorfor");
+    expect(text).toContain("Antall sykehus som var svakere enn snittet i 2025: blødning 5");
+    expect(text).toContain("- og 2 til");
+    expect(text).toContain("«svakere på blødning»");
+  });
+
+  it("viser hele lista når spørsmålet nevner tema", () => {
+    const { text } = ask("Hvem er svakest på blødning?");
+    expect(text).toMatch(/^Blødning i 2025: 5 sykehus var svakere enn snittet\./);
+    expect(text.match(/^- /gm)).toHaveLength(5);
+    expect(text).not.toContain("og 2 til");
   });
 
   it("tar med de andre resultatene for ett sykehus", () => {
