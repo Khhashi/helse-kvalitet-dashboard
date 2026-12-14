@@ -52,6 +52,22 @@ describe("POST /api/chat", () => {
 
   it("avviser andre nettsteder og ugyldige spørsmål uten å bruke penger", async () => {
     expect((await post(question, { "sec-fetch-site": "cross-site" })).status).toBe(403);
+    // Eldre nettlesere uten Sec-Fetch-Site må komme fra samme vert.
+    const noFetchSite = (origin?: string) =>
+      POST(
+        new Request("http://localhost/api/chat", {
+          method: "POST",
+          headers: {
+            host: "helse.example",
+            "x-forwarded-for": `ip-${ip}`,
+            ...(origin ? { origin } : {}),
+          },
+          body: "ikke json",
+        }),
+      );
+    expect((await noFetchSite()).status).toBe(403);
+    expect((await noFetchSite("https://ondsinnet.example")).status).toBe(403);
+    expect((await noFetchSite("https://helse.example")).status).toBe(400);
     expect((await post("ikke json")).status).toBe(400);
     expect((await post({ messages: [{ role: "system", content: "x" }] })).status).toBe(400);
     expect((await post({ messages: [{ role: "user", content: "x".repeat(501) }] })).status).toBe(
