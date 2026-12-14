@@ -11,6 +11,7 @@ export type YearResult = {
 type Series = {
   name: string;
   colorClass: string;
+  dashed?: boolean;
   value: (result: YearResult) => number | null;
 };
 
@@ -74,17 +75,18 @@ export function YearBars({
     {
       name: "Landssnitt",
       colorClass: "text-chart-average",
+      dashed: true,
       value: (result) => result.average,
     },
   ];
 
   const max = chartMaximum(results);
   const min = chartMinimum(results, max);
-  const left = 38;
-  const right = 292;
-  const labelX = 310;
-  const top = 34;
-  const bottom = 258;
+  const left = 54;
+  const right = 284;
+  const labelX = 300;
+  const top = 40;
+  const bottom = 248;
   const height = bottom - top;
   const yearCount = Math.max(results.length - 1, 1);
   const xFor = (index: number) => left + ((right - left) * index) / yearCount;
@@ -109,7 +111,7 @@ export function YearBars({
   endLabels.sort((first, second) => first.pointY - second.pointY);
   const labelMinY = top + 14;
   const labelMaxY = bottom - 10;
-  const labelGap = 22;
+  const labelGap = 26;
   endLabels.forEach((label, index) => {
     label.labelY = Math.max(labelMinY, Math.min(label.pointY, labelMaxY));
     if (index > 0) {
@@ -141,14 +143,25 @@ export function YearBars({
         if (event.key === "Escape") setActiveYear(null);
       }}
     >
-      <figcaption className="mb-2 flex flex-wrap gap-x-3 gap-y-1 text-xs font-medium">
+      <figcaption className="mb-3 flex flex-wrap gap-x-4 gap-y-1 text-base font-medium">
         {series.map((item) => (
           <span key={item.name} className="flex items-center gap-2">
-            <span aria-hidden="true" className={"h-0.5 w-5 shrink-0 rounded-full bg-current " + item.colorClass} />
+            <svg aria-hidden="true" viewBox="0 0 24 6" className={"h-1.5 w-6 shrink-0 " + item.colorClass}>
+              <line
+                x1="2"
+                x2="22"
+                y1="3"
+                y2="3"
+                stroke="currentColor"
+                strokeWidth="4"
+                strokeLinecap="round"
+                strokeDasharray={item.dashed ? "4 5" : undefined}
+              />
+            </svg>
             {item.name}
           </span>
         ))}
-        <span className="w-full text-muted">
+        <span className="w-full text-sm text-muted">
           Prosent{min > 0 && ` · visning fra ${formatPercentNumber(min)} %`}{results.some(({ score }) => score === null) && " · – betyr ingen tall"} · velg et år for å se verdiene
         </span>
       </figcaption>
@@ -164,14 +177,14 @@ export function YearBars({
           const y = yFor(tick);
           return (
             <g key={tick}>
-              <line aria-hidden="true" x1={left} x2={right} y1={y} y2={y} stroke="#e5edf4" strokeWidth="1" />
-              <text aria-hidden="true" x={left - 8} y={y + 4} textAnchor="end" fill="#657487" fontSize="11">
+              <line aria-hidden="true" x1={left} x2={right} y1={y} y2={y} stroke="#cbd8e4" strokeWidth="1" />
+              <text aria-hidden="true" x={left - 8} y={y + 6} textAnchor="end" fill="#545e6b" fontSize="17">
                 {formatPercentNumber(tick)}
               </text>
             </g>
           );
         })}
-        <text aria-hidden="true" x={left} y="18" fill="#657487" fontSize="11">Prosent</text>
+        <text aria-hidden="true" x={left} y="20" fill="#545e6b" fontSize="16">Prosent</text>
 
         {activeYear !== null && (
           <line
@@ -180,8 +193,8 @@ export function YearBars({
             x2={xFor(results.findIndex((result) => result.year === activeYear))}
             y1={top}
             y2={bottom}
-            stroke="#9aaabd"
-            strokeWidth="1"
+            stroke="#545e6b"
+            strokeWidth="1.5"
             strokeDasharray="4 4"
           />
         )}
@@ -193,9 +206,10 @@ export function YearBars({
                 points={linePoints(item)}
                 fill="none"
                 stroke="currentColor"
-                strokeWidth="3"
+                strokeWidth="4"
                 strokeLinecap="round"
                 strokeLinejoin="round"
+                strokeDasharray={item.dashed ? "8 7" : undefined}
                 className={item.colorClass}
               />
             )}
@@ -207,7 +221,7 @@ export function YearBars({
                   key={result.year}
                   cx={xFor(index)}
                   cy={yFor(value)}
-                  r={activeYear === result.year ? 6 : 4.5}
+                  r={activeYear === result.year ? 7.5 : 5.5}
                   fill="currentColor"
                   stroke="white"
                   strokeWidth="2"
@@ -227,17 +241,17 @@ export function YearBars({
                 x2={labelX - 4}
                 y2={labelY}
                 stroke="currentColor"
-                strokeWidth="1"
-                opacity="0.6"
+                strokeWidth="1.5"
+                opacity="0.8"
                 className={item.colorClass}
               />
             )}
             <text
               x={labelX}
-              y={labelY + 4}
+              y={labelY + 6}
               textAnchor="start"
               className={"fill-current " + item.colorClass}
-              fontSize="12"
+              fontSize="19"
               fontWeight="700"
             >
               {formatPercentNumber(value)}%
@@ -290,11 +304,11 @@ export function YearBars({
               <text
                 aria-hidden="true"
                 x={centerX}
-                y={bottom + 25}
+                y={bottom + 30}
                 textAnchor="middle"
-                fill="#20324a"
-                fontSize="11"
-                fontWeight="500"
+                fill="#1f2c3d"
+                fontSize="17"
+                fontWeight="600"
               >
                 {result.year}
               </text>
@@ -309,7 +323,7 @@ export function YearBars({
             id={tooltipId}
             role="tooltip"
             aria-live="polite"
-            className="min-h-28 rounded-xl border border-line bg-white p-3 text-xs shadow-sm"
+            className="min-h-28 rounded-xl border border-line bg-white p-3 text-sm shadow-sm"
           >
             <span className="mb-2 block font-semibold text-brand">{activeResult.year} · {title}</span>
             <dl className="space-y-1.5">
@@ -322,7 +336,7 @@ export function YearBars({
             </dl>
           </div>
         ) : (
-          <p className="flex min-h-28 items-center text-xs leading-relaxed text-muted">
+          <p className="flex min-h-28 items-center text-sm leading-relaxed text-muted">
             Pek, trykk eller fokuser på et år. Verdiene vises her uten å dekke grafen.
           </p>
         )}
