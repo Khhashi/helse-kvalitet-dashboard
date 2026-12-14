@@ -57,7 +57,11 @@ export async function POST(request: Request) {
     // Logger bare typen feil, aldri spørsmålet eller beviset.
     console.error(
       "Claude svarte ikke:",
-      error instanceof Anthropic.APIError ? error.status : "ukjent",
+      error instanceof Anthropic.APIError
+        ? `${error.status ?? "uten status"} ${error.constructor.name}`
+        : error instanceof Error
+          ? error.name
+          : "ukjent",
     );
     return fail(502, "Fikk ikke svar.");
   }

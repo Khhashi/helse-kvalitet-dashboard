@@ -14,7 +14,11 @@ export type Answer = {
   isFixed?: boolean;
 };
 
-type Context = { allData: HospitalDataPoint[]; indicators: IndicatorMeta[]; view: ViewState };
+type Context = {
+  allData: HospitalDataPoint[];
+  indicators: IndicatorMeta[];
+  view: ViewState;
+};
 
 const HELSE_NORD = ["Finnmark HF", "UNN HF", "Nordland HF", "Helgeland HF"];
 const extraNames: Record<string, string[]> = {
@@ -38,6 +42,19 @@ const verdicts: Record<Comparison, string> = {
 function joinNames(names: string[]): string {
   return new Intl.ListFormat("nb").format(names.map(getShortName));
 }
+
+const byScore =
+  (direction: IndicatorMeta["score_direction"]) => (a: HospitalDataPoint, b: HospitalDataPoint) =>
+    direction === "lower_is_better" ? a.score - b.score : b.score - a.score;
+
+/** Én linje per sykehus, så det er lett å lese tallene i chatten. */
+function hospitalLine(row: HospitalDataPoint, comparison?: Comparison): string {
+  const verdict = comparison ? `, ${verdicts[comparison]}` : "";
+  return `- ${getShortName(row.unit_name)}: ${formatScore(row.score)} (${row.patients} pasienter${verdict})`;
+}
+
+const LIMITS_NOTE =
+  "Tallene sier ikke hvorfor. Sykehus med få pasienter kan svinge mye fra år til år.";
 
 /** Bare ord med ett mellomrom rundt hvert, så hele navn kan sammenlignes. */
 function toWords(text: string): string {
@@ -107,7 +124,11 @@ export function answerQuestion(input: string, { allData, indicators, view }: Con
   const topic = `${indicator.plain_title} i ${year}`;
   const unitNames = Object.keys(places);
   const hospitals = findHospitals(question, unitNames);
-  const show = (selected: string[]): ViewState => ({ indicatorId, year, selected });
+  const show = (selected: string[]): ViewState => ({
+    indicatorId,
+    year,
+    selected,
+  });
 
   if (hospitals.length === 1) {
     const [name] = hospitals;
@@ -123,8 +144,27 @@ export function answerQuestion(input: string, { allData, indicators, view }: Con
       };
     }
     if (!row) return { text: `${getShortName(name)} har ikke tall for ${year}.` };
+    const previous = history.findLast((item) => item.year < year);
+    const change = previous ? ` Året før var det ${formatScore(previous.score)}.` : "";
+    const others = askedIndicator
+      ? []
+      : indicators
+          .filter((item) => item.indicator_id !== indicatorId)
+          .flatMap((item) => {
+            const otherRows = filterByYear(filterByIndicator(allData, item.indicator_id), year);
+            const other = otherRows.find((candidate) => candidate.unit_name === name);
+            if (!other) return [];
+            const verdict = compareAll(otherRows, item.score_direction)[name];
+            return [`- ${item.plain_title}: ${formatScore(other.score)} (${verdicts[verdict]})`];
+          });
     return {
-      text: `${getShortName(name)}: ${formatScore(row.score)} ${indicator.plain_result} i ${year}. Snittet er ${average}. Det er ${verdicts[comparisons[name]]}. Tallet bygger på ${row.patients} pasienter.${/hvorfor/.test(question) ? " Tallene sier ikke hvorfor." : ""}`,
+      text: [
+        `${getShortName(name)}: ${formatScore(row.score)} ${indicator.plain_result} i ${year}. Snittet er ${average}. Det er ${verdicts[comparisons[name]]}. Tallet bygger på ${row.patients} pasienter.${change}`,
+        others.length > 0 ? `Andre resultater i ${year}:\n${others.join("\n")}` : "",
+        /hvorfor/.test(question) ? "Tallene sier ikke hvorfor." : "",
+      ]
+        .filter(Boolean)
+        .join("\n\n"),
       view: show([name]),
     };
   }
@@ -132,12 +172,18 @@ export function answerQuestion(input: string, { allData, indicators, view }: Con
   if (hospitals.length > 1) {
     const found = rows
       .filter((row) => hospitals.includes(row.unit_name))
-      .map((row) => `${getShortName(row.unit_name)} ${formatScore(row.score)}`);
+      .sort(byScore(indicator.score_direction))
+      .map((row) => hospitalLine(row, comparisons[row.unit_name]));
     const missing = hospitals.filter((name) => !comparisons[name]);
     return {
-      text: `${topic}: ${found.join(", ")}. Snittet er ${average}.${
-        missing.length > 0 ? ` ${joinNames(missing)} har ikke tall for ${year}.` : ""
-      }`,
+      text: [
+        `${topic}: andelen som ${indicator.plain_result}. Snittet er ${average}.`,
+        found.join("\n"),
+        missing.length > 0 ? `${joinNames(missing)} har ikke tall for ${year}.` : "",
+        LIMITS_NOTE,
+      ]
+        .filter(Boolean)
+        .join("\n\n"),
       view: show(hospitals),
     };
   }
@@ -149,22 +195,41 @@ export function answerQuestion(input: string, { allData, indicators, view }: Con
       : null;
   if (wanted) {
     const names = Object.keys(comparisons).filter((name) => comparisons[name] === wanted);
+    // Uten tema i spørsmålet svarer vi for alle tre, så svaret ikke bare gjelder det som vises nå.
+    const shown = askedIndicator ? [indicator] : indicators;
+    const sections = shown.map((item) => {
+      const itemRows = filterByYear(filterByIndicator(allData, item.indicator_id), year);
+      const itemComparisons = compareAll(itemRows, item.score_direction);
+      const matches = itemRows
+        .filter((row) => itemComparisons[row.unit_name] === wanted)
+        .sort(byScore(item.score_direction));
+      const heading = `${item.plain_title} (snitt ${formatScore(weightedAverage(itemRows) ?? 0)}):`;
+      return matches.length > 0
+        ? `${heading}\n${matches.map((row) => hospitalLine(row)).join("\n")}`
+        : `${heading}\n- Ingen er sikkert ${verdicts[wanted]}.`;
+    });
     return {
-      text:
-        names.length > 0
-          ? `${topic}: ${joinNames(names)} er ${verdicts[wanted]}, som er ${average}. Tallene sier ikke hvorfor.`
-          : `${topic}: Ingen er sikkert ${verdicts[wanted]}, som er ${average}.`,
+      text: [`Disse var ${verdicts[wanted]} i ${year}:`, ...sections, LIMITS_NOTE].join("\n\n"),
       view: show(names),
     };
   }
 
   if (askedIndicator || /snitt|landet|norge/.test(question)) {
     return {
-      text: `I snitt var det ${average} som ${indicator.plain_result} i ${year}.`,
+      text: [
+        `I snitt var det ${average} som ${indicator.plain_result} i ${year}.`,
+        `Beste og svakeste resultat:\n${[
+          rows.toSorted(byScore(indicator.score_direction))[0],
+          rows.toSorted(byScore(indicator.score_direction)).at(-1),
+        ]
+          .filter((row): row is HospitalDataPoint => Boolean(row))
+          .map((row) => hospitalLine(row, comparisons[row.unit_name]))
+          .join("\n")}`,
+      ].join("\n\n"),
       view: show([]),
     };
   }
   return {
-    text: "Det fant jeg ikke ut av. Jeg kan svare om blødning, smerter og hvor mange som ble kvitt plagene.",
+    text: "Det fant jeg ikke ut av i tallene. Jeg kan svare om blødning, smerter og hvor mange som ble kvitt plagene, for hvert sykehus og hvert år fra 2022 til 2025. Prøv for eksempel:\n- Hvem er bedre enn snittet på smerter?\n- Hvordan går det med Bergen?\n- Sammenlign UNN og Ahus i 2024",
   };
 }
