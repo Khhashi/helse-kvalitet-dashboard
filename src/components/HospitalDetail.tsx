@@ -74,7 +74,7 @@ export function HospitalDetail({
               id="hospital-comparison"
               value={comparisonName}
               onChange={(event) => updateComparison(event.target.value)}
-              className="min-h-12 w-full appearance-none rounded-full border border-line bg-white py-2 pr-20 pl-4 font-medium text-brand outline-none transition focus-visible:ring-2 focus-visible:ring-brand"
+              className="h-14 w-full cursor-pointer appearance-none truncate rounded-full border border-line bg-white pr-24 pl-5 font-semibold text-brand shadow-sm [color-scheme:light] transition-colors outline-none hover:bg-brand-soft focus-visible:ring-2 focus-visible:ring-brand"
             >
               <option value="">Velg et sykehus</option>
               {hospitalNames
@@ -90,17 +90,20 @@ export function HospitalDetail({
                 type="button"
                 onClick={() => updateComparison("")}
                 aria-label="Fjern valgt foretak"
-                className="absolute top-1/2 right-10 flex size-8 -translate-y-1/2 items-center justify-center rounded-full text-muted hover:bg-brand-soft hover:text-brand"
+                className="absolute top-1/2 right-11 flex size-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-brand-soft text-brand transition-colors hover:bg-brand hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
               >
-                ×
+                <svg viewBox="0 0 20 20" aria-hidden="true" className="size-4 fill-none stroke-current stroke-2">
+                  <path d="m6 6 8 8M14 6l-8 8" strokeLinecap="round" />
+                </svg>
               </button>
             )}
-            <span
+            <svg
+              viewBox="0 0 20 20"
               aria-hidden="true"
-              className="pointer-events-none absolute top-1/2 right-4 -translate-y-1/2 text-brand"
+              className="pointer-events-none absolute top-1/2 right-5 size-4 -translate-y-1/2 fill-none stroke-brand stroke-2"
             >
-              ▾
-            </span>
+              <path d="m5 7 5 5 5-5" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
           </div>
           <p className="mt-2 min-h-14 text-sm leading-relaxed text-muted lg:min-h-10">
             {comparisonName
