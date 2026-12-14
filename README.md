@@ -50,16 +50,14 @@ Forhåndsvisningene viser dashboardet på stor skjerm og mobil. Klikk på et bil
 - Se usikkerheten i tallene og hvor mange pasienter de bygger på.
 - Forskjeller fra snittet vises bare når tallene gir grunnlag for det.
 
-**Spør KI**
-- Still spørsmål om tallene i dashboardet.
-- Spørsmål sendes via en sikret server til Vercel AI Gateway.
-- Noen spørsmål får et fast svar fra datasettet.
-- Hvis KI-tjenesten er nede, viser appen en kort oppsummering av tallene. Du kan prøve igjen.
-- `/api/chat/status` viser om KI-en er satt opp og om Vercel AI Gateway godtar innloggingen. Den bruker ikke KI-kreditt.
+**Spør om tallene**
+- Still spørsmål om tallene i dashboardet, for eksempel «Hvem er svakere enn snittet?» eller «Sammenlign UNN og Bergen».
+- Svarene lages i nettleseren, rett fra datasettet. Spørsmålene sendes ikke videre, og det brukes ingen KI-tjeneste.
+- Tabellen og kartet viser sykehusene svaret handler om.
 
 ## Teknologi
 
-Next.js 16, React 19 og TypeScript · Tailwind CSS · Vitest, Playwright og axe · GitHub Actions, CodeQL og Dependabot · Vercel · Anthropic SDK
+Next.js 16, React 19 og TypeScript · Tailwind CSS · Vitest, Playwright og axe · GitHub Actions, CodeQL og Dependabot · Vercel
 
 ## Kjør appen på din maskin
 
@@ -88,7 +86,7 @@ GitHub Actions kjører sjekkene på hver pull request. Vercel lager en testversj
 ## Sikkerhet og bruk av tall
 
 - Datasettet inneholder samlede tall per helseforetak, ikke opplysninger om enkeltpasienter.
-- KI-spørsmål sendes via serveren og Vercel AI Gateway.
+- Spørsmål i «Spør om tallene» besvares i nettleseren og sendes ikke videre.
 - Nettleseren laster bare innhold fra appens eget domene.
 - Data sjekkes når appen bygges. Lenker kan bare velge kjente foretak.
 - CodeQL ser etter sikkerhetsfeil. CI stopper ved alvorlig sårbare pakker.

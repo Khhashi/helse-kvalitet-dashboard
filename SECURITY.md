@@ -13,7 +13,7 @@ Fortell hva som kan skje, hvordan feilen kan gjenskapes, og gjerne hvordan den k
 
 ### Data
 - Siden har ingen innlogging eller database.
-- Spørsmål til KI-en går gjennom vår server og Vercel AI Gateway til Anthropic. Siden lagrer eller logger ikke spørsmålene.
+- Spørsmål i «Spør om tallene» besvares i nettleseren fra de åpne tallene. De sendes ikke til noen server.
 - Siden bruker ikke informasjonskapsler eller sporing.
 - Tallene er samlet per helseforetak. De viser ikke opplysninger om enkeltpasienter.
 - Data sjekkes når siden bygges. Ugyldige verdier stopper bygget.
@@ -25,12 +25,10 @@ Fortell hva som kan skje, hvordan feilen kan gjenskapes, og gjerne hvordan den k
 - Lenker kan bare velge kjente helseforetak. Ukjente verdier åpner standardvisningen.
 - Skrifttypen og kartet ligger i prosjektet. Siden henter ikke disse fra Google.
 
-### KI-spørsmål
-- Vercel sender et kortvarig OIDC-bevis til serveren. Det brukes ikke en fast nøkkel, og beviset sendes aldri til nettleseren.
-- Serveren godtar bare spørsmål fra siden selv.
-- Spørsmålene har en maks lengde. Hver IP-adresse kan sende 10 spørsmål i minuttet. Grensen gjelder per serverinstans, så kontoen bør også ha et eget kostnadsbudsjett.
-- KI-en får bare åpne tall og kan ikke bruke verktøy. Svarene vises som ren tekst.
-- Spørsmål om egen blødning får et fast svar med telefonnummeret 113. KI-modellen brukes ikke til disse spørsmålene.
+### Spør om tallene
+- Svarene lages i nettleseren fra de åpne tallene. Det finnes ingen server eller KI-tjeneste som får spørsmålene.
+- Svarene vises som ren tekst, aldri som HTML.
+- Spørsmål om egen blødning får et fast svar med telefonnummeret 113.
 
 ### Pakker og bygging
 - `npm audit` kjøres på hver pull request og stopper ved alvorlige feil i pakker som brukes i produksjon.
@@ -42,8 +40,7 @@ Fortell hva som kan skje, hvordan feilen kan gjenskapes, og gjerne hvordan den k
 
 | Tjeneste | Bruk | Hvilke data tjenesten får |
 |---|---|---|
-| Vercel | Drift og formidler KI-spørsmål | IP-adresse, sider som besøkes og spørsmålene |
-| Anthropic | Lager KI-svar | Spørsmål og de siste meldingene i samtalen |
+| Vercel | Drift | IP-adresse og sider som besøkes |
 
 ## Versjoner
 
