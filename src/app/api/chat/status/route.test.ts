@@ -4,7 +4,14 @@ const { create } = vi.hoisted(() => ({ create: vi.fn() }));
 vi.mock("@anthropic-ai/sdk", () => ({
   default: class {
     static APIError = class extends Error {
-      status = 404;
+      status = 403;
+      error = {
+        error: {
+          type: "no_providers_available",
+          message: "hemmelig",
+          param: { name: "RestrictedModelsError" },
+        },
+      };
     };
     messages = { create };
   },
@@ -67,7 +74,7 @@ describe("GET /api/chat/status", () => {
     const MockApiError = Anthropic.APIError as unknown as new (message: string) => Error;
     create.mockRejectedValue(new MockApiError("hemmelig"));
     const body = await (await get({}, "?modell=1")).text();
-    expect(JSON.parse(body).model).toMatch(/^404 /);
+    expect(JSON.parse(body).model).toBe("403 no_providers_available RestrictedModelsError");
     expect(body).not.toContain("hemmelig");
   });
 
