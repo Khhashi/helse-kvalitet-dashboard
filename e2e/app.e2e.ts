@@ -433,7 +433,7 @@ test("viser gjennomsnittet i sammenligningen og beholder årsgrafene", async ({ 
   await expect(page.getByText("4,3 %", { exact: true }).first()).toBeVisible();
   await expect(page.getByText("2,7 %", { exact: true }).first()).toBeVisible();
   await expect(page.getByText("Gjennomsnitt 2022–2025").first()).toBeVisible();
-  await expect(graphs.nth(0).locator('svg line[x1="38"][x2="292"]')).toHaveCount(5);
+  await expect(graphs.nth(0).locator('svg line[x1="54"][x2="284"]')).toHaveCount(5);
 
   for (const graph of await graphs.all()) {
     await expect(graph.getByRole("button").first()).toHaveAccessibleName(/Landssnitt/);
@@ -490,6 +490,7 @@ test("lukker diagramtall med et nytt trykk på mobil", async ({ page, isMobile }
   test.skip(!isMobile, "Testen bruker berøringsinput");
   await page.goto("/hospital/UNN%20HF");
   const year = page.getByRole("button", { name: /^2025: UNN/ }).first();
+  await year.scrollIntoViewIfNeeded();
   const box = await year.boundingBox();
   expect(box).not.toBeNull();
   const x = box!.x + box!.width / 2;

@@ -65,7 +65,7 @@ export function HospitalDetail({
         <div className="w-full rounded-3xl border border-line bg-white/75 p-4 sm:p-5 lg:w-[32rem]">
           <label
             htmlFor="hospital-comparison"
-            className="mb-2 block text-xs font-semibold tracking-wide text-muted uppercase"
+            className="mb-2 block text-base font-semibold text-ink"
           >
             Vis også tall for
           </label>
@@ -102,7 +102,7 @@ export function HospitalDetail({
               ▾
             </span>
           </div>
-          <p className="mt-2 min-h-14 text-xs leading-relaxed text-muted lg:min-h-9">
+          <p className="mt-2 min-h-14 text-sm leading-relaxed text-muted lg:min-h-10">
             {comparisonName
               ? `Grafene viser tall for ${getShortName(hospitalName)} og ${getShortName(comparisonName)}. Landssnittet vises også.`
               : "Velg et sykehus for å se tallene ved siden av hverandre."}
@@ -142,7 +142,7 @@ export function HospitalDetail({
                 <h2 className="text-xl font-semibold">Ingen tall: {indicator.plain_title}</h2>
               ) : (
                 <>
-                  <h2 className="text-xl font-semibold text-brand">{indicator.plain_title}</h2>
+                  <h2 className="text-2xl font-semibold text-brand">{indicator.plain_title}</h2>
                   <div className="mt-4 mb-8 min-h-36">
                     {comparisonName ? (
                       <div className="grid grid-cols-2 gap-2">
@@ -162,7 +162,7 @@ export function HospitalDetail({
                                 ? "bg-chart-comparison/5 ring-chart-comparison/20"
                                 : "bg-brand/5 ring-brand/20"
                             }`}>
-                            <span className={`block truncate text-xs font-semibold ${
+                            <span className={`block truncate text-sm font-semibold ${
                               name === comparisonName ? "text-chart-comparison" : "text-brand"
                             }`}>
                               {getShortName(name)}
@@ -174,16 +174,16 @@ export function HospitalDetail({
                                 }`}>
                                   {formatScore(score)}
                                 </strong>
-                                <span className="text-xs text-muted">Gjennomsnitt {periodLabel}</span>
+                                <span className="text-sm text-muted">Gjennomsnitt <span className="whitespace-nowrap">{periodLabel}</span></span>
                               </>
                             ) : (
-                              <span className="mt-2 block text-sm text-muted">Ingen tall</span>
+                              <span className="mt-2 block text-base text-muted">Ingen tall</span>
                             )}
                           </div>
                         ))}
                       </div>
                     ) : (
-                      <p className="leading-snug">
+                      <p className="text-lg leading-snug">
                         <strong className="mb-1 block text-5xl font-semibold tracking-tighter text-chart-hospital">
                           {formatScore(latest.score)}
                         </strong>
@@ -191,7 +191,7 @@ export function HospitalDetail({
                       </p>
                     )}
                     {comparisonName && (
-                      <p className="mt-2 text-xs leading-relaxed text-muted">{indicator.plain_result}</p>
+                      <p className="mt-2 text-sm leading-relaxed text-muted">{indicator.plain_result}</p>
                     )}
                   </div>
                   <YearBars
@@ -211,12 +211,12 @@ export function HospitalDetail({
                       <span>
                         <span className="block font-semibold group-open:hidden">Se alle år og tall</span>
                         <span className="hidden font-semibold group-open:block">Skjul år og tall</span>
-                        <span className="mt-0.5 block text-xs leading-relaxed text-ink">
+                        <span className="mt-0.5 block text-sm leading-relaxed text-ink">
                           Resultat, usikkerhet og antall pasienter
                         </span>
                       </span>
                       <span aria-hidden="true" className="flex shrink-0 items-center gap-2">
-                        <span className="rounded-full bg-white px-2.5 py-1 text-xs font-medium text-brand">
+                        <span className="rounded-full bg-white px-2.5 py-1 text-sm font-medium text-brand">
                           {rows.length} år
                         </span>
                         <svg
@@ -231,10 +231,10 @@ export function HospitalDetail({
                       <ComparisonMark comparison={comparison} />
                       {comparisonLabels[comparison]} i {latest.year}
                     </p>
-                    <p className="mt-2 text-sm leading-relaxed text-muted">
+                    <p className="mt-2 text-base leading-relaxed text-muted">
                       {indicator.plain_description}
                     </p>
-                    <table className="mt-4 w-full text-right text-sm">
+                    <table className="mt-4 w-full text-right text-base">
                       <thead>
                         <tr className="border-b border-ink">
                           <th scope="col" className="pb-2 text-left font-semibold">
