@@ -67,7 +67,7 @@ export function HospitalOverview({ allData, indicators, years, unitNames }: Prop
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-4 sm:px-6 sm:py-6">
-      <div className="flex flex-col items-center gap-y-3 px-1 pt-6 pb-2 text-center lg:pt-12 lg:pb-4">
+      <div className="flex flex-col items-center gap-y-5 px-1 pt-6 pb-2 text-center lg:pt-12 lg:pb-4">
         <div>
           <h1 className="text-[min(2.6rem,11.5vw)] leading-none font-semibold tracking-tighter text-brand sm:text-6xl lg:whitespace-nowrap lg:text-5xl xl:text-6xl">
             Kvalitetsdata for helseforetak
@@ -89,11 +89,11 @@ export function HospitalOverview({ allData, indicators, years, unitNames }: Prop
         )}
       </div>
 
-      <div className="mt-6 flex flex-wrap gap-3 lg:mt-8">
+      <div className="mx-auto mt-6 flex max-w-4xl flex-wrap justify-center gap-3 lg:mt-8">
         <div
           role="group"
           aria-label="Velg resultat"
-          className="flex w-full rounded-full bg-white p-1 sm:w-auto"
+          className="flex w-full rounded-full bg-white p-1 shadow-sm sm:w-auto"
         >
           {indicators.map((option) => (
             <button
@@ -148,7 +148,7 @@ export function HospitalOverview({ allData, indicators, years, unitNames }: Prop
               setPointedAt(null);
               update({ search: event.target.value });
             }}
-            className="h-14 w-full rounded-full bg-white pr-5 pl-13 placeholder:text-muted"
+            className="h-14 w-full rounded-full bg-white pr-5 pl-13 shadow-sm placeholder:text-muted"
           />
         </label>
       </div>
@@ -157,7 +157,7 @@ export function HospitalOverview({ allData, indicators, years, unitNames }: Prop
       </div>
 
       {/* Fast høyde og ingen automatisk rulling, så kartet står stille når tabellen blir kortere. */}
-      <div className="mt-4 grid gap-4 [overflow-anchor:none] lg:min-h-264 lg:grid-cols-2">
+      <div className="mt-6 grid gap-4 [overflow-anchor:none] lg:min-h-264 lg:grid-cols-2">
         <div className="self-start rounded-4xl bg-sky/35 p-5 sm:p-6 lg:sticky lg:top-4 lg:order-last">
           <ul className="flex flex-wrap gap-x-5 gap-y-1 text-[15px]">
             {legend.map((comparison) => (
