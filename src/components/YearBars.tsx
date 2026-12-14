@@ -40,6 +40,29 @@ function chartMinimum(results: YearResult[], maximum: number): number {
   return Math.max(0, Math.floor(minimum * 20) / 20 - 0.05);
 }
 
+/** Steg i prosentpoeng som gir runde tall på aksen. */
+const TICK_STEPS = [0.5, 1, 2, 5, 10, 20, 25, 50];
+
+/**
+ * Runde tall på aksen, for eksempel 0, 5, 10, 15, 20 og 25, i stedet for fem like deler
+ * som gir tall som 6,3 og 18,8. Minimum og maksimum utvides til nærmeste steg.
+ */
+export function axisTicks(min: number, max: number): { min: number; max: number; ticks: number[] } {
+  const range = (max - min) * 100;
+  const step = TICK_STEPS.find((candidate) => range / candidate <= 5) ?? 50;
+  const low = Math.floor((min * 100) / step + 1e-9) * step;
+  const high = Math.min(100, Math.ceil((max * 100) / step - 1e-9) * step);
+  const ticks: number[] = [];
+  for (let value = high; value >= low - 1e-9; value -= step) ticks.push(value / 100);
+  return { min: low / 100, max: high / 100, ticks };
+}
+
+/** Hele tall uten «,0», ellers én desimal. */
+function axisLabel(value: number): string {
+  const percentage = Math.round(value * 1000) / 10;
+  return Number.isInteger(percentage) ? String(percentage) : formatPercentNumber(value);
+}
+
 function scoreText(score: number | null): string {
   return score === null ? "ingen tall" : formatScore(score);
 }
@@ -80,8 +103,8 @@ export function YearBars({
     },
   ];
 
-  const max = chartMaximum(results);
-  const min = chartMinimum(results, max);
+  const roughMax = chartMaximum(results);
+  const { min, max, ticks } = axisTicks(chartMinimum(results, roughMax), roughMax);
   const left = 54;
   const right = 284;
   const labelX = 300;
@@ -91,7 +114,6 @@ export function YearBars({
   const yearCount = Math.max(results.length - 1, 1);
   const xFor = (index: number) => left + ((right - left) * index) / yearCount;
   const yFor = (value: number) => bottom - ((value - min) / (max - min)) * height;
-  const ticks = Array.from({ length: 5 }, (_, index) => max - ((max - min) * index) / 4);
   const linePoints = (item: Series) =>
     results
       .map((result, index) => {
@@ -162,7 +184,7 @@ export function YearBars({
           </span>
         ))}
         <span className="w-full text-sm text-muted">
-          Prosent{min > 0 && ` · visning fra ${formatPercentNumber(min)} %`}{results.some(({ score }) => score === null) && " · – betyr ingen tall"} · velg et år for å se verdiene
+          Prosent{min > 0 && ` · visning fra ${axisLabel(min)} %`}{results.some(({ score }) => score === null) && " · – betyr ingen tall"} · velg et år for å se verdiene
         </span>
       </figcaption>
 
@@ -179,7 +201,7 @@ export function YearBars({
             <g key={tick}>
               <line aria-hidden="true" x1={left} x2={right} y1={y} y2={y} stroke="#cbd8e4" strokeWidth="1" />
               <text aria-hidden="true" x={left - 8} y={y + 6} textAnchor="end" fill="#545e6b" fontSize="17">
-                {formatPercentNumber(tick)}
+                {axisLabel(tick)}
               </text>
             </g>
           );
