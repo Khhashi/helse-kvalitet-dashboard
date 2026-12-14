@@ -55,6 +55,7 @@ Forhåndsvisningene viser dashboardet på stor skjerm og mobil. Klikk på et bil
 - Spørsmål sendes via en sikret server til Vercel AI Gateway.
 - Noen spørsmål får et fast svar fra datasettet.
 - Hvis KI-tjenesten er nede, viser appen en kort oppsummering av tallene. Du kan prøve igjen.
+- `/api/chat/status` viser om KI-en er satt opp og om Vercel AI Gateway godtar innloggingen. Den bruker ikke KI-kreditt.
 
 ## Teknologi
 

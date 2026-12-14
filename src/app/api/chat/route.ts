@@ -13,13 +13,30 @@ const system = buildSystemPrompt(getAllData(), getIndicators());
 
 const fail = (status: number, error: string) => Response.json({ error }, { status });
 
+/**
+ * Nye nettlesere sender `Sec-Fetch-Site`. Eldre, som Safari før iOS 16.4, gjør det ikke. Da må
+ * `Origin` peke på samme vert som forespørselen.
+ */
+function isSameOrigin(request: Request): boolean {
+  const site = request.headers.get("sec-fetch-site");
+  if (site !== null) return site === "same-origin";
+  const origin = request.headers.get("origin");
+  const host = request.headers.get("x-forwarded-host") ?? request.headers.get("host");
+  if (!origin || !host) return false;
+  try {
+    return new URL(origin).host === host;
+  } catch {
+    return false;
+  }
+}
+
 export async function POST(request: Request) {
   // På Vercel får hver forespørsel et kortlivet bevis for prosjektet. Nøkkelen er bare for lokal kjøring.
   const authToken = request.headers.get("x-vercel-oidc-token") ?? process.env.AI_GATEWAY_API_KEY;
   if (!authToken) return fail(503, "Assistenten er ikke satt opp.");
 
   // Nettlesere setter denne selv, så andre nettsider kan ikke bruke ruten gjennom brukerne sine.
-  if (request.headers.get("sec-fetch-site") !== "same-origin") return fail(403, "Ikke tillatt.");
+  if (!isSameOrigin(request)) return fail(403, "Ikke tillatt.");
 
   const ip = request.headers.get("x-forwarded-for")?.split(",")[0].trim() ?? "ukjent";
   if (!isAllowed(ip)) return fail(429, "For mange spørsmål. Vent et minutt.");
