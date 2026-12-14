@@ -67,21 +67,21 @@ export function HospitalOverview({ allData, indicators, years, unitNames }: Prop
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-4 sm:px-6 sm:py-6">
-      <div className="grid gap-x-6 gap-y-3 px-1 pt-6 pb-2 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end lg:pt-12 lg:pb-4">
-        <div className="lg:col-span-2">
+      <div className="flex flex-col items-center gap-y-3 px-1 pt-6 pb-2 text-center lg:pt-12 lg:pb-4">
+        <div>
           <h1 className="text-[min(2.6rem,11.5vw)] leading-none font-semibold tracking-tighter text-brand sm:text-6xl lg:whitespace-nowrap lg:text-5xl xl:text-6xl">
             Kvalitetsdata for helseforetak
           </h1>
-          <p className="mt-3 max-w-xl text-base leading-relaxed text-muted sm:text-lg">
+          <p className="mx-auto mt-3 max-w-xl text-base leading-relaxed text-balance text-muted sm:text-lg">
             Se tall for blødning, smerter og symptomfrihet etter mandeloperasjon.
           </p>
         </div>
         {average !== null && (
-          <p className="flex flex-wrap items-center gap-x-5 gap-y-1 lg:flex-nowrap">
+          <p className="flex flex-col items-center justify-center gap-x-5 gap-y-1 sm:flex-row">
             <strong className="text-5xl font-semibold tracking-tighter whitespace-nowrap text-accent sm:text-6xl">
               {formatScore(average)}
             </strong>
-            <span className="max-w-72 text-lg leading-snug">
+            <span className="max-w-72 text-lg leading-snug sm:text-left">
               <span className="block font-semibold">Snittet i {view.year}</span>
               Andelen som {indicator.plain_result}
             </span>
