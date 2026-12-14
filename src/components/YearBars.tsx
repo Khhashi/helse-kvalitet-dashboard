@@ -103,6 +103,15 @@ export function YearBars({
     },
   ];
 
+  const comparisonSeries = series.find((item) => item.colorClass === "text-chart-comparison");
+  // Uten sammenligning holder en usynlig linje nederst plassen, så det ikke blir et hull i lista.
+  const legendItems: { item: Series; hidden: boolean }[] = comparisonSeries
+    ? series.map((item) => ({ item, hidden: false }))
+    : [
+        ...series.map((item) => ({ item, hidden: false })),
+        { item: { ...series[0], name: hospitalName }, hidden: true },
+      ];
+
   const roughMax = chartMaximum(results);
   const { min, max, ticks } = axisTicks(chartMinimum(results, roughMax), roughMax);
   const left = 54;
@@ -166,8 +175,16 @@ export function YearBars({
       }}
     >
       <figcaption className="mb-3 flex flex-wrap gap-x-4 gap-y-1 text-base font-medium">
-        {series.map((item) => (
-          <span key={item.name} className="flex items-center gap-2">
+        {/*
+          Én linje per serie, så forklaringen alltid har tre linjer. Uten sammenligning holdes plassen
+          av en usynlig kopi, så grafen ikke flytter seg når den velges.
+        */}
+        {legendItems.map(({ item, hidden }) => (
+          <span
+            key={item.name + (hidden ? "-plass" : "")}
+            aria-hidden={hidden || undefined}
+            className={`flex min-w-0 basis-full items-center gap-2 ${hidden ? "invisible" : ""}`}
+          >
             <svg aria-hidden="true" viewBox="0 0 24 6" className={"h-1.5 w-6 shrink-0 " + item.colorClass}>
               <line
                 x1="2"
@@ -180,11 +197,17 @@ export function YearBars({
                 strokeDasharray={item.dashed ? "4 5" : undefined}
               />
             </svg>
-            {item.name}
+            <span className="truncate">{item.name}</span>
           </span>
         ))}
-        <span className="w-full text-sm text-muted">
-          Prosent{min > 0 && ` · visning fra ${axisLabel(min)} %`}{results.some(({ score }) => score === null) && " · – betyr ingen tall"} · velg et år for å se verdiene
+        {/* Én kort linje, så alle tre grafene starter på samme høyde. */}
+        <span className="min-h-[1lh] w-full truncate text-sm text-muted">
+          {[
+            min > 0 && `Aksen starter på ${axisLabel(min)} %`,
+            results.some(({ score }) => score === null) && "– betyr ingen tall",
+          ]
+            .filter(Boolean)
+            .join(" · ")}
         </span>
       </figcaption>
 
