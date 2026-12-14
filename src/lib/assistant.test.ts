@@ -63,6 +63,23 @@ describe("answerQuestion", () => {
     expect(text).toMatch(/^- Smerter: /m);
   });
 
+  it("svarer kort på vanlige spørsmål om mandler og operasjonen, med kilde", () => {
+    const both = ask("Hva er mandler, og hvorfor fjernes de?");
+    expect(both.isFixed).toBe(true);
+    expect(both.text).toContain("lymfevev");
+    expect(both.text).toContain("hyppige halsbetennelser");
+    expect(both.text.match(/nhi\.no/g)).toHaveLength(1);
+    expect(ask("Hvor lenge kan man blø etter operasjonen?").text).toContain("opptil to uker");
+    expect(ask("Hvor lenge gjør det vondt?").text).toContain("første uken");
+    expect(ask("Hvor kommer tallene fra?").text).toContain("Tonsilleregisteret");
+  });
+
+  it("lar spørsmål om tallene gå til tallene", () => {
+    expect(ask("Hva er snittet for smerter?").text).toMatch(/^I snitt var det/);
+    expect(ask("Hvor mange blør i Bergen?").text).toMatch(/^Bergen: /);
+    expect(ask("Jeg blør, hva gjør jeg?").text).toContain("113");
+  });
+
   it("viser utviklingen over tid", () => {
     expect(ask("Utvikling for Finnmark").text).toMatch(/2022: .*2025: 9,4/);
   });
