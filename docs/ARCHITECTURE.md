@@ -195,7 +195,7 @@ Metadataene angir også `score_direction`: lavere score er ønskelig for reinnle
 - **Nettlesertester:** Playwright tester produksjonsbygget på mobil og stor skjerm, med tilgjengelighet (axe), lenker, 404 og sikkerhetsheadere.
 - **CI:** GitHub Actions kjører `npm audit` for produksjonspakker, lint, `tsc --noEmit`, tester, produksjonsbygg og nettlesertester på hver pull request og på `main`.
 - **CD:** Vercel lager en forhåndsvisning av hver pull request og publiserer `main` automatisk.
-- **Sikkerhet:** CodeQL skanner TypeScript og workflows. Dependabot oppdaterer npm-pakker og Actions ukentlig. Actions er låst til eksakte commits, så en flyttet tagg ikke kan endre det som kjører. Workflowene har bare lesetilgang, bortsett fra at CodeQL kan laste opp funn.
+- **Sikkerhet:** Gitleaks leter etter nøkler i git-historikken. CodeQL skanner TypeScript og workflows. Dependabot oppdaterer npm-pakker og Actions ukentlig. Actions er låst til eksakte commits, så en flyttet tagg ikke kan endre det som kjører. Workflowene har bare lesetilgang, bortsett fra at CodeQL kan laste opp funn.
 
 ## 9. Dette mangler eller kan bli bedre
 

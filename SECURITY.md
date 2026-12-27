@@ -14,7 +14,7 @@ Fortell hva som kan skje, hvordan feilen kan gjenskapes, og gjerne hvordan den k
 ### Data
 - Siden har ingen innlogging eller database.
 - Spørsmål i «Spør om tallene» besvares i nettleseren fra de åpne tallene. De sendes ikke til noen server.
-- Siden bruker ikke informasjonskapsler eller sporing.
+- Siden bruker ikke sporing. Den husker foretaket du sammenligner med i en informasjonskapsel i opptil ett år, og hvilke år du har åpnet i nettleserens lagring. Valgene brukes bare til å vise siden slik du forlot den.
 - Tallene er samlet per helseforetak. De viser ikke opplysninger om enkeltpasienter.
 - Data sjekkes når siden bygges. Ugyldige verdier stopper bygget.
 
@@ -32,6 +32,7 @@ Fortell hva som kan skje, hvordan feilen kan gjenskapes, og gjerne hvordan den k
 
 ### Pakker og bygging
 - `npm audit` kjøres på hver pull request og stopper ved alvorlige feil i pakker som brukes i produksjon.
+- Gitleaks leter etter nøkler i hele git-historikken på hver pull request.
 - CodeQL leter etter sikkerhetsfeil ved hver pull request og hver uke.
 - Gitleaks leter etter hemmeligheter i hele historikken til `main` og i hver pull request.
 - Semgrep stopper pull requests som legger til kjente usikre mønstre.

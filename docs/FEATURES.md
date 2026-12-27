@@ -36,5 +36,6 @@
 - Data sjekkes når appen bygges. Lenker kan bare velge kjente foretak.
 - CodeQL ser etter sikkerhetsfeil. CI stopper ved alvorlig sårbare pakker.
 - GitHub Actions bruker faste versjoner.
+- Siden husker valgt sammenligning og åpne år i nettleseren. Den sporer deg ikke.
 
-Les [sikkerhetspolicyen](../SECURITY.md) og [arkitekturdokumentet](ARCHITECTURE.md) for flere detaljer.
+Les [sikkerhetsgjennomgangen](SECURITY-REVIEW.md), [sikkerhetspolicyen](../SECURITY.md) og [arkitekturdokumentet](ARCHITECTURE.md) for flere detaljer.

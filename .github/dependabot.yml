@@ -5,6 +5,10 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    groups:
+      # CodeQL-stegene må ha samme versjon, så Actions oppdateres samlet.
+      actions:
+        patterns: ["*"]
   - package-ecosystem: npm
     directory: /
     schedule:

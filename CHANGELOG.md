@@ -2,6 +2,15 @@
 
 Viktige endringer i prosjektet.
 
+## 27. desember 2026
+
+### Sikkerhet
+- Gitleaks leter etter nøkler i git-historikken på hver pull request
+- [Sikkerhetsgjennomgang](docs/SECURITY-REVIEW.md) av koden
+
+### Dokumentasjon
+- Sikkerhetspolicyen forklarer hva siden lagrer i nettleseren
+
 ## 11. desember 2026 — v0.1.0
 
 ### Utgivelse

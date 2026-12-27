@@ -38,7 +38,7 @@ Tall fra de nasjonale kvalitetsregistrene er offentlige, men de ligger ofte i tu
 - [Funksjoner og sikkerhet](docs/FEATURES.md)
 - [Kjør appen på din maskin](docs/DEVELOPMENT.md)
 - [Arkitektur](docs/ARCHITECTURE.md): hvordan appen viser og regner ut tall
-- [Bidra](CONTRIBUTING.md) · [Sikkerhetspolicy](SECURITY.md) · [Endringslogg](CHANGELOG.md) · [Utgivelse v0.1.0](https://github.com/Khhashi/helse-kvalitet-dashboard/releases/tag/v0.1.0)
+- [Bidra](CONTRIBUTING.md) · [Sikkerhetspolicy](SECURITY.md) · [Sikkerhetsgjennomgang](docs/SECURITY-REVIEW.md) · [Endringslogg](CHANGELOG.md) · [Utgivelse v0.1.0](https://github.com/Khhashi/helse-kvalitet-dashboard/releases/tag/v0.1.0)
 
 Dataene kommer fra Tonsilleregisteret og er publisert av [SKDE](https://www.skde.no/). Dette er et uavhengig prosjekt, ikke laget av eller for SKDE eller Helse Nord. Ikke bruk tallene til å ta valg om behandling for enkeltpasienter.
 
